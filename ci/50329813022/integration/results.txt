@@ -1,0 +1,7 @@
+FAIL a player lands on m4u (join target 1): Tester1 didn't spawn (kicked: {"type":"string","value":"You are not whitelisted on this server!"}, error: undefined)
+FAIL a ban-style kick disconnects the player and does not move them: Banned1 didn't spawn (kicked: {"type":"string","value":"You are not whitelisted on this server!"}, error: undefined)
+PASS /network status shows no failures
+FAIL m4u stops: the player ends up in the lobby with the restart message: Tester2 didn't spawn (kicked: {"type":"string","value":"You are not whitelisted on this server!"}, error: undefined)
+FAIL while m4u is down, a joining player lands in the lobby: timed out waiting for m4u to stop
+FAIL the lobby stops too: a clear disconnect message: Cannot read properties of undefined (reading 'kickReason')
+PASS no oNetwork errors in the proxy log

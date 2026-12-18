@@ -1,0 +1,37 @@
+# ------------------------------------------------------------
+#  oNetwork - o-net's network plugin for the Velocity proxy
+# ------------------------------------------------------------
+
+# Invalid values are reported in the console on startup and /network reload (key, bad value and the
+# default used instead); the plugin keeps running with the default. /network status lists them too.
+# Settings added by an update are filled in automatically; your values and comments stay.
+# Each module has its own file in modules/<module>/config.yml.
+
+# Layout version of this file. Don't change it: the plugin uses it to update older files.
+config-version: 1
+
+# Name shown in the chat prefix, e.g. "Network » M4U is restarting." (plain text, 1-32 characters).
+prefix-name: Network
+
+# Messages are shown in each player's own game language (bundled: en, de; add more in lang/).
+# This language is used while a player's language isn't known yet (right after joining).
+# Examples: en, de, de_DE.
+default-locale: en
+
+# oNetwork pings the servers its modules use in the background, so joins and fallbacks never wait
+# for a ping. A server that doesn't answer in time counts as down.
+server-pings:
+  # How often (1s to 5m).
+  interval: 1s
+  # How long a ping may take (100ms to 30s).
+  timeout: 2500ms
+
+# Which modules are on. /network module enable|disable <module> changes this file too.
+modules:
+  # join: where players land when they connect (modules/join/config.yml)
+  join:
+    enabled: true
+  # fallback: players on a server that stops or crashes are moved to a fallback server instead of
+  # being disconnected (modules/fallback/config.yml)
+  fallback:
+    enabled: true

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.core.ModuleRegistryTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-18T15:45:15.961Z" hostname="runnervmee2he" time="0.147">
+  <properties/>
+  <testcase name="aFailedModuleGetsAnotherChanceOnAFullRestart()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.01"/>
+  <testcase name="aMissingDependencyKeepsTheModuleOffAndSaysWhy()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.004"/>
+  <testcase name="aModuleOthersNeedCantBeTurnedOff()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.007"/>
+  <testcase name="aFailingEventHandlerIsContained()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006"/>
+  <testcase name="cyclesAreRefusedAndTheOtherModulesRun()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.004"/>
+  <testcase name="aFailingEnableIsRolledBackCompletelyAndTheOthersKeepRunning()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.007"/>
+  <testcase name="moduleIdsAreValidated()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.003"/>
+  <testcase name="aDisabledDependencyKeepsTheModuleWaitingUntilItIsEnabled()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006"/>
+  <testcase name="modulesCanBeTurnedOnOffAndReloadedAtRuntime()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.001"/>
+  <testcase name="twoModulesCantProvideTheSameService()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006"/>
+  <testcase name="unknownModulesAreReported()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.002"/>
+  <testcase name="disableRemovesEverythingEvenWhenTheModuleThrows()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.001"/>
+  <testcase name="aModuleMustRegisterItsCommandsUnderItsId()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.01"/>
+  <testcase name="reloadingADependencyRestartsItsDependents()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.011"/>
+  <testcase name="modulesStartInDependencyOrderAndStopInReverse()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.007"/>
+  <testcase name="aContextRefusesRegistrationsOnceClosed()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006"/>
+  <testcase name="contextsExposeTheirModule()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.004"/>
+  <testcase name="twoModulesWithTheSameIdAreAProgrammingError()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

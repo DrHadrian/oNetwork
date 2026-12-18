@@ -1,0 +1,6 @@
+run=50329813022
+sha=20f865c37bbc4e80ee74f9e598cacac2b577680d
+ref=onetwork-1.0.0
+status=failure
+build=success
+integration=failure

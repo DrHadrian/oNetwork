@@ -1,0 +1,338 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: build
+> Task :api:processResources NO-SOURCE
+> Task :api:processTestResources NO-SOURCE
+> Task :core:processResources
+> Task :core:processTestFixturesResources NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :module-fallback:processResources
+> Task :module-fallback:processTestResources NO-SOURCE
+> Task :module-join:processResources
+> Task :module-join:processTestResources NO-SOURCE
+> Task :plugin:generateBuildConstants
+> Task :plugin:processResources NO-SOURCE
+> Task :plugin:processTestResources NO-SOURCE
+> Task :api:compileJava
+> Task :api:classes
+> Task :api:compileTestJava NO-SOURCE
+> Task :api:testClasses UP-TO-DATE
+> Task :api:test NO-SOURCE
+> Task :api:check UP-TO-DATE
+> Task :api:jar
+> Task :api:assemble
+> Task :api:build
+> Task :module-fallback:compileJava
+> Task :module-fallback:classes
+> Task :module-fallback:jar
+> Task :module-fallback:assemble
+> Task :module-join:compileJava
+> Task :module-join:classes
+> Task :module-join:jar
+> Task :module-join:assemble
+> Task :core:compileJava
+> Task :core:classes
+> Task :core:jar
+> Task :core:assemble
+> Task :core:compileTestFixturesJava
+> Task :core:testFixturesClasses
+> Task :core:testFixturesJar
+> Task :plugin:compileJava
+> Task :module-fallback:compileTestJava
+> Task :module-fallback:testClasses
+> Task :core:compileTestJava
+> Task :core:testClasses
+
+> Task :core:test
+
+EnvironmentTest > thePropertyWinsOverTheVariableAndBlankMeansNone() PASSED
+
+HelpEntriesTest > onlyWhatTheSenderMayUseIsListed() PASSED
+
+HelpEntriesTest > everythingIsListedForStaffWithAllPermissions() PASSED
+
+HelpEntriesTest > nothingIsGrantedByDefault() PASSED
+
+MainConfigTest > invalidValuesFallBackToDefaults() PASSED
+
+MainConfigTest > localesWithACountryAreRead() PASSED
+
+MainConfigTest > theBundledConfigLoadsWithoutProblems() PASSED
+
+YamlFilesTest > setChangesOneValueAndKeepsTheRest() PASSED
+
+YamlFilesTest > freeFormSectionsAreNeverCompleted() PASSED
+
+YamlFilesTest > anUnreadableFileIsLeftAloneAndTheDefaultsAreUsed() PASSED
+
+YamlFilesTest > aMissingFileIsCreatedFromTheBundledOne() PASSED
+
+YamlFilesTest > missingKeysAreAddedAndTheAdminsValuesAndCommentsStay() PASSED
+
+YamlFilesTest > anEmptyFileIsWrittenAgain() PASSED
+
+YamlFilesTest > duplicateKeysMakeAFileUnreadable() PASSED
+
+YamlFilesTest > writingIsAtomicAndLeavesNoTempFiles() PASSED
+
+YamlValuesTest > keysWithDotsAreFoundWhole() PASSED
+
+YamlValuesTest > durationsAcceptAllUnitsAndPlainSeconds() PASSED
+
+YamlValuesTest > sectionsShareTheFilesProblemsAndNameTheirPath() PASSED
+
+YamlValuesTest > invalidValuesAreProblemsAndTheDefaultIsUsed() PASSED
+
+YamlValuesTest > outOfRangeDurationsAreProblems() PASSED
+
+YamlValuesTest > missingValuesUseTheDefaultWithoutAProblem() PASSED
+
+YamlValuesTest > problemsReachTheListenerAlsoWhenFoundEarlier() PASSED
+
+YamlValuesTest > validValuesAreReadWithoutProblems() PASSED
+
+ConcurrencyTest > manyPingResultsAtOnceKeepTheLastState() PASSED
+
+ConcurrencyTest > concurrentEnableAndDisableLeaveAConsistentState() PASSED
+
+ConcurrencyTest > reloadsDuringTrafficNeverLeakOrDoubleListeners() PASSED
+
+ModuleRegistryTest > aFailedModuleGetsAnotherChanceOnAFullRestart() PASSED
+
+ModuleRegistryTest > aMissingDependencyKeepsTheModuleOffAndSaysWhy() PASSED
+
+ModuleRegistryTest > aModuleOthersNeedCantBeTurnedOff() PASSED
+
+ModuleRegistryTest > aFailingEventHandlerIsContained() PASSED
+
+ModuleRegistryTest > cyclesAreRefusedAndTheOtherModulesRun() PASSED
+
+ModuleRegistryTest > aFailingEnableIsRolledBackCompletelyAndTheOthersKeepRunning() PASSED
+
+ModuleRegistryTest > moduleIdsAreValidated() PASSED
+
+ModuleRegistryTest > aDisabledDependencyKeepsTheModuleWaitingUntilItIsEnabled() PASSED
+
+ModuleRegistryTest > modulesCanBeTurnedOnOffAndReloadedAtRuntime() PASSED
+
+ModuleRegistryTest > twoModulesCantProvideTheSameService() PASSED
+
+ModuleRegistryTest > unknownModulesAreReported() PASSED
+
+ModuleRegistryTest > disableRemovesEverythingEvenWhenTheModuleThrows() PASSED
+
+ModuleRegistryTest > aModuleMustRegisterItsCommandsUnderItsId() PASSED
+
+ModuleRegistryTest > reloadingADependencyRestartsItsDependents() PASSED
+
+ModuleRegistryTest > modulesStartInDependencyOrderAndStopInReverse() PASSED
+
+ModuleRegistryTest > aContextRefusesRegistrationsOnceClosed() PASSED
+
+ModuleRegistryTest > contextsExposeTheirModule() PASSED
+
+ModuleRegistryTest > twoModulesWithTheSameIdAreAProgrammingError() PASSED
+
+ServerStatusTrackerTest > watchedServersArePingedAtOnceAndTheResultIsKept() PASSED
+
+ServerStatusTrackerTest > aFailedPingCountsAsDown() PASSED
+
+ServerStatusTrackerTest > fullMeansAtTheLimit() PASSED
+
+ServerStatusTrackerTest > anUnregisteredServerIsDownWithoutAPing() PASSED
+
+ServerStatusTrackerTest > serversNobodyWatchesAreForgotten() PASSED
+
+ServerStatusTrackerTest > aServerStillBeingPingedIsNotPingedAgain() PASSED
+
+ServerStatusTrackerTest > aResultArrivingAfterUnwatchIsDropped() PASSED
+
+ServiceRegistryTest > servicesAreTypedAndBelongToTheirModule() PASSED
+
+FormatTest > integersUseTheLocalesGrouping() PASSED
+
+FormatTest > durationsShowTheTwoLargestUnits() PASSED
+
+LangTest > invalidValuesAreReplacedByTheDefault() PASSED
+
+LangTest > anUnreadableFileIsLeftAloneAndTheBundledTextIsUsed() PASSED
+
+LangTest > theBundledFilesAreCopiedAndRenderPerLanguage() PASSED
+
+LangTest > missingKeysAreAddedAndTheAdminsTextStays() PASSED
+
+LangTest > argumentsOfAMessageAreNotUnknownTags() PASSED
+
+LangTest > theKeyItselfShowsOnceTheStoreIsRemoved() PASSED
+
+> Task :core:check
+> Task :core:build
+
+> Task :module-fallback:test
+
+FallbackModuleTest > withTheLobbyDownTooThePlayerGetsAClearScreen() PASSED
+
+> Task :module-join:compileTestJava
+> Task :module-join:testClasses
+
+> Task :module-fallback:test
+
+FallbackModuleTest > goingBackToM4uOrQuittingEndsTheMove() PASSED
+
+FallbackModuleTest > aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage() PASSED
+
+FallbackModuleTest > manyKicksAtOnceAreAllHandled() PASSED
+
+FallbackModuleTest > aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop() PASSED
+
+FallbackModuleTest > disablingRemovesTheServiceAndTheListeners() PASSED
+
+FallbackModuleTest > aRefusedSwitchIsLeftAlone() PASSED
+
+FallbackModuleTest > aBanIsPassedThroughWithItsOwnMessage() PASSED
+
+FallbackModuleTest > aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem() PASSED
+
+FallbackModuleTest > healthChecksAreGreenOnONetsSetup() PASSED
+
+FallbackModuleTest > aCrashGetsItsOwnMessage() PASSED
+
+FallbackRouterTest > theFirstReachableUntriedKnownServerWins() PASSED
+
+FallbackTrackerTest > leavingForgetsEverything() PASSED
+
+FallbackTrackerTest > manyPlayersMovedAtOnceAreAllTracked() PASSED
+
+FallbackTrackerTest > arrivingSomewhereElseDropsThePendingMove() PASSED
+
+FallbackTrackerTest > goingToAnotherServerEndsTheMove() PASSED
+
+FallbackTrackerTest > anArrivalCompletesTheMove() PASSED
+
+FallbackTrackerTest > anOldPendingMoveExpires() PASSED
+
+KickClassifierTest > entriesIgnoreMiniMessageTagsAndCase() PASSED
+
+KickClassifierTest > aLostConnectionIsACrash() PASSED
+
+KickClassifierTest > paperAndFoliaStoppingIsARestart() PASSED
+
+KickClassifierTest > translationArgumentsAndFallbacksAreSearched() PASSED
+
+KickClassifierTest > realKicksArePassedThrough() PASSED
+
+KickClassifierTest > aHugeOrDeepMessageIsBounded() PASSED
+
+KickPolicyTest > aRefusedSwitchIsLeftToVelocity() PASSED
+
+KickPolicyTest > aBanOnTheFallbackEndsTheMoveWithTheBan() PASSED
+
+KickPolicyTest > aRestartOfTheCurrentServerMovesThePlayerToTheLobby() PASSED
+
+KickPolicyTest > aFailedFirstConnectionIsMarkedInitial() PASSED
+
+KickPolicyTest > downFallbacksAreSkippedAndNoneLeftMeansOurDisconnect() PASSED
+
+KickPolicyTest > aBanIsPassedThroughAndNeverMoved() PASSED
+
+KickPolicyTest > aFallbackThatFailsContinuesTheSameMoveWithoutTryingAServerTwice() PASSED
+
+KickPolicyTest > aLostConnectionIsACrashMove() PASSED
+
+KickPolicyTest > serversWithoutAChainUseTheDefaultChain() PASSED
+
+> Task :module-fallback:check
+> Task :module-fallback:build
+> Task :plugin:classes
+> Task :plugin:jar
+> Task :plugin:shadowJar
+> Task :plugin:assemble
+> Task :plugin:compileTestJava
+> Task :plugin:testClasses
+
+> Task :module-join:test
+
+JoinModuleTest > playersLandOnM4uWhileItIsUp() PASSED
+
+JoinModuleTest > theStatusCommandShowsTargetsAndTheNextServer() PASSED
+
+JoinModuleTest > aDisabledModuleLeavesTheChoiceAlone() PASSED
+
+JoinModuleTest > healthChecksAreGreenOnONetsSetup() PASSED
+
+JoinModuleTest > manyJoinsAtOnceWhileM4uFlapsAlwaysGetAServer() PASSED
+
+JoinModuleTest > playersLandInTheLobbyWhileM4uIsDown() PASSED
+
+JoinModuleTest > velocitysChoiceStaysWhenNothingCanBeUsed() PASSED
+
+JoinRouterTest > aServerNotPingedYetCountsAsUsable() PASSED
+
+JoinRouterTest > serversVelocityDoesntKnowAreSkipped() PASSED
+
+JoinRouterTest > aTargetAllowedWhenUnavailableIsUsedAnyway() PASSED
+
+JoinRouterTest > theFirstUsableTargetWins() PASSED
+
+JoinRouterTest > theLastResortComesNextUnlessItIsDown() PASSED
+
+JoinRouterTest > downAndFullTargetsAreSkipped() PASSED
+
+JoinRouterTest > hostnamesAreNormalized() PASSED
+
+JoinRouterTest > forcedHostsComeFirstAndFallThroughToTheTargets() PASSED
+
+JoinRouterTest > permissionTargetsOnlyForPlayersWithThePermission() PASSED
+
+JoinSettingsTest > forcedHostsAndBrokenEntriesAreRead() PASSED
+
+JoinSettingsTest > theBundledConfigIsONetsSetup() PASSED
+
+JoinSettingsTest > noTargetsAtAllIsAProblem() PASSED
+
+> Task :module-join:check
+> Task :module-join:build
+
+> Task :plugin:test
+
+ConfigDefaultsTest > theBundledModuleConfigsParse() PASSED
+
+ConfigDefaultsTest > theMainConfigLoadsWithoutWarnings() PASSED
+
+ConfigDefaultsTest > everyModuleConfigLoadsWithoutWarnings() PASSED
+
+ConfigDefaultsTest > loadingTheWrittenFilesAgainAddsNothing() PASSED
+
+DescriptorTest > theDescriptorIsGeneratedFromThePluginAnnotation() PASSED
+
+LangFilesTest > everyKeyBuiltAtRuntimeExists() PASSED
+
+LangFilesTest > everyValueIsValidMiniMessageWithOurTags() PASSED
+
+LangFilesTest > everyKeyTheCodeUsesExists() PASSED
+
+LangFilesTest > everyLanguageHasTheSameKeysAsEnglish() PASSED
+
+PermissionsTest > everyPermissionFollowsTheSchemeAndIsInTheReadme() PASSED
+
+PermissionsTest > nothingIsGrantedByDefault() PASSED
+
+> Task :plugin:check
+> Task :plugin:build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797608665525.json
+
+BUILD SUCCESSFUL in 1m 9s
+25 actionable tasks: 25 executed
+Configuration cache entry stored.

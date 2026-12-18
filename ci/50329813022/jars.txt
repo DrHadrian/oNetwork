@@ -1,0 +1,2 @@
+oNetwork-1.0.0+20f865c.jar
+plugin-1.0.0+20f865c-plain.jar
