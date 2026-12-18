@@ -1,0 +1,171 @@
+# oNetwork - deutsche Texte (für Spieler mit deutscher Spielsprache)
+#
+# MiniMessage-Format: https://docs.papermc.io/adventure/minimessage/format/
+# Tags, die überall gehen:
+#   <prefix>     das Chat-Präfix ("Network » ", Name aus prefix-name in der config.yml)
+#   <primary> <separator> <hl> <success> <error> <warn> <muted>   die gemeinsame Farbpalette
+# Jede Nachricht kann außerdem ihre eigenen Werte nutzen, z. B. <server> oder <player>. Lass sie drin;
+# ein Tag, den eine Nachricht nicht kennt, wird in der Konsole gemeldet und der Standardtext genutzt.
+# Schlüssel, die nach einem Update fehlen, werden automatisch ergänzt; deine Änderungen bleiben.
+
+onetwork:
+
+  common:
+    no-permission: "<prefix><error>Dazu hast du keine Berechtigung."
+    player-only: "<prefix><error>Nur Spieler können diesen Befehl nutzen."
+    player-not-found: "<prefix><error>Spieler <hl><player></hl> wurde nicht gefunden."
+    internal-error: "<prefix><error>Etwas ist schiefgelaufen. Bitte melde das einem Admin."
+    reloaded: "<prefix><success>Konfiguration und Sprachdateien neu geladen."
+    reloaded-with-problems: "<prefix><warn>Neu geladen mit <hl><count></hl> Problemen.</warn> Führe <command> für Details aus."
+    click-to-run: "<muted>Klicken zum Ausführen"
+    click-to-insert: "<muted>Klicken zum Einfügen"
+    help-header: "<prefix><primary>Befehle"
+    help-line: "<separator>  • </separator><command> <muted>– <description>"
+    info-footer: "<muted>Version <version> · von <authors>"
+    version: "<prefix><primary><plugin></primary> <hl><version></hl> auf <hl><server></hl> · von <hl><authors></hl>"
+
+  about:
+    line-1: "<prefix><primary>oNetwork</primary>: das Netzwerk-Plugin von o-net auf dem Proxy, aufgebaut aus Modulen."
+    line-2: "<separator>  • </separator>Es entscheidet, wo Spieler landen, und schickt sie auf einen Ausweichserver, wenn ihr Server neu startet oder abstürzt."
+
+  description:
+    help: "Zeigt alle Befehle, die du nutzen kannst."
+    info: "Zeigt, was dieses Plugin macht."
+    version: "Zeigt die Plugin- und Proxyversion."
+    reload: "Lädt die Konfiguration, die Sprachdateien und die Module neu."
+    status: "Zeigt Status und Diagnose des Plugins."
+    module-list: "Zeigt die Module und ihren Zustand."
+    module-enable: "Schaltet ein Modul ein."
+    module-disable: "Schaltet ein Modul aus."
+    module-reload: "Lädt ein Modul und seine Konfiguration neu."
+
+  module:
+    list-header: "<prefix><primary>Module"
+    list-line: "<separator>  • </separator><hl><module></hl> <muted><version></muted> <state> <muted>– <about>"
+    list-needs: "<separator>      </separator><muted>Braucht: <modules>"
+    list-reason: "<separator>      </separator><muted><reason>"
+    state:
+      enabled: "<success>an"
+      disabled: "<muted>aus"
+      failed: "<error>fehlgeschlagen"
+      waiting: "<warn>wartet"
+    enabled: "<prefix><success>Modul <hl><module></hl> eingeschaltet."
+    disabled: "<prefix><success>Modul <hl><module></hl> ausgeschaltet."
+    reloaded: "<prefix><success>Modul <hl><module></hl> neu geladen."
+    already-enabled: "<prefix><warn>Modul <hl><module></hl> ist schon an."
+    already-disabled: "<prefix><warn>Modul <hl><module></hl> ist schon aus."
+    not-enabled: "<prefix><error>Modul <hl><module></hl> ist nicht an."
+    unknown: "<prefix><error>Es gibt kein Modul <hl><module></hl>."
+    needs: "<prefix><error>Modul <hl><module></hl> braucht <hl><modules></hl>. Schalte das zuerst ein."
+    needed-by: "<prefix><error>Modul <hl><module></hl> kann nicht ausgeschaltet werden: <hl><modules></hl> brauchen es."
+    failed: "<prefix><error>Modul <hl><module></hl> konnte nicht starten: <reason>.</error> Details stehen in der Konsole."
+    cycle: "<prefix><error>Modul <hl><module></hl> kann nicht starten: <reason>."
+    not-saved: "<prefix><warn>Die Änderung konnte nicht in der config.yml gespeichert werden und gilt nur bis zum nächsten Proxy-Neustart."
+
+  status:
+    header: "<prefix><primary>Status"
+    line-ok: "<separator>  • </separator><name>: <hl><value></hl> <success>✔"
+    line-warn: "<separator>  • </separator><name>: <hl><value></hl> <warn>⚠</warn> <muted><reason>"
+    line-fail: "<separator>  • </separator><name>: <hl><value></hl> <error>✖</error> <muted><reason>"
+    module: "<separator>  </separator><primary><name></primary> <muted><version></muted> <state>"
+    module-reason-warn: "<separator>    • </separator><warn>⚠</warn> <muted><reason>"
+    module-reason-fail: "<separator>    • </separator><error>✖</error> <muted><reason>"
+    sub-line-ok: "<separator>    • </separator><name>: <hl><value></hl> <success>✔"
+    sub-line-warn: "<separator>    • </separator><name>: <hl><value></hl> <warn>⚠</warn> <muted><reason>"
+    sub-line-fail: "<separator>    • </separator><name>: <hl><value></hl> <error>✖</error> <muted><reason>"
+    summary: "<muted>OK: <ok> · Warnungen: <warnings> · Fehler: <failed> · <duration>"
+    check:
+      version: "Version"
+      config: "Konfiguration"
+      languages: "Sprachdateien"
+      modules: "Module"
+      environment: "Umgebung"
+      module-config: "Konfiguration"
+    value:
+      ok: "OK"
+      none: "keine"
+      error: "Fehler"
+      version: "<version> auf <proxy>"
+      modules: "<enabled> von <total> an"
+      invalid-values: "<count> ungültige Werte"
+    reason:
+      untested-proxy: "getestet mit Velocity <tested>"
+      cycle: "Abhängigkeitszyklus zwischen <modules>"
+      unknown-environment: "ONET_ENV sollte production oder staging sein"
+      unregistered: "nicht in der velocity.toml: <servers>"
+
+  server:
+    state:
+      up: "<success>erreichbar</success> <muted>(<online>/<max>)"
+      up-no-limit: "<success>erreichbar</success> <muted>(<online> online)"
+      full: "<warn>voll</warn> <muted>(<online>/<max>)"
+      down: "<error>nicht erreichbar"
+      unknown: "<muted>noch nicht geprüft"
+
+  join:
+    about: "Entscheidet, wo Spieler beim Verbinden landen."
+    description:
+      status: "Zeigt, wo Spieler landen und welche Ziele erreichbar sind."
+    check:
+      servers: "Server"
+      reachable: "Erreichbar"
+    reason:
+      none-reachable: "kein Ziel hat auf den letzten Ping geantwortet"
+    status-header: "<prefix><primary>Join-Ziele"
+    status-target: "<separator>  • </separator><hl><server></hl> <state><details>"
+    detail-permission: "<muted> · nur mit <permission>"
+    detail-when-unavailable: "<muted> · auch wenn nicht erreichbar oder voll"
+    detail-unregistered: "<error> · nicht in der velocity.toml"
+    status-last-resort: "<separator>  • </separator>Letzte Wahl: <hl><server></hl> <state>"
+    status-last-resort-none: "<separator>  • </separator>Letzte Wahl: <muted>keine"
+    status-forced-hosts-none: "<separator>  • </separator>Forced Hosts: <muted>keine"
+    status-forced-host: "<separator>  • </separator>Forced Host <hl><host></hl>: <servers>"
+    status-next: "<separator>  • </separator>Der nächste Spieler ohne zusätzliche Berechtigungen landet auf <hl><server></hl>."
+    status-next-velocity: "<separator>  • </separator>Gerade kann kein Ziel genutzt werden, deshalb entscheidet Velocity selbst für den nächsten Spieler."
+
+  fallback:
+    about: "Schickt Spieler auf einen Ausweichserver, wenn ihr Server stoppt oder abstürzt."
+    description:
+      status: "Zeigt die Ausweichketten und wer verschoben wurde."
+      test: "Verschiebt einen Spieler, als würde sein Server neu starten."
+    check:
+      servers: "Server"
+      fallbacks: "Ausweichserver"
+      kicks: "Behandelte Kicks"
+    reason:
+      down: "nicht erreichbar: <servers>"
+      no-fallbacks: "kein Ausweichserver eingestellt"
+    value:
+      kicks: "<kicks> seit dem Start des Moduls, gerade <away> Spieler verschoben"
+    moved-restart: "<prefix><hl><server></hl> startet neu. Du bist vorerst in der <hl><target></hl>."
+    moved-crash: "<prefix>Verbindung zu <hl><server></hl> verloren. Du bist vorerst in der <hl><target></hl>."
+    moved-unavailable: "<prefix><hl><server></hl> ist gerade nicht erreichbar. Du bist vorerst in der <hl><target></hl>."
+    title-restart: "<server> startet neu"
+    title-crash: "Verbindung zu <server> verloren"
+    title-unavailable: "<server> ist gerade nicht erreichbar"
+    subtitle: "Du bist vorerst in der <target>"
+    disconnect: "<primary><network></primary><newline><newline><hl><server></hl> ist gerade nicht erreichbar.<newline><muted>Bitte versuche es in ein paar Minuten erneut."
+    status-header: "<prefix><primary>Fallback"
+    status-chain: "<separator>  • </separator><hl><server></hl> → <chain>"
+    status-default-chain: "<separator>  • </separator>Alle anderen Server → <chain>"
+    chain-server: "<hl><server></hl> <state>"
+    chain-empty: "<muted>nirgendwohin (Spieler werden getrennt)"
+    status-moved: "<separator>  • </separator>Gerade verschoben: <hl><count></hl>"
+    status-moved-line: "<separator>    • </separator><hl><player></hl> von <hl><from></hl> nach <hl><to></hl> <muted>(<cause>, vor <ago>)"
+    status-moved-more: "<separator>    • </separator><muted>und <count> weitere"
+    status-kicks: "<separator>  • </separator>Behandelte Kicks seit dem Start des Moduls: <hl><count></hl>"
+    cause:
+      restart: "Neustart"
+      crash: "Absturz"
+      test: "Test"
+    test-moving: "<prefix>Verschiebe <hl><player></hl> von <hl><server></hl> nach <hl><target></hl>, als würde <hl><server></hl> neu starten…"
+    test-done: "<prefix><success><hl><player></hl> wurde nach <hl><target></hl> verschoben."
+    test-failed: "<prefix><error>Das Verschieben von <hl><player></hl> nach <hl><target></hl> ist fehlgeschlagen: <reason>."
+    test-no-server: "<prefix><error><hl><player></hl> ist auf keinem Server."
+    test-no-fallback: "<prefix><warn>Für <hl><server></hl> ist kein Ausweichserver erreichbar, <hl><player></hl> würde also getrennt.</warn> Es wurde nichts gemacht."
+
+  format:
+    day: "<value> T."
+    hour: "<value> Std."
+    minute: "<value> Min."
+    second: "<value> Sek."

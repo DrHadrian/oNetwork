@@ -23,7 +23,7 @@ tasks.register("apiSources") {
         out.mkdirs()
         val ids = configurations.getByName("compileClasspath").incoming.resolutionResult.allComponents
             .mapNotNull { it.id as? org.gradle.api.artifacts.component.ModuleComponentIdentifier }
-            .filter { it.group.startsWith("com.velocitypowered") || it.group.startsWith("net.kyori") }
+            .filter { it.group.startsWith("com.velocitypowered") || it.group.startsWith("net.kyori") || it.group == "org.yaml" }
         for (id in ids) {
             val dependency = project.dependencies.create("${id.group}:${id.module}:${id.version}:sources")
             val detached = configurations.detachedConfiguration(dependency).apply { isTransitive = false }
