@@ -70,9 +70,57 @@ jobs:
           name: oNetwork-jar
           path: plugin/build/libs/oNetwork-*.jar
 
+  # A real proxy: Velocity 4.4.1 with the jar, two Paper 26.3 backends, mineflayer clients.
+  integration:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download the plugin jar
+        uses: actions/download-artifact@v4
+        with:
+          name: oNetwork-jar
+          path: jar
+
+      - name: Run the integration test
+        run: |
+          set -o pipefail
+          bash .github/integration/run.sh "$(ls jar/oNetwork-*.jar | head -1)" "$RUNNER_TEMP/itest" 2>&1 | tee integration.log
+
+      - name: Collect results
+        if: always()
+        run: |
+          mkdir -p results/integration
+          cp integration.log results/integration/ 2>/dev/null || true
+          for name in velocity m4u lobby; do
+            cp "$RUNNER_TEMP/itest/$name/server.log" "results/integration/$name.log" 2>/dev/null || true
+          done
+          cp "$RUNNER_TEMP/itest/versions.txt" "$RUNNER_TEMP/itest/client/"*.txt "$RUNNER_TEMP/itest/client/"*.log results/integration/ 2>/dev/null || true
+          cp -r "$RUNNER_TEMP/itest/velocity/plugins/onetwork" results/integration/onetwork-folder 2>/dev/null || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-integration
+          path: results/
+
   # Build log, JUnit XML and the API sources go to the ci-results branch, so they can be read with plain git.
   publish:
-    needs: [build]
+    needs: [build, integration]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -86,6 +134,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           BUILD: ${{ needs.build.result }}
+          INTEGRATION: ${{ needs.integration.result }}
         run: |
           set -e
           out="/tmp/out/ci/${GITHUB_RUN_ID}"
@@ -93,11 +142,14 @@ jobs:
           if [ -d /tmp/results/results-build ]; then
             cp -r /tmp/results/results-build/. "$out/"
           fi
+          if [ -d /tmp/results/results-integration ]; then
+            cp -r /tmp/results/results-integration/. "$out/"
+          fi
           api_jars="$out/api"
           status=success
-          for r in "$BUILD"; do [ "$r" = "success" ] || status=failure; done
-          printf 'run=%s\nsha=%s\nref=%s\nstatus=%s\nbuild=%s\n' \
-            "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$status" "$BUILD" > "$out/summary.txt"
+          for r in "$BUILD" "$INTEGRATION"; do [ "$r" = "success" ] || status=failure; done
+          printf 'run=%s\nsha=%s\nref=%s\nstatus=%s\nbuild=%s\nintegration=%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$status" "$BUILD" "$INTEGRATION" > "$out/summary.txt"
           remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
