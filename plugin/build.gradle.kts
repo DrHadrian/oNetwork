@@ -14,6 +14,7 @@ dependencies {
     // Generates velocity-plugin.json from the @Plugin annotation.
     annotationProcessor(libs.velocity.api)
 
+    testImplementation(testFixtures(project(":core")))
     testImplementation(libs.velocity.api)
     testImplementation(libs.snakeyaml)
     testImplementation(platform(libs.junit.bom))
@@ -24,7 +25,7 @@ dependencies {
 
 // BuildConstants.VERSION for the @Plugin annotation, from the build's version (1.0.0 or 1.0.0+abc1234 in CI).
 val generatedSources = layout.buildDirectory.dir("generated/sources/buildConstants")
-val generateBuildConstants by tasks.registering {
+val generateBuildConstants = tasks.register("generateBuildConstants") {
     val version = project.version.toString()
     inputs.property("version", version)
     val out = generatedSources

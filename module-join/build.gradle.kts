@@ -5,6 +5,7 @@ dependencies {
     compileOnly(libs.velocity.api)
 
     testImplementation(project(":api"))
+    testImplementation(testFixtures(project(":core")))
     testImplementation(libs.velocity.api)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

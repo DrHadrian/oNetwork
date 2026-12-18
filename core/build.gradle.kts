@@ -1,5 +1,9 @@
 // The core: module registry and lifecycle, /network, config and lang files, health checks, server status.
 
+plugins {
+    `java-test-fixtures`
+}
+
 dependencies {
     api(project(":api"))
     compileOnly(libs.velocity.api)
@@ -11,6 +15,11 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
     testImplementation(libs.mockito)
+
+    // Shared by the tests of every project: a fake proxy bridge and a ready-made test core.
+    testFixturesImplementation(libs.velocity.api)
+    testFixturesImplementation(platform(libs.junit.bom))
+    testFixturesImplementation(libs.junit.jupiter)
 }
 
 // Sources of the exact APIs we compile against (Velocity, Adventure, Brigadier), for reading them
