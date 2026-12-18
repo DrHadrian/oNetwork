@@ -1,0 +1,2 @@
+oNetwork-1.0.0+39381c7.jar
+plugin-1.0.0+39381c7-plain.jar
