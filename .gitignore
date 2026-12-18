@@ -1,0 +1,15 @@
+# Gradle / IntelliJ
+.gradle/
+build/
+out/
+.idea/
+*.iml
+
+# Local test servers (integration test)
+run/
+itest/work/
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
