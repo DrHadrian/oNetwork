@@ -92,8 +92,9 @@ class FallbackModuleTest {
         /** Makes {@code server} a server this player can be connected to. */
         TestPlayer knows(final RegisteredServer... servers) {
             for (final RegisteredServer server : servers) {
+                final ServerInfo info = server.getServerInfo();
                 final ServerConnection connection = mock(ServerConnection.class);
-                when(connection.getServerInfo()).thenReturn(server.getServerInfo());
+                when(connection.getServerInfo()).thenReturn(info);
                 this.connections.put(server, connection);
             }
             return this;
