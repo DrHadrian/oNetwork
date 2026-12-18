@@ -119,6 +119,8 @@ view-distance=3
 simulation-distance=3
 spawn-protection=0
 max-players=50
+white-list=false
+enforce-whitelist=false
 motd=$name
 PROPS
   mkdir -p "$work/$name/config"
