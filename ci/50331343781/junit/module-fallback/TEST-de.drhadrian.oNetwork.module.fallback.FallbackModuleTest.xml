@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-18T15:53:08.791Z" hostname="runnervmee2he" time="4.661">
+  <properties/>
+  <testcase name="withTheLobbyDownTooThePlayerGetsAClearScreen()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.956"/>
+  <testcase name="goingBackToM4uOrQuittingEndsTheMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.23"/>
+  <testcase name="aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.114"/>
+  <testcase name="manyKicksAtOnceAreAllHandled()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.675"/>
+  <testcase name="aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.158"/>
+  <testcase name="disablingRemovesTheServiceAndTheListeners()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.115"/>
+  <testcase name="aRefusedSwitchIsLeftAlone()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.105"/>
+  <testcase name="aBanIsPassedThroughWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.143"/>
+  <testcase name="aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.126"/>
+  <testcase name="healthChecksAreGreenOnONetsSetup()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.106"/>
+  <testcase name="aCrashGetsItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.108"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

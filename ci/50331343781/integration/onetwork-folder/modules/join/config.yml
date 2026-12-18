@@ -1,0 +1,37 @@
+# ------------------------------------------------------------
+#  oNetwork module "join" - where players land when they connect
+# ------------------------------------------------------------
+
+# Invalid values are reported in the console and in /network status; the module keeps running.
+# Change this file, then run /network module reload join (or /network reload).
+
+# Layout version of this file. Don't change it: the plugin uses it to update older files.
+config-version: 1
+
+# Where players land, in this order: the first target that can be used wins.
+# A target can be used when Velocity knows the server, the player has its permission (if it has one)
+# and the last ping didn't find the server down or full.
+#   server:            the server's name in velocity.toml [servers]
+#   permission:        optional; only players with this permission get this target ("" = everyone)
+#   when-unavailable:  true = use it even when the last ping found it down or full
+#                      (a failed connection is then handled like any other)
+targets:
+  - server: m4u
+    permission: ""
+    when-unavailable: false
+  - server: lobby
+    permission: ""
+    when-unavailable: false
+
+# Used when no target can be used, unless the last ping found it down ("" = none).
+# If nothing can be used, Velocity's own choice applies (its try list), so nobody is ever locked out.
+last-resort: lobby
+
+# Forced hosts: players who connect with one of these addresses get its own targets first (same
+# format as targets above); if none of them can be used, the normal targets follow.
+# Hostnames are matched without the port, ignoring upper and lower case.
+# While this module is on, these replace velocity.toml's [forced-hosts]. Example:
+#   forced-hosts:
+#     lobby.example.net:
+#       - server: lobby
+forced-hosts: {}

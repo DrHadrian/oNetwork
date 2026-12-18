@@ -1,0 +1,12 @@
+paper 26.3 build 277
+velocity 4.4.1 build 1
+viabackwards 5.13.2
+viaversion 5.13.3-SNAPSHOT+1167
+client version 26.1
+PASS a player lands on m4u (join target 1)
+PASS a ban-style kick disconnects the player and does not move them
+PASS /network status shows no failures
+PASS m4u stops: the player ends up in the lobby with the restart message
+PASS while m4u is down, a joining player lands in the lobby
+PASS the lobby stops too: a clear disconnect message
+PASS no oNetwork errors in the proxy log
