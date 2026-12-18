@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.core.ModuleRegistryTest" tests="18" skipped="0" failures="15" errors="0" timestamp="2026-12-18T13:09:32.363Z" hostname="runnervmee2he" time="0.118">
+  <properties/>
+  <testcase name="aFailedModuleGetsAnotherChanceOnAFullRestart()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.013">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aFailedModuleGetsAnotherChanceOnAFullRestart(ModuleRegistryTest.java:189)
+</failure>
+  </testcase>
+  <testcase name="aMissingDependencyKeepsTheModuleOffAndSaysWhy()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: m" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: m
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aMissingDependencyKeepsTheModuleOffAndSaysWhy(ModuleRegistryTest.java:77)
+</failure>
+  </testcase>
+  <testcase name="aModuleOthersNeedCantBeTurnedOff()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.004">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aModuleOthersNeedCantBeTurnedOff(ModuleRegistryTest.java:166)
+</failure>
+  </testcase>
+  <testcase name="aFailingEventHandlerIsContained()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.003">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aFailingEventHandlerIsContained(ModuleRegistryTest.java:218)
+</failure>
+  </testcase>
+  <testcase name="cyclesAreRefusedAndTheOtherModulesRun()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.002">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: x" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: x
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.cyclesAreRefusedAndTheOtherModulesRun(ModuleRegistryTest.java:62)
+</failure>
+  </testcase>
+  <testcase name="aFailingEnableIsRolledBackCompletelyAndTheOthersKeepRunning()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.019"/>
+  <testcase name="moduleIdsAreValidated()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.008"/>
+  <testcase name="aDisabledDependencyKeepsTheModuleWaitingUntilItIsEnabled()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aDisabledDependencyKeepsTheModuleWaitingUntilItIsEnabled(ModuleRegistryTest.java:88)
+</failure>
+  </testcase>
+  <testcase name="modulesCanBeTurnedOnOffAndReloadedAtRuntime()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.modulesCanBeTurnedOnOffAndReloadedAtRuntime(ModuleRegistryTest.java:136)
+</failure>
+  </testcase>
+  <testcase name="twoModulesCantProvideTheSameService()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.007">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.twoModulesCantProvideTheSameService(ModuleRegistryTest.java:227)
+</failure>
+  </testcase>
+  <testcase name="unknownModulesAreReported()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.001">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.unknownModulesAreReported(ModuleRegistryTest.java:158)
+</failure>
+  </testcase>
+  <testcase name="disableRemovesEverythingEvenWhenTheModuleThrows()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.009">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.disableRemovesEverythingEvenWhenTheModuleThrows(ModuleRegistryTest.java:116)
+</failure>
+  </testcase>
+  <testcase name="aModuleMustRegisterItsCommandsUnderItsId()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.001">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aModuleMustRegisterItsCommandsUnderItsId(ModuleRegistryTest.java:211)
+</failure>
+  </testcase>
+  <testcase name="reloadingADependencyRestartsItsDependents()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.006">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.reloadingADependencyRestartsItsDependents(ModuleRegistryTest.java:178)
+</failure>
+  </testcase>
+  <testcase name="modulesStartInDependencyOrderAndStopInReverse()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.001">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: c" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: c
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.modulesStartInDependencyOrderAndStopInReverse(ModuleRegistryTest.java:48)
+</failure>
+  </testcase>
+  <testcase name="aContextRefusesRegistrationsOnceClosed()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.004">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.aContextRefusesRegistrationsOnceClosed(ModuleRegistryTest.java:201)
+</failure>
+  </testcase>
+  <testcase name="contextsExposeTheirModule()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.005">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ModuleRegistryTest.contextsExposeTheirModule(ModuleRegistryTest.java:250)
+</failure>
+  </testcase>
+  <testcase name="twoModulesWithTheSameIdAreAProgrammingError()" classname="de.drhadrian.oNetwork.core.ModuleRegistryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

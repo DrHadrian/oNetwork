@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.join.JoinRouterTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-18T13:09:38.355Z" hostname="runnervmee2he" time="0.013">
+  <properties/>
+  <testcase name="aServerNotPingedYetCountsAsUsable()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="serversVelocityDoesntKnowAreSkipped()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="aTargetAllowedWhenUnavailableIsUsedAnyway()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.002"/>
+  <testcase name="theFirstUsableTargetWins()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="theLastResortComesNextUnlessItIsDown()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="downAndFullTargetsAreSkipped()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="hostnamesAreNormalized()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="forcedHostsComeFirstAndFallThroughToTheTargets()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="permissionTargetsOnlyForPlayersWithThePermission()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

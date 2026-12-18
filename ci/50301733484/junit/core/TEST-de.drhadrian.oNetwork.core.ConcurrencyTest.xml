@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.core.ConcurrencyTest" tests="3" skipped="0" failures="2" errors="0" timestamp="2026-12-18T13:09:32.273Z" hostname="runnervmee2he" time="0.087">
+  <properties/>
+  <testcase name="manyPingResultsAtOnceKeepTheLastState()" classname="de.drhadrian.oNetwork.core.ConcurrencyTest" time="0.056"/>
+  <testcase name="concurrentEnableAndDisableLeaveAConsistentState()" classname="de.drhadrian.oNetwork.core.ConcurrencyTest" time="0.022">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ConcurrencyTest.concurrentEnableAndDisableLeaveAConsistentState(ConcurrencyTest.java:74)
+</failure>
+  </testcase>
+  <testcase name="reloadsDuringTrafficNeverLeakOrDoubleListeners()" classname="de.drhadrian.oNetwork.core.ConcurrencyTest" time="0.007">
+    <failure message="java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: module id must be 2-32 lowercase letters: a
+	at de.drhadrian.oNetwork.api.module.ModuleInfo.&lt;init&gt;(ModuleInfo.java:27)
+	at de.drhadrian.oNetwork.core.TestModule.&lt;init&gt;(TestModule.java:35)
+	at de.drhadrian.oNetwork.core.ConcurrencyTest.reloadsDuringTrafficNeverLeakOrDoubleListeners(ConcurrencyTest.java:33)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

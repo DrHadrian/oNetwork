@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" tests="11" skipped="0" failures="8" errors="0" timestamp="2026-12-18T13:09:31.853Z" hostname="runnervmee2he" time="3.91">
+  <properties/>
+  <testcase name="withTheLobbyDownTooThePlayerGetsAClearScreen()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.847">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.DisconnectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.DisconnectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;
+	at org.junit.jupiter.api.Assertions.assertInstanceOf(Assertions.java:3699)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.withTheLobbyDownTooThePlayerGetsAClearScreen(FallbackModuleTest.java:180)
+</failure>
+  </testcase>
+  <testcase name="goingBackToM4uOrQuittingEndsTheMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.19">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;0&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;1&gt; but was: &lt;0&gt;
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:569)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.goingBackToM4uOrQuittingEndsTheMove(FallbackModuleTest.java:223)
+</failure>
+  </testcase>
+  <testcase name="aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.209">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;[Network » M4U isn't available right now. You're in the Lobby for now.]&gt; but was: &lt;[]&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;[Network » M4U isn't available right now. You're in the Lobby for now.]&gt; but was: &lt;[]&gt;
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage(FallbackModuleTest.java:210)
+</failure>
+  </testcase>
+  <testcase name="manyKicksAtOnceAreAllHandled()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.448">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.RedirectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.RedirectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;
+	at org.junit.jupiter.api.Assertions.assertInstanceOf(Assertions.java:3699)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.manyKicksAtOnceAreAllHandled(FallbackModuleTest.java:263)
+</failure>
+  </testcase>
+  <testcase name="aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.084">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.DisconnectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.DisconnectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;
+	at org.junit.jupiter.api.Assertions.assertInstanceOf(Assertions.java:3699)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop(FallbackModuleTest.java:192)
+</failure>
+  </testcase>
+  <testcase name="disablingRemovesTheServiceAndTheListeners()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.06"/>
+  <testcase name="aRefusedSwitchIsLeftAlone()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.05"/>
+  <testcase name="aBanIsPassedThroughWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.05">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.DisconnectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.DisconnectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;
+	at org.junit.jupiter.api.Assertions.assertInstanceOf(Assertions.java:3699)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aBanIsPassedThroughWithItsOwnMessage(FallbackModuleTest.java:169)
+</failure>
+  </testcase>
+  <testcase name="aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.045">
+    <failure message="org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.RedirectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected type, expected: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.RedirectPlayer&gt; but was: &lt;com.velocitypowered.api.event.player.KickedFromServerEvent.Notify&gt;
+	at org.junit.jupiter.api.Assertions.assertInstanceOf(Assertions.java:3699)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem(FallbackModuleTest.java:141)
+</failure>
+  </testcase>
+  <testcase name="healthChecksAreGreenOnONetsSetup()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.056"/>
+  <testcase name="aCrashGetsItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.041">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;[Network » Lost connection to M4U. You're in the Lobby for now.]&gt; but was: &lt;[]&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;[Network » Lost connection to M4U. You're in the Lobby for now.]&gt; but was: &lt;[]&gt;
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aCrashGetsItsOwnMessage(FallbackModuleTest.java:160)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.join.JoinSettingsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-18T13:09:38.370Z" hostname="runnervmee2he" time="0.01">
+  <properties/>
+  <testcase name="forcedHostsAndBrokenEntriesAreRead()" classname="de.drhadrian.oNetwork.module.join.JoinSettingsTest" time="0.003"/>
+  <testcase name="theBundledConfigIsONetsSetup()" classname="de.drhadrian.oNetwork.module.join.JoinSettingsTest" time="0.001"/>
+  <testcase name="noTargetsAtAllIsAProblem()" classname="de.drhadrian.oNetwork.module.join.JoinSettingsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
