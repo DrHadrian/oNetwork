@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" tests="11" skipped="0" failures="10" errors="0" timestamp="2026-12-18T13:12:31.140Z" hostname="runnervmee2he" time="5.162">
+  <properties/>
+  <testcase name="withTheLobbyDownTooThePlayerGetsAClearScreen()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="1.219">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.withTheLobbyDownTooThePlayerGetsAClearScreen(FallbackModuleTest.java:186)
+</failure>
+  </testcase>
+  <testcase name="goingBackToM4uOrQuittingEndsTheMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.218">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.goingBackToM4uOrQuittingEndsTheMove(FallbackModuleTest.java:224)
+</failure>
+  </testcase>
+  <testcase name="aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.168">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage(FallbackModuleTest.java:215)
+</failure>
+  </testcase>
+  <testcase name="manyKicksAtOnceAreAllHandled()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.176">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.manyKicksAtOnceAreAllHandled(FallbackModuleTest.java:264)
+</failure>
+  </testcase>
+  <testcase name="aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.148">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop(FallbackModuleTest.java:196)
+</failure>
+  </testcase>
+  <testcase name="disablingRemovesTheServiceAndTheListeners()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.168">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.disablingRemovesTheServiceAndTheListeners(FallbackModuleTest.java:252)
+</failure>
+  </testcase>
+  <testcase name="aRefusedSwitchIsLeftAlone()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.09">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aRefusedSwitchIsLeftAlone(FallbackModuleTest.java:207)
+</failure>
+  </testcase>
+  <testcase name="aBanIsPassedThroughWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.076">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aBanIsPassedThroughWithItsOwnMessage(FallbackModuleTest.java:174)
+</failure>
+  </testcase>
+  <testcase name="aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.073">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem(FallbackModuleTest.java:147)
+</failure>
+  </testcase>
+  <testcase name="healthChecksAreGreenOnONetsSetup()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.094"/>
+  <testcase name="aCrashGetsItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.083">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest$TestPlayer.knows(FallbackModuleTest.java:96)
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aCrashGetsItsOwnMessage(FallbackModuleTest.java:165)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>
