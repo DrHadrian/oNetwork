@@ -173,7 +173,7 @@ public final class Lang {
     }
 
     /** Why a value can't be used, or null if it's fine. Arguments are the tags the default uses. */
-    static @Nullable String invalidReason(final MiniMessage mm, final String value, final String fallback) {
+    public static @Nullable String invalidReason(final MiniMessage mm, final String value, final String fallback) {
         final Set<String> arguments = new HashSet<>();
         final Matcher defaultTags = TAG.matcher(fallback);
         while (defaultTags.find()) {

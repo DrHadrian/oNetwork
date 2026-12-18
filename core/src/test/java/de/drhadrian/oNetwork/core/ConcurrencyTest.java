@@ -30,7 +30,7 @@ class ConcurrencyTest {
     void reloadsDuringTrafficNeverLeakOrDoubleListeners() throws Exception {
         final TestCore core = new TestCore(null);
         final List<String> log = new CopyOnWriteArrayList<>();
-        final TestModule module = new TestModule("a", log, TestModule.ServiceA.class);
+        final TestModule module = new TestModule("alpha", log, TestModule.ServiceA.class);
         final ModuleRegistry registry = new ModuleRegistry(List.of(module), m -> core.context(m, "config-version: 1", this.folder),
             LoggerFactory.getLogger("test"));
         registry.start(id -> true);
@@ -52,7 +52,7 @@ class ConcurrencyTest {
         ready.await(5, TimeUnit.SECONDS);
         final Future<?> reloads = pool.submit(() -> {
             for (int i = 0; i < 200; i++) {
-                registry.reload("a");
+                registry.reload("alpha");
             }
             return null;
         });
@@ -62,16 +62,16 @@ class ConcurrencyTest {
             future.get(10, TimeUnit.SECONDS);
         }
         pool.shutdown();
-        assertEquals(ModuleRegistry.State.ENABLED, registry.status("a").orElseThrow().state());
+        assertEquals(ModuleRegistry.State.ENABLED, registry.status("alpha").orElseThrow().state());
         assertEquals(1, core.bridge.listeners());
         assertEquals(1, core.bridge.tasks().size());
-        assertEquals(1, core.services.count("a"));
+        assertEquals(1, core.services.count("alpha"));
     }
 
     @Test
     void concurrentEnableAndDisableLeaveAConsistentState() throws Exception {
         final TestCore core = new TestCore(null);
-        final TestModule module = new TestModule("a", new CopyOnWriteArrayList<>(), null);
+        final TestModule module = new TestModule("alpha", new CopyOnWriteArrayList<>(), null);
         final ModuleRegistry registry = new ModuleRegistry(List.of(module), m -> core.context(m, "config-version: 1", this.folder),
             LoggerFactory.getLogger("test"));
         registry.start(id -> false);
@@ -79,13 +79,13 @@ class ConcurrencyTest {
         final List<Future<?>> futures = new ArrayList<>();
         for (int i = 0; i < 400; i++) {
             final boolean on = i % 2 == 0;
-            futures.add(pool.submit(() -> on ? registry.enable("a") : registry.disable("a")));
+            futures.add(pool.submit(() -> on ? registry.enable("alpha") : registry.disable("alpha")));
         }
         for (final Future<?> future : futures) {
             future.get(30, TimeUnit.SECONDS);
         }
         pool.shutdown();
-        final boolean enabled = registry.status("a").orElseThrow().state() == ModuleRegistry.State.ENABLED;
+        final boolean enabled = registry.status("alpha").orElseThrow().state() == ModuleRegistry.State.ENABLED;
         assertEquals(enabled ? 1 : 0, core.bridge.listeners());
         assertEquals(enabled ? 1 : 0, core.commands.subtrees().size());
     }

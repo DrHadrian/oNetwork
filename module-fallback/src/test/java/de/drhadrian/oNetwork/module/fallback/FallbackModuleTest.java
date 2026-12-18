@@ -72,6 +72,7 @@ class FallbackModuleTest {
     private static final class TestPlayer {
         final Player player = mock(Player.class);
         final AtomicReference<@Nullable RegisteredServer> on = new AtomicReference<>();
+        private final java.util.Map<RegisteredServer, ServerConnection> connections;
 
         TestPlayer(final String name, final @Nullable RegisteredServer start) {
             final UUID id = UUID.randomUUID();
@@ -79,15 +80,23 @@ class FallbackModuleTest {
             when(this.player.getUniqueId()).thenReturn(id);
             when(this.player.getUsername()).thenReturn(name);
             when(this.player.getEffectiveLocale()).thenReturn(Locale.ENGLISH);
+            // Connections are made up front: stubbing inside an answer would break Mockito.
+            final java.util.Map<RegisteredServer, ServerConnection> connections = new java.util.concurrent.ConcurrentHashMap<>();
             when(this.player.getCurrentServer()).thenAnswer(invocation -> {
                 final RegisteredServer current = this.on.get();
-                if (current == null) {
-                    return Optional.empty();
-                }
-                final ServerConnection connection = mock(ServerConnection.class);
-                when(connection.getServerInfo()).thenReturn(current.getServerInfo());
-                return Optional.of(connection);
+                return current == null ? Optional.empty() : Optional.ofNullable(connections.get(current));
             });
+            this.connections = connections;
+        }
+
+        /** Makes {@code server} a server this player can be connected to. */
+        TestPlayer knows(final RegisteredServer... servers) {
+            for (final RegisteredServer server : servers) {
+                final ServerConnection connection = mock(ServerConnection.class);
+                when(connection.getServerInfo()).thenReturn(server.getServerInfo());
+                this.connections.put(server, connection);
+            }
+            return this;
         }
 
         List<String> messages() {
@@ -135,7 +144,7 @@ class FallbackModuleTest {
 
     @Test
     void aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem() {
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         this.arrive(steve, this.m4u);
         final KickedFromServerEvent event = this.kick(steve, this.m4u, Component.translatable("multiplayer.disconnect.server_shutdown"));
         final KickedFromServerEvent.RedirectPlayer redirect = assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult());
@@ -153,7 +162,7 @@ class FallbackModuleTest {
 
     @Test
     void aCrashGetsItsOwnMessage() {
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         this.arrive(steve, this.m4u);
         this.kick(steve, this.m4u, Component.translatable("velocity.error.internal-server-connection-error"));
         this.arrive(steve, this.lobby);
@@ -162,7 +171,7 @@ class FallbackModuleTest {
 
     @Test
     void aBanIsPassedThroughWithItsOwnMessage() {
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         this.arrive(steve, this.m4u);
         final Component ban = Component.text("You are banned from this server.");
         final KickedFromServerEvent event = this.kick(steve, this.m4u, ban);
@@ -174,7 +183,7 @@ class FallbackModuleTest {
     @Test
     void withTheLobbyDownTooThePlayerGetsAClearScreen() {
         this.core.state("lobby", Reachability.down(Instant.now()));
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         this.arrive(steve, this.m4u);
         final KickedFromServerEvent event = this.kick(steve, this.m4u, Component.text("Server closed"));
         final KickedFromServerEvent.DisconnectPlayer disconnect = assertInstanceOf(KickedFromServerEvent.DisconnectPlayer.class, event.getResult());
@@ -184,7 +193,7 @@ class FallbackModuleTest {
 
     @Test
     void aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop() {
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         this.arrive(steve, this.m4u);
         this.kick(steve, this.m4u, Component.text("Server closed"));
         // The lobby couldn't be reached after all: Velocity reports it as a kick without a message.
@@ -195,7 +204,7 @@ class FallbackModuleTest {
 
     @Test
     void aRefusedSwitchIsLeftAlone() {
-        final TestPlayer steve = new TestPlayer("Steve", this.lobby);
+        final TestPlayer steve = new TestPlayer("Steve", this.lobby).knows(this.m4u, this.lobby);
         this.arrive(steve, this.lobby);
         final KickedFromServerEvent event = this.kick(steve, this.m4u, null);
         assertInstanceOf(KickedFromServerEvent.Notify.class, event.getResult());
@@ -203,7 +212,7 @@ class FallbackModuleTest {
 
     @Test
     void aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage() {
-        final TestPlayer alex = new TestPlayer("Alex", null);
+        final TestPlayer alex = new TestPlayer("Alex", null).knows(this.m4u, this.lobby);
         final KickedFromServerEvent event = this.kick(alex, this.m4u, null);
         assertSame(this.lobby, assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer());
         this.arrive(alex, this.lobby);
@@ -212,7 +221,7 @@ class FallbackModuleTest {
 
     @Test
     void goingBackToM4uOrQuittingEndsTheMove() {
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         this.arrive(steve, this.m4u);
         this.kick(steve, this.m4u, Component.text("Server closed"));
         this.arrive(steve, this.lobby);
@@ -240,7 +249,7 @@ class FallbackModuleTest {
         this.context.close();
         assertTrue(this.core.services.get(FallbackService.class).isEmpty());
         assertEquals(0, this.core.bridge.listeners());
-        final TestPlayer steve = new TestPlayer("Steve", this.m4u);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
         final KickedFromServerEvent event = this.kick(steve, this.m4u, Component.text("Server closed"));
         assertInstanceOf(KickedFromServerEvent.Notify.class, event.getResult(), "Velocity's own result stays");
         verify(steve.player, never()).showTitle(any(Title.class));
@@ -252,7 +261,7 @@ class FallbackModuleTest {
         final List<Future<KickedFromServerEvent>> futures = new ArrayList<>();
         final List<TestPlayer> players = new ArrayList<>();
         for (int i = 0; i < 300; i++) {
-            final TestPlayer player = new TestPlayer("p" + i, this.m4u);
+            final TestPlayer player = new TestPlayer("p" + i, this.m4u).knows(this.m4u, this.lobby);
             players.add(player);
             this.arrive(player, this.m4u);
         }
