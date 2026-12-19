@@ -144,6 +144,11 @@ public final class TransferServiceImpl implements TransferService {
     }
 
     @Override
+    public int playersPerSecond() {
+        return this.rate.perWave();
+    }
+
+    @Override
     public void onTransfer(final Consumer<TransferEvent> listener) {
         this.listen(listener);
     }

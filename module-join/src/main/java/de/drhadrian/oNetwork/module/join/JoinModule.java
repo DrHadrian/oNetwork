@@ -10,8 +10,11 @@ import de.drhadrian.oNetwork.api.health.HealthCheck;
 import de.drhadrian.oNetwork.api.module.Module;
 import de.drhadrian.oNetwork.api.module.ModuleContext;
 import de.drhadrian.oNetwork.api.module.ModuleInfo;
-import de.drhadrian.oNetwork.api.server.Reachability;
-import de.drhadrian.oNetwork.api.server.ServerStatus;
+import de.drhadrian.oNetwork.api.network.Network;
+import de.drhadrian.oNetwork.api.network.ServerSnapshot;
+import de.drhadrian.oNetwork.api.network.ServerState;
+import de.drhadrian.oNetwork.api.transfer.GateDecision;
+import de.drhadrian.oNetwork.api.transfer.TransferCause;
 import de.drhadrian.oNetwork.api.text.Msg;
 import de.drhadrian.oNetwork.api.text.ServerStates;
 import de.drhadrian.oNetwork.api.text.Texts;
@@ -37,7 +40,7 @@ public final class JoinModule implements Module {
     public static final String ID = "join";
 
     private static final ModuleInfo INFO = new ModuleInfo(ID, "Join",
-        "Decides where players land when they connect.", "1.0.0", List.of());
+        "Decides where players land when they connect.", "1.1.0", List.of());
 
     /** What the event handler and commands read; null while the module is off. */
     private record Running(ModuleContext context, JoinSettings settings) {
@@ -58,12 +61,11 @@ public final class JoinModule implements Module {
     @Override
     public void enable(final ModuleContext context) {
         final JoinSettings settings = JoinSettings.read(context.config());
-        for (final String server : settings.servers()) {
-            if (!context.servers().registered(server)) {
-                context.logger().warn("Server {} from the join config isn't in velocity.toml [servers]; targets naming it are skipped.", server);
+        for (final String name : settings.names()) {
+            if (context.network().resolve(name).isEmpty()) {
+                context.config().problem("targets", name, "is neither a group nor a server in velocity.toml", "targets naming it are skipped");
             }
         }
-        context.servers().watch(settings.servers());
         this.running = new Running(context, settings);
         context.listen(PlayerChooseInitialServerEvent.class, (short) 0, this::choose);
         context.command(this.command());
@@ -82,11 +84,89 @@ public final class JoinModule implements Module {
         }
         final Player player = event.getPlayer();
         final String host = JoinSettings.normalizeHost(player.getVirtualHost().map(InetSocketAddress::getHostString).orElse(null));
-        final ServerStatus servers = current.context().servers();
-        final JoinRouter.Decision decision = JoinRouter.choose(current.settings(), host, player::hasPermission, servers::of, servers::registered);
+        final JoinRouter.Decision decision = JoinRouter.choose(current.settings(), host, probe(current.context(), player));
         if (decision.server() != null) {
             current.context().proxy().getServer(decision.server()).ifPresent(event::setInitialServer);
+        } else if (decision.source() == JoinRouter.Source.VERSION && decision.versions() != null) {
+            current.context().logger().info("{} joined with {}, which no server takes ({}); shown the version screen.",
+                player.getUsername(), player.getProtocolVersion().getMostRecentSupportedVersion(), decision.versions());
+            player.disconnect(current.context().texts().render(Msg.of("onetwork.join.wrong-version",
+                Argument.string("versions", decision.versions()),
+                Argument.string("network", current.context().texts().prefixName())), current.context().texts().locale(player)));
         }
+    }
+
+    /** The router's view of one player. */
+    static JoinRouter.Probe probe(final ModuleContext context, final Player player) {
+        final Network network = context.network();
+        final int protocol = player.getProtocolVersion().getProtocol();
+        return new JoinRouter.Probe() {
+            @Override
+            public List<String> servers(final String target) {
+                return network.resolve(target);
+            }
+
+            @Override
+            public boolean permitted(final String permission) {
+                return player.hasPermission(permission);
+            }
+
+            @Override
+            public ServerSnapshot state(final String server) {
+                return network.state(server);
+            }
+
+            @Override
+            public boolean accepts(final String server) {
+                return network.accepts(server, protocol);
+            }
+
+            @Override
+            public String versions(final String server) {
+                return network.versionsText(server);
+            }
+
+            @Override
+            public GateDecision gate(final String server) {
+                return context.transfers().check(player, server, TransferCause.OTHER);
+            }
+        };
+    }
+
+    /** The router's view for the status line: a player without extra permissions and the newest version. */
+    private static JoinRouter.Probe statusProbe(final ModuleContext context) {
+        final Network network = context.network();
+        return new JoinRouter.Probe() {
+            @Override
+            public List<String> servers(final String target) {
+                return network.resolve(target);
+            }
+
+            @Override
+            public boolean permitted(final String permission) {
+                return false;
+            }
+
+            @Override
+            public ServerSnapshot state(final String server) {
+                return network.state(server);
+            }
+
+            @Override
+            public boolean accepts(final String server) {
+                return true;
+            }
+
+            @Override
+            public String versions(final String server) {
+                return network.versionsText(server);
+            }
+
+            @Override
+            public GateDecision gate(final String server) {
+                return GateDecision.ALLOW;
+            }
+        };
     }
 
     private LiteralArgumentBuilder<CommandSource> command() {
@@ -108,24 +188,23 @@ public final class JoinModule implements Module {
         final Texts texts = current.context().texts();
         try {
             final Locale locale = texts.locale(source);
-            final ServerStatus servers = current.context().servers();
             texts.send(source, Msg.of("onetwork.join.status-header"));
             for (final JoinSettings.Target target : current.settings().targets()) {
-                texts.send(source, this.targetLine(target, servers, texts, locale));
+                texts.send(source, this.targetLine(target, current.context(), texts, locale));
             }
             final String lastResort = current.settings().lastResort();
             texts.send(source, lastResort.isEmpty()
                 ? Msg.of("onetwork.join.status-last-resort-none")
                 : Msg.of("onetwork.join.status-last-resort", Argument.string("server", lastResort),
-                    Argument.component("state", this.state(lastResort, servers, texts, locale))));
+                    Argument.component("state", this.state(lastResort, current.context(), texts, locale))));
             if (current.settings().forcedHosts().isEmpty()) {
                 texts.send(source, Msg.of("onetwork.join.status-forced-hosts-none"));
             }
             for (final Map.Entry<String, List<JoinSettings.Target>> host : current.settings().forcedHosts().entrySet()) {
                 texts.send(source, Msg.of("onetwork.join.status-forced-host", Argument.string("host", host.getKey()),
-                    Argument.string("servers", String.join(", ", host.getValue().stream().map(JoinSettings.Target::server).toList()))));
+                    Argument.string("servers", String.join(", ", host.getValue().stream().map(JoinSettings.Target::target).toList()))));
             }
-            final JoinRouter.Decision next = JoinRouter.choose(current.settings(), null, permission -> false, servers::of, servers::registered);
+            final JoinRouter.Decision next = JoinRouter.choose(current.settings(), null, statusProbe(current.context()));
             texts.send(source, next.server() == null
                 ? Msg.of("onetwork.join.status-next-velocity")
                 : Msg.of("onetwork.join.status-next", Argument.string("server", next.server())));
@@ -135,9 +214,9 @@ public final class JoinModule implements Module {
         }
     }
 
-    private Component targetLine(final JoinSettings.Target target, final ServerStatus servers, final Texts texts, final Locale locale) {
+    private Component targetLine(final JoinSettings.Target target, final ModuleContext context, final Texts texts, final Locale locale) {
         final List<Component> details = new ArrayList<>();
-        if (!servers.registered(target.server())) {
+        if (context.network().resolve(target.target()).isEmpty()) {
             details.add(Msg.of("onetwork.join.detail-unregistered"));
         }
         if (!target.permission().isEmpty()) {
@@ -147,13 +226,18 @@ public final class JoinModule implements Module {
             details.add(Msg.of("onetwork.join.detail-when-unavailable"));
         }
         return Msg.of("onetwork.join.status-target",
-            Argument.string("server", target.server()),
-            Argument.component("state", this.state(target.server(), servers, texts, locale)),
+            Argument.string("server", target.target()),
+            Argument.component("state", this.state(target.target(), context, texts, locale)),
             Argument.component("details", Component.join(JoinConfiguration.noSeparators(), details)));
     }
 
-    private Component state(final String server, final ServerStatus servers, final Texts texts, final Locale locale) {
-        return ServerStates.of(servers.of(server), texts.format(), locale);
+    /** A group's state (a server is a group of its own). */
+    private Component state(final String name, final ModuleContext context, final Texts texts, final Locale locale) {
+        final Network network = context.network();
+        if (network.group(name).isPresent()) {
+            return ServerStates.of(network.groupState(name), texts.format(), locale);
+        }
+        return ServerStates.of(network.state(name), texts.format(), locale);
     }
 
     @Override
@@ -161,7 +245,7 @@ public final class JoinModule implements Module {
         return List.of(new ServersCheck(), new ReachableCheck());
     }
 
-    /** Every server the join config names exists in velocity.toml. */
+    /** Every name the join config uses is a group or a server. */
     private final class ServersCheck implements HealthCheck {
         @Override
         public String id() {
@@ -174,15 +258,15 @@ public final class JoinModule implements Module {
             if (current == null) {
                 return Result.ok(Component.translatable("onetwork.status.value.none"));
             }
-            final Set<String> servers = current.settings().servers();
-            final List<String> missing = servers.stream().filter(server -> !current.context().servers().registered(server)).toList();
-            final Component value = Component.text(String.join(", ", servers));
+            final Set<String> names = current.settings().names();
+            final List<String> missing = names.stream().filter(name -> current.context().network().resolve(name).isEmpty()).toList();
+            final Component value = Component.text(String.join(", ", names));
             return missing.isEmpty() ? Result.ok(value)
                 : Result.warn(value, Component.translatable("onetwork.status.reason.unregistered", Argument.string("servers", String.join(", ", missing))));
         }
     }
 
-    /** At least one target (or the last resort) answered the last ping. */
+    /** At least one server of the targets (or the last resort) is online. */
     private final class ReachableCheck implements HealthCheck {
         @Override
         public String id() {
@@ -197,11 +281,13 @@ public final class JoinModule implements Module {
             }
             final List<String> up = new ArrayList<>();
             boolean anyKnown = false;
-            for (final String server : current.settings().servers()) {
-                final Reachability reachability = current.context().servers().of(server);
-                anyKnown |= reachability.state() != Reachability.State.UNKNOWN;
-                if (reachability.state() == Reachability.State.UP) {
-                    up.add(server);
+            for (final String name : current.settings().names()) {
+                for (final String server : current.context().network().resolve(name)) {
+                    final ServerState state = current.context().network().state(server).state();
+                    anyKnown |= state != ServerState.UNKNOWN;
+                    if (state == ServerState.ONLINE && !up.contains(server)) {
+                        up.add(server);
+                    }
                 }
             }
             if (!up.isEmpty()) {

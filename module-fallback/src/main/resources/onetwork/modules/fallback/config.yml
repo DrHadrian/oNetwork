@@ -9,16 +9,17 @@
 # Change this file, then run /network module reload fallback (or /network reload).
 
 # Layout version of this file. Don't change it: the plugin uses it to update older files.
-config-version: 1
+config-version: 2
 
-# Where players of a server go, tried in order (names from velocity.toml [servers]).
-# A server the last ping found down is skipped, and no server is tried twice for one move.
-# If none is left, the player is disconnected with a clear message.
+# Where players of a group go, tried in order: groups from config.yml or servers from velocity.toml.
+# Of each entry the emptiest server that is online (or not checked yet) and takes the player's
+# Minecraft version is used; no server is tried twice for one move. If none is left, the player is
+# disconnected with a clear message. A server that is in no group uses its own name here.
 chains:
   m4u:
     - lobby
 
-# For every server that has no chain above.
+# For every group that has no chain above.
 default-chain:
   - lobby
 
@@ -52,8 +53,21 @@ title:
   stay: 3s
   fade-out: 750ms
 
-# The names players see for servers in these messages (1-32 characters).
-# Servers not listed here show their velocity.toml name.
-display-names:
-  m4u: M4U
-  lobby: Lobby
+# Moving players before an announced restart ends (needs oNetworkBridge on the server). Players go in
+# waves of transfers.players-per-second (config.yml), starting this long before the countdown ends,
+# or earlier when the waves need longer (players / rate + 5 seconds). Without a bridge, players are
+# moved when the server kicks them, as before.
+early-move:
+  enabled: true
+  # 1s to 5m.
+  lead: 10s
+
+# When the server is back, players moved away from it get a message with a button to return
+# (/network fallback return; players need the permission onetwork.fallback.return).
+return:
+  enabled: true
+  # How long the offer stays valid after the server is back (1m to 6h).
+  valid-for: 10m
+
+# While players are away, the action bar shows their server's state ("M4U is restarting · 1m 20s").
+action-bar: true

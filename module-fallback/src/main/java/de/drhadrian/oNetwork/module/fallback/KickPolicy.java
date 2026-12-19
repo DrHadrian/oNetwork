@@ -1,16 +1,15 @@
 package de.drhadrian.oNetwork.module.fallback;
 
-import de.drhadrian.oNetwork.api.server.Reachability;
 import de.drhadrian.oNetwork.api.service.FallbackService.Cause;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
  * What to do with one kick from a backend. Pure logic (the event handler only applies the result):
@@ -63,8 +62,13 @@ final class KickPolicy {
     private KickPolicy() {
     }
 
-    public static Decision decide(final FallbackSettings settings, final KickClassifier classifier, final Kick kick,
-                                  final Function<String, Reachability> state, final Predicate<String> registered, final Instant now) {
+    /**
+     * @param chains       server → its fallback chain (groups or servers)
+     * @param restartCause the cause players are told when the server's state says so (a crash during an
+     *                     announced restart is told as a restart); null to go by the kick text
+     */
+    public static Decision decide(final Function<String, List<String>> chains, final KickClassifier classifier, final Kick kick,
+                                  final FallbackRouter.Probe probe, final @Nullable Cause stateCause, final Instant now) {
         final Optional<FallbackTracker.Pending> pending = kick.pending();
         if (pending.isEmpty() && kick.currentServer() != null && !kick.currentServer().equals(kick.kickedFrom())) {
             return new Untouched();
@@ -73,13 +77,14 @@ final class KickPolicy {
         if (kind == KickClassifier.Kind.OTHER) {
             return new PassThrough();
         }
-        final Cause cause = pending.map(FallbackTracker.Pending::cause).orElse(kind == KickClassifier.Kind.RESTART ? Cause.RESTART : Cause.CRASH);
+        final Cause byText = kind == KickClassifier.Kind.RESTART ? Cause.RESTART : Cause.CRASH;
+        final Cause cause = pending.map(FallbackTracker.Pending::cause).orElse(stateCause != null ? stateCause : byText);
         final String from = pending.map(FallbackTracker.Pending::from).orElse(kick.kickedFrom());
         final boolean initial = pending.map(FallbackTracker.Pending::initial).orElse(!kick.hasConnected());
         final Set<String> tried = new HashSet<>(pending.map(FallbackTracker.Pending::tried).orElse(Set.of()));
         tried.add(kick.kickedFrom());
         tried.add(from);
-        final Optional<String> next = FallbackRouter.next(settings.chainFor(from), tried, state, registered);
+        final Optional<String> next = FallbackRouter.next(chains.apply(from), tried, probe);
         if (next.isEmpty()) {
             return new Disconnect(from);
         }

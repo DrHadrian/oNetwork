@@ -75,6 +75,14 @@ public final class NetworkCommand {
                     .then(BrigadierCommand.requiredArgumentBuilder("module", StringArgumentType.word())
                         .suggests(this.modules(state -> state == ModuleRegistry.State.ENABLED))
                         .executes(ctx -> this.run(ctx, () -> this.reloadModule(ctx.getSource(), StringArgumentType.getString(ctx, "module")))))));
+        final NetworkActions actions = new NetworkActions(this.core, body -> {
+            try {
+                body.run();
+            } catch (final RuntimeException | LinkageError e) {
+                this.core.logger().error("A /network command failed", e);
+            }
+        });
+        root.then(actions.servers()).then(actions.send()).then(actions.restart());
         for (final LiteralCommandNode<CommandSource> node : modules) {
             root.then(node);
         }
@@ -139,6 +147,17 @@ public final class NetworkCommand {
         addIf(entries, source, Permissions.MODULE, new HelpEntry("module enable <module>", "module enable ", "onetwork.description.module-enable"));
         addIf(entries, source, Permissions.MODULE, new HelpEntry("module disable <module>", "module disable ", "onetwork.description.module-disable"));
         addIf(entries, source, Permissions.MODULE, new HelpEntry("module reload <module>", "module reload ", "onetwork.description.module-reload"));
+        addIf(entries, source, Permissions.SERVERS, new HelpEntry("servers", "servers", "onetwork.description.servers"));
+        addIf(entries, source, Permissions.SEND_PLAYER, new HelpEntry("send player <player> <target>", "send player ", "onetwork.description.send-player"));
+        addIf(entries, source, Permissions.SEND_SERVER, new HelpEntry("send server <server> <target>", "send server ", "onetwork.description.send-server"));
+        addIf(entries, source, Permissions.SEND_GROUP, new HelpEntry("send group <group> <target>", "send group ", "onetwork.description.send-group"));
+        addIf(entries, source, Permissions.SEND_ALL, new HelpEntry("send all <target>", "send all ", "onetwork.description.send-all"));
+        if (Permissions.SEND.stream().anyMatch(source::hasPermission)) {
+            entries.add(new HelpEntry("send status", "send status", "onetwork.description.send-status"));
+            entries.add(new HelpEntry("send cancel <id>", "send cancel ", "onetwork.description.send-cancel"));
+        }
+        addIf(entries, source, Permissions.RESTART, new HelpEntry("restart <group> <seconds> [reason]", "restart ", "onetwork.description.restart"));
+        addIf(entries, source, Permissions.RESTART, new HelpEntry("restart cancel <group>", "restart cancel ", "onetwork.description.restart-cancel"));
         for (final LiteralCommandNode<CommandSource> module : modules) {
             for (final CommandNode<CommandSource> child : module.getChildren()) {
                 if (child instanceof final LiteralCommandNode<CommandSource> literal && literal.canUse(source)) {

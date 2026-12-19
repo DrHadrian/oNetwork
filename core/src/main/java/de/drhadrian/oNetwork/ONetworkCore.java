@@ -470,6 +470,72 @@ public final class ONetworkCore {
                     : HealthCheck.Result.fail(value, Component.translatable("onetwork.status.reason.cycle",
                         Argument.string("modules", String.join(", ", cycles))));
             }),
+            check("groups", () -> {
+                final NetworkImpl net = this.network();
+                final long configured = net.groups().stream().filter(group -> !(group.servers().size() == 1
+                    && group.servers().getFirst().equals(group.name()) && group.displayName().equals(group.name()))).count();
+                return HealthCheck.Result.ok(Component.translatable("onetwork.status.value.groups",
+                    Argument.numeric("groups", net.groups().size()), Argument.numeric("configured", configured)));
+            }),
+            check("server-states", () -> {
+                final List<String> warnings = new ArrayList<>();
+                for (final var snapshot : this.network().states()) {
+                    final List<String> found = this.network().stateStore().warnings(snapshot.server());
+                    if (!found.isEmpty()) {
+                        warnings.add(snapshot.server() + ": " + found.getLast());
+                    }
+                }
+                final Component value = Component.translatable("onetwork.status.value.servers", Argument.numeric("count", this.network().states().size()));
+                return warnings.isEmpty() ? HealthCheck.Result.ok(value)
+                    : HealthCheck.Result.warn(value, Component.text(warnings.getFirst() + (warnings.size() > 1 ? " (+" + (warnings.size() - 1) + " more)" : "")));
+            }),
+            check("bridge", () -> {
+                final BridgeService service = this.bridgeService();
+                final List<BridgeService.Status> statuses = service.status();
+                final long talking = statuses.stream().filter(status -> status.bridgeVersion() != null).count();
+                final long dropped = statuses.stream().mapToLong(BridgeService.Status::droppedTotal).sum();
+                final Component value = Component.translatable("onetwork.status.value.bridge", Argument.numeric("servers", talking),
+                    Argument.numeric("dropped", dropped), Argument.numeric("players", service.playerMessagesDropped()));
+                final List<String> problems = new ArrayList<>();
+                for (final BridgeService.Status status : statuses) {
+                    if (status.nameWarning() != null) {
+                        problems.add(status.server() + ": " + status.nameWarning());
+                    }
+                    if (status.droppedTotal() > 0) {
+                        final List<String> counts = new ArrayList<>();
+                        status.dropped().forEach((problem, count) -> {
+                            if (count > 0) {
+                                counts.add(count + " " + problem.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+                            }
+                        });
+                        if (status.rateLimited() > 0) {
+                            counts.add(status.rateLimited() + " over the rate limit");
+                        }
+                        problems.add(status.server() + ": dropped " + String.join(", ", counts));
+                    }
+                }
+                return problems.isEmpty() ? HealthCheck.Result.ok(value)
+                    : HealthCheck.Result.warn(value, Component.text(problems.getFirst() + (problems.size() > 1 ? " (+" + (problems.size() - 1) + " more)" : "")));
+            }),
+            check("pelican", () -> {
+                final PelicanClient client = this.pelican;
+                if (client == null || !client.settings().enabled()) {
+                    return HealthCheck.Result.ok(Component.translatable("onetwork.status.value.inactive"));
+                }
+                final PelicanClient.Status status = client.status();
+                final Component value = Component.translatable("onetwork.status.value.pelican",
+                    Argument.numeric("servers", status.servers().size()), Argument.numeric("requests", status.requestsPerMinute()));
+                if (status.problem() != null) {
+                    return HealthCheck.Result.fail(value, Component.text(status.problem()));
+                }
+                if (status.pausedUntil() != null) {
+                    return HealthCheck.Result.warn(value, Component.text("paused after HTTP 429 until " + status.pausedUntil()));
+                }
+                final List<String> errors = status.servers().stream().filter(server -> server.error() != null)
+                    .map(server -> server.server() + ": " + server.error()).toList();
+                return errors.isEmpty() ? HealthCheck.Result.ok(value)
+                    : HealthCheck.Result.warn(value, Component.text(errors.getFirst() + (errors.size() > 1 ? " (+" + (errors.size() - 1) + " more)" : "")));
+            }),
             check("environment", () -> {
                 if (this.environment.isEmpty()) {
                     return HealthCheck.Result.ok(Component.translatable("onetwork.status.value.none"));

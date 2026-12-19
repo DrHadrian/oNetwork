@@ -34,6 +34,9 @@ public interface TransferService {
      */
     boolean withdraw(java.util.UUID player);
 
+    /** Players per wave (one wave per second) right now; the adaptive rate may be below the configured one. */
+    int playersPerSecond();
+
     /** Called for every player's outcome. */
     void onTransfer(Consumer<TransferEvent> listener);
 }

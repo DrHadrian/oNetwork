@@ -249,6 +249,11 @@ public final class ModuleContextImpl implements ModuleContext {
         }
 
         @Override
+        public int playersPerSecond() {
+            return this.transfers().playersPerSecond();
+        }
+
+        @Override
         public void onTransfer(final Consumer<TransferEvent> listener) {
             synchronized (ModuleContextImpl.this.undo) {
                 ModuleContextImpl.this.ensureOpen();

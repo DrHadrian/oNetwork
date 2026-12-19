@@ -41,6 +41,15 @@ onetwork:
     module-enable: "Turns a module on."
     module-disable: "Turns a module off."
     module-reload: "Reloads one module and its config."
+    servers: "Shows every group and server with its state."
+    send-player: "Moves a player to a group or server."
+    send-server: "Moves everyone on a server to a group or server."
+    send-group: "Moves everyone in a group to a group or server."
+    send-all: "Moves everyone on the network to a group or server."
+    send-status: "Shows the transfers that are running."
+    send-cancel: "Stops a running transfer."
+    restart: "Asks the servers of a group to start a restart countdown."
+    restart-cancel: "Asks the servers of a group to cancel their countdown."
 
   # /network module ...
   module:
@@ -85,6 +94,10 @@ onetwork:
       languages: "Language files"
       modules: "Modules"
       environment: "Environment"
+      groups: "Groups"
+      server-states: "Server states"
+      bridge: "Bridge"
+      pelican: "Pelican"
       module-config: "Config"
     value:
       ok: "OK"
@@ -93,6 +106,11 @@ onetwork:
       version: "<version> on <proxy>"
       modules: "<enabled> of <total> enabled"
       invalid-values: "<count> invalid values"
+      inactive: "off"
+      groups: "<groups> (<configured> from config.yml)"
+      servers: "<count> servers"
+      bridge: "<servers> servers with a bridge · <dropped> messages dropped · <players> from players"
+      pelican: "<servers> servers · <requests> requests per minute"
     reason:
       untested-proxy: "tested with Velocity <tested>"
       cycle: "dependency cycle between <modules>"
@@ -107,6 +125,57 @@ onetwork:
       full: "<warn>full</warn> <muted>(<online>/<max>)"
       down: "<error>down"
       unknown: "<muted>not checked yet"
+      starting: "<warn>starting"
+      restarting: "<warn>restarting"
+      restarting-eta: "<warn>restarting</warn> <muted>(back in about <time>)"
+      stopping: "<warn>stopping"
+      maintenance: "<warn>maintenance"
+      crashed: "<error>crashed"
+      crashed-eta: "<error>crashed</error> <muted>(was announced back in about <time>)"
+      offline: "<error>offline"
+      with-note: "<state> <muted>– <note>"
+
+  # The second line of the server list
+  motd:
+    restarting: "<warn><server> is restarting"
+    restarting-eta: "<warn><server> is restarting</warn> <muted>(about <minutes> min)"
+    starting: "<warn><server> is starting"
+    stopping: "<warn><server> is stopping"
+    maintenance: "<warn><server> is in maintenance"
+    crashed: "<error><server> is unavailable right now"
+    crashed-eta: "<error><server> is unavailable</error> <muted>(about <minutes> min)"
+    offline: "<error><server> is offline"
+
+  # /network servers
+  servers:
+    header: "<prefix><primary>Servers"
+    group: "<separator>  • </separator><hl><display></hl> <muted>(<group>, <role>, versions <versions>)</muted> <state>"
+    server: "<separator>      </separator><hl><server></hl> <state> <muted>· from <source> · <version>"
+    warning: "<separator>        </separator><warn>⚠</warn> <muted><warning>"
+
+  # /network send
+  send:
+    unknown-target: "<prefix><error>There is no group or server <hl><target></hl>."
+    nobody: "<prefix><warn>Nobody is there to move."
+    started: "<prefix>Transfer <hl>#<id></hl>: moving <hl><count></hl> players to <hl><target></hl> in waves. <cancel>"
+    cancel-button: "<muted>[cancel]"
+    finished: "<prefix>Transfer <hl>#<id></hl> to <hl><target></hl> finished<cancelled>: <success><moved> moved</success>, <error><failed> failed</error>, <muted><skipped> skipped</muted><note>"
+    status-header: "<prefix><primary>Transfers"
+    status-line: "<separator>  • </separator><hl>#<id></hl> to <hl><target></hl><cancelled>: <moved>/<total> moved, <failed> failed, <skipped> skipped, <remaining> left<note>"
+    note: "<muted> – <note>"
+    cancelled-mark: "<warn> (cancelled)</warn>"
+    none-running: "<prefix><muted>No transfer is running."
+    not-running: "<prefix><error>Transfer <hl>#<id></hl> isn't running."
+    cancelled: "<prefix><success>Transfer <hl>#<id></hl> cancelled.</success> <moved> of <total> were moved; the rest stay where they are."
+
+  # /network restart
+  restart:
+    sent: "<prefix><success><hl><server></hl> took the restart request</success> <muted>(<id>)</muted>. Its countdown starts now."
+    cancel-sent: "<prefix><success><hl><server></hl> was asked to cancel its countdown</success> <muted>(<id>)</muted>."
+    unreachable: "<prefix><warn>Nobody is on <hl><display></hl>, so the request can't reach it.</warn> Start the restart through its Pelican schedule."
+    no-countdown: "<prefix><muted><hl><server></hl> has no countdown running."
+    bad-reason: "<prefix><error>The reason must be 1 to 64 characters."
+
 
   # Module "join": where players land
   join:
@@ -129,6 +198,7 @@ onetwork:
     status-forced-host: "<separator>  • </separator>Forced host <hl><host></hl>: <servers>"
     status-next: "<separator>  • </separator>The next player without extra permissions goes to <hl><server></hl>."
     status-next-velocity: "<separator>  • </separator>No target can be used right now, so the next player gets Velocity's own choice."
+    wrong-version: "<primary><network></primary><newline><newline>This network needs Minecraft <hl><versions></hl>.<newline><muted>Please join with one of these versions."
 
   # Module "fallback": moving players when their server stops or crashes
   fallback:
@@ -136,6 +206,7 @@ onetwork:
     description:
       status: "Shows the fallback chains and who was moved."
       test: "Moves a player as if their server restarted."
+      return: "Takes you back to the server you were moved away from."
     check:
       servers: "Servers"
       fallbacks: "Fallback servers"
@@ -170,6 +241,21 @@ onetwork:
     test-done: "<prefix><success><hl><player></hl> was moved to <hl><target></hl>."
     test-failed: "<prefix><error>Moving <hl><player></hl> to <hl><target></hl> failed: <reason>."
     test-no-server: "<prefix><error><hl><player></hl> is not on a server."
+    status-early: "<separator>  • </separator>Moving players away from <hl><server></hl> early: transfer #<id>, <moved>/<total>"
+    return-offer: "<prefix><hl><server></hl> is back. <button> <muted>(for <time>)"
+    return-button: "<success>[Return]"
+    return-hover: "<muted>Back to <server>"
+    return-none: "<prefix><muted>There is nothing to return to (the offer ended or you weren't moved)."
+    return-not-online: "<prefix><warn><hl><server></hl> isn't online right now."
+    return-moving: "<prefix>Taking you back to <hl><server></hl>…"
+    return-failed: "<prefix><error>You couldn't be moved back to <hl><server></hl>.</error> <muted><reason>"
+    action-bar:
+      restarting: "<hl><server></hl> is restarting"
+      restarting-eta: "<hl><server></hl> is restarting · <time>"
+      starting: "<hl><server></hl> is starting"
+      starting-eta: "<hl><server></hl> is starting · <time>"
+      away: "<hl><server></hl> isn't available right now"
+      away-eta: "<hl><server></hl> isn't available right now · <time>"
     test-no-fallback: "<prefix><warn>No fallback for <hl><server></hl> is up, so <hl><player></hl> would be disconnected.</warn> Nothing was done."
 
   # Units and value formats
