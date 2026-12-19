@@ -20,7 +20,16 @@ import de.drhadrian.oNetwork.core.ModuleRegistry;
 import de.drhadrian.oNetwork.core.ProxyBridge;
 import de.drhadrian.oNetwork.core.ServerStatusTracker;
 import de.drhadrian.oNetwork.core.ServiceRegistry;
+import de.drhadrian.oNetwork.bridge.BridgeListener;
+import de.drhadrian.oNetwork.bridge.BridgeService;
 import de.drhadrian.oNetwork.health.HealthReport;
+import de.drhadrian.oNetwork.motd.MotdListener;
+import de.drhadrian.oNetwork.network.NetworkImpl;
+import de.drhadrian.oNetwork.pelican.PelicanClient;
+import de.drhadrian.oNetwork.state.ServerStates;
+import de.drhadrian.oNetwork.transfer.AdaptiveRate;
+import de.drhadrian.oNetwork.transfer.PlayerDirectory;
+import de.drhadrian.oNetwork.transfer.TransferServiceImpl;
 import de.drhadrian.oNetwork.health.HealthRunner;
 import de.drhadrian.oNetwork.text.Lang;
 import de.drhadrian.oNetwork.text.TextsImpl;
@@ -73,6 +82,16 @@ public final class ONetworkCore {
     private @Nullable ServerStatusTracker servers;
     private @Nullable ModuleRegistry registry;
     private @Nullable TaskHandle pingTask;
+    private @Nullable TaskHandle tickTask;
+    private @Nullable TaskHandle pelicanTask;
+    private final Clock clock = Clock.systemUTC();
+    private @Nullable ServerStates states;
+    private @Nullable NetworkImpl network;
+    private @Nullable TransferServiceImpl transfers;
+    private @Nullable BridgeService bridgeService;
+    private @Nullable Runnable bridgeUninstall;
+    private @Nullable Runnable motdUninstall;
+    private volatile @Nullable PelicanClient pelican;
     private @Nullable CommandMeta commandMeta;
     private final Object commandLock = new Object();
     private final Object lifecycleLock = new Object();
@@ -99,10 +118,13 @@ public final class ONetworkCore {
     }
 
     private MainConfig readConfig() {
-        final ConfigFile file = ConfigFile.load(this.folder, MainConfig.FILE, ConfigFile.bundled(ONetworkCore.class, "config.yml"), Set.of(), this.logger);
+        final ConfigFile file = ConfigFile.load(this.folder, MainConfig.FILE, ConfigFile.bundled(ONetworkCore.class, "config.yml"),
+            Set.of("groups", "pelican.servers"), this.logger);
         final Set<String> ids = new LinkedHashSet<>();
         this.modules.forEach(module -> ids.add(module.info().id()));
-        final MainConfig read = MainConfig.read(file.values(), ids, DEFAULT_ON);
+        final Set<String> registered = new java.util.TreeSet<>();
+        this.proxy.getAllServers().forEach(server -> registered.add(server.getServerInfo().getName()));
+        final MainConfig read = MainConfig.read(file.values(), ids, DEFAULT_ON, registered);
         ConfigFile.logProblems(read.values().problems(), this.logger);
         return read;
     }
@@ -114,11 +136,31 @@ public final class ONetworkCore {
             this.texts.prefixName(this.config.prefixName());
             this.lang.load(this.config.prefixName());
             final ServerStatusTracker tracker = new ServerStatusTracker(this::ping, name -> this.proxy.getServer(name).isPresent(),
-                Clock.systemUTC(), this.logger);
+                this.clock, this.logger);
             this.servers = tracker;
+            final ServerStates serverStates = new ServerStates(this.config.states(), this.clock, this.logger);
+            this.states = serverStates;
+            final NetworkImpl net = new NetworkImpl(serverStates, name -> this.proxy.getServer(name).isPresent(), this.logger);
+            net.groups(this.config.groups());
+            this.network = net;
+            tracker.onResult(serverStates::ping);
+            final TransferServiceImpl moves = new TransferServiceImpl(net, PlayerDirectory.velocity(this.proxy),
+                new AdaptiveRate(this.config.transferRate(), this.config.adaptiveRate()), this.clock, this.logger);
+            moves.pingInterval(this.config.pingInterval());
+            this.transfers = moves;
+            final BridgeService bridgeServer = new BridgeService(net, name -> this.proxy.getServer(name).isPresent(),
+                BridgeListener.sender(this.proxy), this.clock, this.logger);
+            this.bridgeService = bridgeServer;
+            net.listenStates(bridgeServer::stateChanged);
+            this.bridgeUninstall = BridgeListener.install(this.proxy, this.bridge, bridgeServer);
+            this.motdUninstall = MotdListener.install(this.bridge, net, this.texts, () -> this.config.motdLine()
+                && !this.proxy.getPluginManager().isLoaded(MotdListener.MAINTENANCE_PLUGIN));
+            this.watchAll(tracker);
             this.schedulePings();
+            this.startPelican();
+            this.tickTask = this.bridge.schedule(Duration.ofSeconds(1), Duration.ofSeconds(1), this::tick);
             final ModuleContextImpl.Shared shared = new ModuleContextImpl.Shared(this.proxy, this.bridge, this.commandTree,
-                this.services, tracker, this.texts, this.environment);
+                this.services, tracker, this.texts, this.environment, net, moves);
             this.registry = new ModuleRegistry(this.modules, module -> this.createContext(module, shared), this.logger);
             this.commandTree.onChange(this::registerCommand);
             this.registerCommand();
@@ -127,6 +169,63 @@ public final class ONetworkCore {
             this.logStartupChecks();
             this.logger.info("{} {} enabled.", this.meta.name(), this.meta.version());
         }
+    }
+
+    /** The core watches every server of velocity.toml (pings feed the server states). */
+    private void watchAll(final ServerStatusTracker tracker) {
+        tracker.unwatch("core");
+        final List<String> all = this.proxy.getAllServers().stream().map(server -> server.getServerInfo().getName()).sorted().toList();
+        tracker.watch("core", all);
+        final ServerStates current = this.states;
+        if (current != null) {
+            current.retain(new java.util.HashSet<>(all));
+        }
+    }
+
+    private void startPelican() {
+        final PelicanClient old = this.pelican;
+        if (old != null) {
+            old.close();
+        }
+        final TaskHandle oldTask = this.pelicanTask;
+        if (oldTask != null) {
+            oldTask.cancel();
+        }
+        final ServerStates current = this.states;
+        if (current == null) {
+            return;
+        }
+        final PelicanClient client = new PelicanClient(this.config.pelican(), System.getenv(PelicanClient.KEY_VARIABLE), current, this.clock, this.logger);
+        this.pelican = client;
+        if (client.active()) {
+            final Duration interval = this.config.pelican().interval();
+            this.pelicanTask = this.bridge.schedule(Duration.ofSeconds(1), interval, () -> {
+                try {
+                    client.poll();
+                } catch (final RuntimeException e) {
+                    this.logger.error("Asking Pelican failed", e);
+                }
+            });
+        }
+    }
+
+    /** Every second: the time-based state rules, a transfer wave, the bridge's state push. */
+    private void tick() {
+        this.step("updating server states", () -> {
+            if (this.states != null) {
+                this.states.tick();
+            }
+        });
+        this.step("moving players", () -> {
+            if (this.transfers != null) {
+                this.transfers.tick();
+            }
+        });
+        this.step("sending server states", () -> {
+            if (this.bridgeService != null) {
+                this.bridgeService.tick();
+            }
+        });
     }
 
     private boolean wanted(final String id) {
@@ -141,9 +240,11 @@ public final class ONetworkCore {
                     if (error != null || ping == null) {
                         return Reachability.down(Clock.systemUTC().instant());
                     }
+                    final int protocol = ping.getVersion() == null ? -1 : ping.getVersion().getProtocol();
+                    final String version = ping.getVersion() == null ? null : ping.getVersion().getName();
                     return ping.getPlayers()
-                        .map(players -> Reachability.up(players.getOnline(), players.getMax(), Clock.systemUTC().instant()))
-                        .orElseGet(() -> Reachability.up(0, 0, Clock.systemUTC().instant()));
+                        .map(players -> Reachability.up(players.getOnline(), players.getMax(), protocol, version, Clock.systemUTC().instant()))
+                        .orElseGet(() -> Reachability.up(0, 0, protocol, version, Clock.systemUTC().instant()));
                 }))
             .orElseGet(() -> CompletableFuture.completedFuture(Reachability.down(Clock.systemUTC().instant())));
     }
@@ -203,6 +304,39 @@ public final class ONetworkCore {
                     this.registry.stopAll();
                 }
             });
+            this.step("stopping transfers", () -> {
+                if (this.transfers != null) {
+                    this.transfers.cancelAll();
+                }
+            });
+            this.step("stopping the core tasks", () -> {
+                if (this.tickTask != null) {
+                    this.tickTask.cancel();
+                    this.tickTask = null;
+                }
+                if (this.pelicanTask != null) {
+                    this.pelicanTask.cancel();
+                    this.pelicanTask = null;
+                }
+            });
+            this.step("closing the Pelican client", () -> {
+                final PelicanClient client = this.pelican;
+                if (client != null) {
+                    client.close();
+                }
+            });
+            this.step("removing the bridge channel", () -> {
+                if (this.bridgeUninstall != null) {
+                    this.bridgeUninstall.run();
+                    this.bridgeUninstall = null;
+                }
+            });
+            this.step("removing the MOTD line", () -> {
+                if (this.motdUninstall != null) {
+                    this.motdUninstall.run();
+                    this.motdUninstall = null;
+                }
+            });
             this.step("stopping the server pings", () -> {
                 if (this.pingTask != null) {
                     this.pingTask.cancel();
@@ -240,7 +374,21 @@ public final class ONetworkCore {
             this.texts.defaultLocale(this.config.defaultLocale());
             this.texts.prefixName(this.config.prefixName());
             this.lang.load(this.config.prefixName());
+            if (this.network != null) {
+                this.network.groups(this.config.groups());
+            }
+            if (this.states != null) {
+                this.states.settings(this.config.states());
+            }
+            if (this.transfers != null) {
+                this.transfers.rate(new AdaptiveRate(this.config.transferRate(), this.config.adaptiveRate()));
+                this.transfers.pingInterval(this.config.pingInterval());
+            }
+            if (this.servers != null) {
+                this.watchAll(this.servers);
+            }
             this.schedulePings();
+            this.startPelican();
             this.registry().restart(this::wanted);
             final HealthReport report = this.report(true);
             this.logReport(report, "Reload checks");
@@ -409,6 +557,22 @@ public final class ONetworkCore {
             throw new IllegalStateException("oNetwork is not started");
         }
         return current;
+    }
+
+    public NetworkImpl network() {
+        return java.util.Objects.requireNonNull(this.network, "oNetwork is not started");
+    }
+
+    public TransferServiceImpl transfers() {
+        return java.util.Objects.requireNonNull(this.transfers, "oNetwork is not started");
+    }
+
+    public BridgeService bridgeService() {
+        return java.util.Objects.requireNonNull(this.bridgeService, "oNetwork is not started");
+    }
+
+    public @Nullable PelicanClient pelican() {
+        return this.pelican;
     }
 
     /** The main config in effect. */

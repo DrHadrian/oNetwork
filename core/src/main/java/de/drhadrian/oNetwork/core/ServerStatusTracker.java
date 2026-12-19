@@ -32,6 +32,12 @@ public final class ServerStatusTracker {
     private final Map<String, Reachability> states = new ConcurrentHashMap<>();
     private final Map<String, Set<String>> watches = new ConcurrentHashMap<>();
     private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
+    private volatile java.util.function.BiConsumer<String, Reachability> results = (server, result) -> { };
+
+    /** Called with every ping result of a watched server (the server-state rules). */
+    public void onResult(final java.util.function.BiConsumer<String, Reachability> listener) {
+        this.results = listener;
+    }
 
     public ServerStatusTracker(final Pinger pinger, final Predicate<String> registered, final Clock clock, final Logger logger) {
         this.pinger = pinger;
@@ -103,10 +109,11 @@ public final class ServerStatusTracker {
     private void record(final String server, final Reachability reachability) {
         // Only for servers still watched: an unwatch in the meantime must not bring the entry back.
         if (this.watched().contains(server)) {
-            final Reachability before = this.states.put(server, reachability);
-            if (before != null && before.state() != reachability.state()
-                && before.state() != Reachability.State.UNKNOWN) {
-                this.logger.info("Server {} is now {}.", server, reachability.state().name().toLowerCase(java.util.Locale.ROOT));
+            this.states.put(server, reachability);
+            try {
+                this.results.accept(server, reachability);
+            } catch (final RuntimeException e) {
+                this.logger.error("Handling the ping result of {} failed", server, e);
             }
         }
     }

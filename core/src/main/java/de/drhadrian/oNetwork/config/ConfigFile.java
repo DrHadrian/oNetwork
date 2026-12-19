@@ -59,7 +59,10 @@ public final class ConfigFile {
         }
         final int bundledVersion = versionOf(YamlFiles.values(bundled));
         final int version = values.integer("config-version", bundledVersion, 1, Integer.MAX_VALUE);
-        if (version > bundledVersion) {
+        if (version < bundledVersion) {
+            values.problem("config-version", version, "is from an older oNetwork; there is no upgrade path (see the README): "
+                + "move the old file away and restart to get the new defaults, then copy your settings over", "the values that still fit");
+        } else if (version > bundledVersion) {
             values.problem("config-version", version, "is newer than this oNetwork version knows (" + bundledVersion
                 + "); the file may be from a newer release", "the values that still fit");
         }

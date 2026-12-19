@@ -14,6 +14,26 @@ import de.drhadrian.oNetwork.api.server.ServerStatus;
 import de.drhadrian.oNetwork.api.service.Services;
 import de.drhadrian.oNetwork.api.storage.StorageService;
 import de.drhadrian.oNetwork.api.text.Texts;
+import com.velocitypowered.api.proxy.Player;
+import de.drhadrian.oNetwork.api.network.GroupInfo;
+import de.drhadrian.oNetwork.api.network.GroupSnapshot;
+import de.drhadrian.oNetwork.api.network.KickEvent;
+import de.drhadrian.oNetwork.api.network.MotdProvider;
+import de.drhadrian.oNetwork.api.network.Network;
+import de.drhadrian.oNetwork.api.network.ServerSnapshot;
+import de.drhadrian.oNetwork.api.network.StateChange;
+import de.drhadrian.oNetwork.api.network.StateSource;
+import de.drhadrian.oNetwork.api.transfer.GateDecision;
+import de.drhadrian.oNetwork.api.transfer.TransferCause;
+import de.drhadrian.oNetwork.api.transfer.TransferEvent;
+import de.drhadrian.oNetwork.api.transfer.TransferGate;
+import de.drhadrian.oNetwork.api.transfer.TransferHandle;
+import de.drhadrian.oNetwork.api.transfer.TransferRequest;
+import de.drhadrian.oNetwork.api.transfer.TransferService;
+import de.drhadrian.oNetwork.network.NetworkImpl;
+import de.drhadrian.oNetwork.transfer.TransferServiceImpl;
+import java.util.UUID;
+import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -34,7 +54,7 @@ public final class ModuleContextImpl implements ModuleContext {
 
     /** What a context needs from the core; shared by all modules. */
     public record Shared(ProxyServer proxy, ProxyBridge bridge, CommandTree commands, ServiceRegistry services,
-                         ServerStatusTracker servers, Texts texts, String environment) {
+                         ServerStatusTracker servers, Texts texts, String environment, NetworkImpl network, TransferServiceImpl transfers) {
     }
 
     private final ModuleInfo info;
@@ -46,6 +66,8 @@ public final class ModuleContextImpl implements ModuleContext {
     private final AtomicBoolean closed = new AtomicBoolean();
     private final Services scopedServices;
     private final ServerStatus scopedServers;
+    private final Network scopedNetwork;
+    private final TransferService scopedTransfers;
 
     public ModuleContextImpl(final ModuleInfo info, final Shared shared, final Logger logger, final ModuleConfig config, final Path dataDirectory) {
         this.info = info;
@@ -82,6 +104,157 @@ public final class ModuleContextImpl implements ModuleContext {
                 return ModuleContextImpl.this.shared.servers().registered(server);
             }
         };
+        this.scopedNetwork = new ScopedNetwork();
+        this.scopedTransfers = new ScopedTransfers();
+    }
+
+    /** The core's {@link Network}; what a module registers is removed when it stops. */
+    private final class ScopedNetwork implements Network {
+        private NetworkImpl network() {
+            return ModuleContextImpl.this.shared.network();
+        }
+
+        @Override
+        public List<GroupInfo> groups() {
+            return this.network().groups();
+        }
+
+        @Override
+        public Optional<GroupInfo> group(final String name) {
+            return this.network().group(name);
+        }
+
+        @Override
+        public Optional<GroupInfo> groupOf(final String server) {
+            return this.network().groupOf(server);
+        }
+
+        @Override
+        public List<String> resolve(final String serverOrGroup) {
+            return this.network().resolve(serverOrGroup);
+        }
+
+        @Override
+        public String displayName(final String serverOrGroup) {
+            return this.network().displayName(serverOrGroup);
+        }
+
+        @Override
+        public boolean accepts(final String server, final int protocol) {
+            return this.network().accepts(server, protocol);
+        }
+
+        @Override
+        public String versionsText(final String server) {
+            return this.network().versionsText(server);
+        }
+
+        @Override
+        public ServerSnapshot state(final String server) {
+            return this.network().state(server);
+        }
+
+        @Override
+        public GroupSnapshot groupState(final String group) {
+            return this.network().groupState(group);
+        }
+
+        @Override
+        public List<ServerSnapshot> states() {
+            return this.network().states();
+        }
+
+        @Override
+        public void onStateChange(final Consumer<StateChange> listener) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                ModuleContextImpl.this.undo.add(this.network().listenStates(listener));
+            }
+        }
+
+        @Override
+        public void onKick(final Consumer<KickEvent> listener) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                ModuleContextImpl.this.undo.add(this.network().listenKicks(listener));
+            }
+        }
+
+        @Override
+        public void reportKick(final KickEvent kick) {
+            this.network().reportKick(kick);
+        }
+
+        @Override
+        public StateSource registerStateSource(final String name, final int priority) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                final NetworkImpl.Registered registered = this.network().addStateSource(name, priority);
+                ModuleContextImpl.this.undo.add(registered.remove());
+                return registered.source();
+            }
+        }
+
+        @Override
+        public void addMotdProvider(final MotdProvider provider) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                ModuleContextImpl.this.undo.add(this.network().addMotd(provider));
+            }
+        }
+    }
+
+    /** The core's {@link TransferService}; a module's transfers, gates and listeners end when it stops. */
+    private final class ScopedTransfers implements TransferService {
+        private TransferServiceImpl transfers() {
+            return ModuleContextImpl.this.shared.transfers();
+        }
+
+        @Override
+        public TransferHandle move(final TransferRequest request) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                final TransferHandle handle = this.transfers().move(request);
+                ModuleContextImpl.this.undo.add(handle::cancel);
+                return handle;
+            }
+        }
+
+        @Override
+        public Optional<TransferHandle> handle(final int id) {
+            return this.transfers().handle(id);
+        }
+
+        @Override
+        public List<TransferHandle> active() {
+            return this.transfers().active();
+        }
+
+        @Override
+        public void addGate(final TransferGate gate) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                ModuleContextImpl.this.undo.add(this.transfers().gate(gate));
+            }
+        }
+
+        @Override
+        public GateDecision check(final Player player, final String server, final TransferCause cause) {
+            return this.transfers().check(player, server, cause);
+        }
+
+        @Override
+        public boolean withdraw(final UUID player) {
+            return this.transfers().withdraw(player);
+        }
+
+        @Override
+        public void onTransfer(final Consumer<TransferEvent> listener) {
+            synchronized (ModuleContextImpl.this.undo) {
+                ModuleContextImpl.this.ensureOpen();
+                ModuleContextImpl.this.undo.add(this.transfers().listen(listener));
+            }
+        }
     }
 
     private void track(final Runnable action) {
@@ -191,6 +364,16 @@ public final class ModuleContextImpl implements ModuleContext {
     @Override
     public ServerStatus servers() {
         return this.scopedServers;
+    }
+
+    @Override
+    public Network network() {
+        return this.scopedNetwork;
+    }
+
+    @Override
+    public TransferService transfers() {
+        return this.scopedTransfers;
     }
 
     @Override

@@ -5,10 +5,12 @@ import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.event.EventHandler;
 import com.velocitypowered.api.proxy.ProxyServer;
 import de.drhadrian.oNetwork.api.config.ModuleConfig;
+import de.drhadrian.oNetwork.api.network.Network;
 import de.drhadrian.oNetwork.api.server.ServerStatus;
 import de.drhadrian.oNetwork.api.service.Services;
 import de.drhadrian.oNetwork.api.storage.StorageService;
 import de.drhadrian.oNetwork.api.text.Texts;
+import de.drhadrian.oNetwork.api.transfer.TransferService;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
@@ -60,6 +62,12 @@ public interface ModuleContext {
 
     /** Which backend servers are reachable (pinged in the background, never on the login path). */
     ServerStatus servers();
+
+    /** Groups, versions and server states. */
+    Network network();
+
+    /** Moving players; transfers started here are cancelled when the module stops. */
+    TransferService transfers();
 
     /** Messages: rendering for a viewer's language, sending, formatting values. */
     Texts texts();
