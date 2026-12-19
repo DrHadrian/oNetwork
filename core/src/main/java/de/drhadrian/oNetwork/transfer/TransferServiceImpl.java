@@ -24,7 +24,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -352,7 +351,6 @@ public final class TransferServiceImpl implements TransferService {
             final List<Runnable> connects = new ArrayList<>();
             int used = 0;
             synchronized (this) {
-                final Map<String, Integer> planned = new HashMap<>();
                 players:
                 while (used < budget && !this.queue.isEmpty() && !this.cancelled) {
                     final UUID id = this.queue.peekFirst();
@@ -366,7 +364,7 @@ public final class TransferServiceImpl implements TransferService {
                     }
                     final Player player = online.get();
                     final String from = TransferServiceImpl.this.players.server(player).orElse(null);
-                    final Pick pick = this.pick(player, from, planned, now);
+                    final Pick pick = this.pick(player, from, now);
                     switch (pick) {
                         case Pick.Down _ -> {
                             if (!this.nextInChain()) {
@@ -407,7 +405,6 @@ public final class TransferServiceImpl implements TransferService {
                         case Pick.Server server -> {
                             this.fullSince = null;
                             this.inFlight++;
-                            planned.merge(server.name(), 1, Integer::sum);
                             TransferServiceImpl.this.sentTo(server.name(), now);
                             wave.started();
                             connects.add(() -> this.connect(wave, player, from, server.name()));
@@ -421,7 +418,7 @@ public final class TransferServiceImpl implements TransferService {
             return used;
         }
 
-        private Pick pick(final Player player, final @Nullable String from, final Map<String, Integer> planned, final Instant now) {
+        private Pick pick(final Player player, final @Nullable String from, final Instant now) {
             final List<String> servers = TransferServiceImpl.this.network.resolve(this.target);
             if (from != null && servers.contains(from)) {
                 return new Pick.Already();
@@ -441,7 +438,7 @@ public final class TransferServiceImpl implements TransferService {
                     continue;
                 }
                 versionOnly = false;
-                if (TransferServiceImpl.this.room(server, snapshot, now) - planned.getOrDefault(server, 0) <= 0) {
+                if (TransferServiceImpl.this.room(server, snapshot, now) <= 0) {
                     continue;
                 }
                 final GateDecision decision = TransferServiceImpl.this.check(player, server, this.request.cause());

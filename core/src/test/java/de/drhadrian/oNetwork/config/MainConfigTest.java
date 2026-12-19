@@ -47,7 +47,7 @@ class MainConfigTest {
         final YamlValues[] values = new YamlValues[1];
         final MainConfig config = read("""
             groups:
-              lobby:
+              lobbies:
                 role: hub
                 display-name: Lobby
                 servers: [lobby, lobby-2]
@@ -57,14 +57,14 @@ class MainConfigTest {
                 servers: [m4u]
             """, values);
         assertEquals(List.of(), values[0].problems());
-        final GroupInfo lobby = config.groups().group("lobby").orElseThrow();
+        final GroupInfo lobby = config.groups().group("lobbies").orElseThrow();
         assertEquals(Role.HUB, lobby.role());
         assertEquals(List.of("lobby", "lobby-2"), lobby.servers());
         assertEquals(new VersionRule(false, List.of(new VersionRule.Range(775, 777)), "26.1-26.3"), lobby.versions());
         assertEquals(VersionRule.AUTO, config.groups().group("smp").orElseThrow().versions());
         assertEquals(Role.GAME, config.groups().group("smp").orElseThrow().role());
         assertEquals("smp", config.groups().groupOf("m4u").orElseThrow().name());
-        assertEquals(List.of("lobby", "smp", "events"), config.groups().all().stream().map(GroupInfo::name).toList());
+        assertEquals(List.of("lobbies", "smp", "events"), config.groups().all().stream().map(GroupInfo::name).toList());
     }
 
     @Test

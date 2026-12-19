@@ -31,7 +31,7 @@ class ConfigDefaultsTest {
             Set.of(), LoggerFactory.getLogger("test"));
         final Set<String> ids = new LinkedHashSet<>();
         Modules.all().forEach(module -> ids.add(module.info().id()));
-        MainConfig.read(file.values(), ids, Set.of());
+        MainConfig.read(file.values(), ids, Set.of(), Set.of("m4u", "lobby"));
         assertEquals(List.of(), file.values().problems());
     }
 

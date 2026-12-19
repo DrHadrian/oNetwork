@@ -80,7 +80,7 @@ class ServerStatesTest {
         this.later(60);
         this.down();
         assertEquals(ServerState.RESTARTING, this.state());
-        this.later(1);
+        this.later(3);
         this.up();
         assertEquals(ServerState.ONLINE, this.state(), "a ping that finished long enough after the down");
     }

@@ -17,9 +17,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,7 +28,9 @@ class BridgeListenerTest {
 
     private final ProxyServer proxy = mock(ProxyServer.class);
     private final ChannelRegistrar registrar = mock(ChannelRegistrar.class);
-    private final BridgeService service = mock(BridgeService.class);
+    private final de.drhadrian.oNetwork.testing.TestCore core = new de.drhadrian.oNetwork.testing.TestCore(null);
+    private final BridgeService service = new BridgeService(this.core.network, server -> server.equals("m4u"), (server, data) -> false,
+        this.core.clock, org.slf4j.LoggerFactory.getLogger("test"));
     private final FakeBridge bridge = new FakeBridge();
 
     private Runnable install() {
@@ -59,8 +59,8 @@ class BridgeListenerTest {
         final PluginMessageEvent event = new PluginMessageEvent(player, target, BridgeListener.CHANNEL, STOPPING);
         this.bridge.fire(event);
         assertFalse(event.getResult().isAllowed(), "handled: Velocity doesn't forward it to the backend");
-        verify(this.service).fromPlayer(id, "Mallory");
-        verify(this.service, never()).fromServer(any(), any());
+        assertEquals(1, this.service.playerMessagesDropped());
+        assertTrue(this.service.status().isEmpty(), "nothing reached the bridge logic");
     }
 
     @Test
@@ -72,7 +72,8 @@ class BridgeListenerTest {
         final PluginMessageEvent event = new PluginMessageEvent(connection, player, BridgeListener.CHANNEL, STOPPING);
         this.bridge.fire(event);
         assertFalse(event.getResult().isAllowed());
-        verify(this.service).fromServer("m4u", STOPPING);
+        assertEquals(1, this.service.status().getFirst().accepted());
+        assertEquals("m4u", this.service.status().getFirst().server());
     }
 
     @Test
@@ -83,7 +84,7 @@ class BridgeListenerTest {
             MinecraftChannelIdentifier.create("other", "channel"), STOPPING);
         this.bridge.fire(event);
         assertTrue(event.getResult().isAllowed());
-        verify(this.service, never()).fromPlayer(any(), any());
+        assertEquals(0, this.service.playerMessagesDropped());
     }
 
     @Test
