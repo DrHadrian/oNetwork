@@ -109,8 +109,13 @@ public final class NetworkImpl implements Network {
             return "";
         }
         if (group.get().versions().auto()) {
-            final String version = this.states.snapshot(server).version();
-            return version == null ? "" : version;
+            final ServerSnapshot snapshot = this.states.snapshot(server);
+            final com.velocitypowered.api.network.ProtocolVersion known = snapshot.protocol() < 0 ? null
+                : com.velocitypowered.api.network.ProtocolVersion.getProtocolVersion(snapshot.protocol());
+            if (known != null && !known.isUnknown()) {
+                return known.getMostRecentSupportedVersion();
+            }
+            return snapshot.version() == null ? "" : snapshot.version();
         }
         return group.get().versions().text();
     }

@@ -21,14 +21,14 @@ class JoinSettingsTest {
         assertEquals(List.of(new JoinSettings.Target("m4u", "", false), new JoinSettings.Target("lobby", "", false)), settings.targets());
         assertEquals("lobby", settings.lastResort());
         assertEquals(Map.of(), settings.forcedHosts());
-        assertEquals(Set.of("m4u", "lobby"), settings.servers());
+        assertEquals(Set.of("m4u", "lobby"), settings.names());
     }
 
     @Test
     void forcedHostsAndBrokenEntriesAreRead() {
         final YamlValues values = new YamlValues("join.yml", YamlFiles.values("""
             targets:
-              - server: m4u
+              - target: m4u
                 permission: onetwork.join.target.m4u
                 when-unavailable: true
               - permission: forgot-the-server
@@ -36,14 +36,14 @@ class JoinSettingsTest {
             last-resort: ""
             forced-hosts:
               Events.O-Net.live:
-                - server: events
+                - target: events
               empty.o-net.live: []
             """));
         final JoinSettings settings = JoinSettings.read(values);
         assertEquals(List.of(new JoinSettings.Target("m4u", "onetwork.join.target.m4u", true)), settings.targets());
         assertEquals("", settings.lastResort());
         assertEquals(Map.of("events.o-net.live", List.of(new JoinSettings.Target("events", "", false))), settings.forcedHosts());
-        assertEquals(List.of("targets[2]", "targets[1].server", "forced-hosts.empty.o-net.live"),
+        assertEquals(List.of("targets[2]", "targets[1].target", "forced-hosts.empty.o-net.live"),
             values.problems().stream().map(p -> p.path()).toList());
     }
 

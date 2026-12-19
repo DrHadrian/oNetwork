@@ -310,10 +310,15 @@ final class ServerFacts {
                     int online, int max, int protocol, @Nullable String version) {
     }
 
+    /** Records a warning; the same warning right after itself is recorded (and logged) once. */
     private void warn(final String warning) {
+        if (!this.warnings.isEmpty() && this.warnings.getLast().equals(warning)) {
+            return;
+        }
         this.warnings.add(warning);
         if (this.warnings.size() > 5) {
             this.warnings.removeFirst();
+            this.reported = Math.max(0, this.reported - 1);
         }
     }
 

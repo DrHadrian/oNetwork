@@ -27,8 +27,8 @@ class PermissionsTest {
         de.drhadrian.oNetwork.module.join.Permissions.class,
         de.drhadrian.oNetwork.module.fallback.Permissions.class);
 
-    private static final Pattern CONCRETE = Pattern.compile("onetwork\\.(command|admin|join|fallback)\\.[a-z-]+");
-    private static final Pattern WILDCARD = Pattern.compile("onetwork(\\.(command|admin|join|fallback))?\\.\\*");
+    private static final Pattern CONCRETE = Pattern.compile("onetwork\\.(command|admin|join|fallback)\\.[a-z-]+(\\.[a-z-]+)?");
+    private static final Pattern WILDCARD = Pattern.compile("onetwork(\\.(command|admin|join|fallback)(\\.[a-z-]+)?)?\\.\\*");
 
     @TempDir
     Path folder;

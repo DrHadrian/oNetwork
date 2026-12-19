@@ -74,6 +74,8 @@ class JoinModuleTest {
         final Player player = mock(Player.class);
         when(player.getVirtualHost()).thenReturn(Optional.ofNullable(host).map(h -> InetSocketAddress.createUnresolved(h, 25565)));
         when(player.hasPermission(anyString())).thenReturn(false);
+        when(player.getProtocolVersion()).thenReturn(com.velocitypowered.api.network.ProtocolVersion.MINECRAFT_26_3);
+        when(player.getUsername()).thenReturn("Steve");
         return player;
     }
 
