@@ -75,6 +75,68 @@ await flow('/network status shows no failures', async () => {
   expect(summary[1] === '0', `status reported failures: ${summary[0]}`);
 });
 
+const received = () => {
+  try { return fs.readFileSync(`${work}/m4u/bridge-received.log`, 'utf8'); } catch { return ''; }
+};
+const onM4u = (bot) => bot.game.gameMode === 'creative';
+const inLobby = (bot) => bot.game.gameMode === 'adventure';
+let crowd = [];
+
+await flow('B1: a player cannot send on the bridge channel', async () => {
+  const faker = await connect('Faker1');
+  crowd.push(faker);
+  await waitFor(() => onM4u(faker), 15000, 'creative (m4u)');
+  await waitFor(() => received().includes('"type":"states"'), 20000, 'the first states push at m4u');
+  faker._client.write('custom_payload', {
+    channel: 'onetwork:bridge',
+    data: Buffer.from('{"v":1,"type":"stopping","id":"fake-from-player"}', 'utf8'),
+  });
+  await waitFor(() => log('velocity').includes('Dropped a bridge message sent by player Faker1'), 10000, 'the drop in the proxy log');
+  await sleep(3000);
+  expect(!received().includes('fake-from-player'), 'the backend received the player\'s fake bridge message');
+  expect(!/Server m4u is now stopping/.test(log('velocity')), 'the fake message changed m4u\'s state');
+});
+
+await flow('the bridge gets states and a hello name check', async () => {
+  const states = received().split('\n').filter((line) => line.includes('"type":"states"'));
+  expect(states.length > 0, 'no states message');
+  const last = JSON.parse(states.at(-1));
+  expect(last.v === 1 && Array.isArray(last.groups), `bad states message: ${states.at(-1)}`);
+  expect(last.groups.some((group) => group.name === 'm4u' && group.state === 'ONLINE'), `m4u not ONLINE in ${states.at(-1)}`);
+});
+
+await flow('/network send all moves everyone in waves and back', async () => {
+  for (const name of ['Crowd1', 'Crowd2']) {
+    const bot = await connect(name);
+    crowd.push(bot);
+  }
+  await waitFor(() => crowd.every(onM4u), 15000, 'everyone on m4u');
+  send('velocity', 'network send all lobby');
+  await waitFor(() => crowd.every(inLobby), 30000, 'everyone in the lobby');
+  await waitFor(() => /Transfer #\d+ to lobby finished/.test(log('velocity')), 15000, 'the finished line');
+  send('velocity', 'network send all m4u');
+  await waitFor(() => crowd.every(onM4u), 30000, 'everyone back on m4u');
+});
+
+await flow('an announced restart moves players early, m4u comes back', async () => {
+  send('velocity', 'network restart m4u 20 itest');
+  await waitFor(() => /m4u took the restart request/.test(log('velocity')), 10000, 'the request to be taken');
+  await waitFor(() => received().includes('"type":"restart-request"'), 10000, 'the request at m4u');
+  await waitFor(() => /Server m4u is now restarting/.test(log('velocity')), 10000, 'RESTARTING from restart-scheduled');
+  await waitFor(() => crowd.every(inLobby), 30000, 'everyone moved early');
+  expect(!fs.existsSync(`${work}/m4u/server-before-restart.log`), 'm4u went down before the early move ended');
+  await waitFor(() => crowd.every((bot) => bot.chatLines.some((line) => line.includes('M4U is restarting'))), 10000, 'the restart message');
+  expect(crowd.every((bot) => bot.ended === undefined), 'a player was disconnected');
+  await waitFor(() => fs.existsSync(`${work}/m4u/server-before-restart.log`), 60000, 'm4u to restart');
+  await waitFor(() => /Server m4u is now online/.test(log('velocity').split('is now restarting').at(-1)), 240000, 'm4u back online');
+  send('velocity', 'network servers');
+  await waitFor(() => /M4U \(m4u, game/.test(log('velocity')), 10000, 'the servers list');
+});
+
+for (const bot of crowd) {
+  try { bot.quit(); } catch { /* already gone */ }
+}
+
 await flow('m4u stops: the player ends up in the lobby with the restart message', async () => {
   tester2 = await connect('Tester2');
   await waitFor(() => tester2.game.gameMode === 'creative', 15000, 'creative (m4u)');

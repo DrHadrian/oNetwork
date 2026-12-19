@@ -57,6 +57,14 @@ for server in m4u lobby; do
   modrinth viaversion "$work/$server/plugins/ViaVersion.jar"
   modrinth viabackwards "$work/$server/plugins/ViaBackwards.jar"
 done
+# The test-only bridge (bridge/TestBridge.java) on m4u only; the lobby has none (kick texts alone).
+# It is compiled against the libraries Paperclip unpacks, so the build needs no extra repository.
+(cd "$work/m4u" && java -Dpaperclip.patchonly=true -jar paper.jar > patch.log 2>&1) || { cat "$work/m4u/patch.log"; exit 1; }
+paper_cp=$(find "$work/m4u/libraries" "$work/m4u/versions" -name '*.jar' | tr '\n' ':')
+mkdir -p "$work/bridge-build"
+javac -proc:none -d "$work/bridge-build" -cp "$paper_cp" "$here/bridge/TestBridge.java"
+cp "$here/bridge/plugin.yml" "$work/bridge-build/"
+(cd "$work/bridge-build" && jar cf "$work/m4u/plugins/oNetworkTestBridge.jar" .)
 sort -u "$work/versions.txt" -o "$work/versions.txt"
 cat "$work/versions.txt"
 
@@ -99,8 +107,13 @@ accepts-transfers = false
 enabled = false
 TOML
 # oNetwork's own default config, with fast pings so the test doesn't wait.
-unzip -p "$jar" config.yml | sed 's/^  interval: 5s$/  interval: 1s/' > "$work/velocity/plugins/onetwork/config.yml"
+# The groups as on o-net. The backends run ViaVersion for the older test clients, so they need an
+# explicit version list ("auto" would only take the servers' own 26.3).
+unzip -p "$jar" config.yml | sed 's/^  interval: 5s$/  interval: 1s/' \
+  | sed 's/^groups: {}$/groups:\n  m4u:\n    role: game\n    display-name: M4U\n    servers: [m4u]\n    versions: [26.1-26.3]\n  lobby:\n    role: hub\n    display-name: Lobby\n    servers: [lobby]\n    versions: [26.1-26.3]/' \
+  > "$work/velocity/plugins/onetwork/config.yml"
 grep -q '^  interval: 1s$' "$work/velocity/plugins/onetwork/config.yml"
+grep -q '^    display-name: M4U$' "$work/velocity/plugins/onetwork/config.yml"
 
 # Paper backends behind modern forwarding; m4u is creative, the lobby adventure, so the client can tell them apart.
 backend() {
@@ -139,7 +152,7 @@ backend lobby 30002 adventure
 start() {
   local name=$1; shift
   : > "$work/$name/cmd.txt"
-  (cd "$work/$name" && tail -n +1 -f cmd.txt | java "$@" > server.log 2>&1) &
+  (cd "$work/$name" && tail -n +1 -f cmd.txt | java -Ditest.server="$name" "$@" > server.log 2>&1) &
   echo $! > "$work/$name/pid"
 }
 wait_for() {
@@ -158,6 +171,19 @@ wait_for "$work/m4u/server.log" 'Done \(' 300
 wait_for "$work/lobby/server.log" 'Done \(' 300
 start velocity -Xms256M -Xmx512M -jar velocity.jar
 wait_for "$work/velocity/server.log" 'Done \(' 120
+
+# When the test bridge ends a countdown it leaves restart.flag and shuts m4u down: start it again,
+# as Pelican would. Without the flag (a plain "stop"), m4u stays down.
+(
+  while true; do
+    while pgrep -f -- '-Ditest.server=m4u' > /dev/null; do sleep 1; done
+    [ -f "$work/m4u/restart.flag" ] || break
+    rm -f "$work/m4u/restart.flag"
+    cp "$work/m4u/server.log" "$work/m4u/server-before-restart.log"
+    start m4u -Xms512M -Xmx1G -jar paper.jar --nogui
+    sleep 5
+  done
+) &
 
 cd "$here"
 npm install --no-audit --no-fund --silent mineflayer@4 > "$work/client/npm.log" 2>&1
