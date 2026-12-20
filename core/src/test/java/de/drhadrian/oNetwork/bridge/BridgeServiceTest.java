@@ -7,6 +7,7 @@ import de.drhadrian.oNetwork.config.YamlValues;
 import de.drhadrian.oNetwork.network.Groups;
 import de.drhadrian.oNetwork.network.NetworkImpl;
 import de.drhadrian.oNetwork.network.Versions;
+import de.drhadrian.oNetwork.pelican.PelicanClient;
 import de.drhadrian.oNetwork.state.ServerStates;
 import de.drhadrian.oNetwork.testing.MutableClock;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -43,6 +45,11 @@ class BridgeServiceTest {
     private final Set<String> reachable = ConcurrentHashMap.newKeySet();
     /** What was sent: server → messages (decoded). */
     private final Map<String, List<BridgeMessage>> sent = new ConcurrentHashMap<>();
+    private final Set<String> mapped = ConcurrentHashMap.newKeySet();
+    /** Pelican calls made: "server signal". */
+    private final List<String> powered = new CopyOnWriteArrayList<>();
+    /** Reports to the staff member. */
+    private final List<BridgeService.Report> reports = new CopyOnWriteArrayList<>();
     private ServerStates states;
     private NetworkImpl network;
     private BridgeService service;
@@ -61,17 +68,32 @@ class BridgeServiceTest {
                 display-name: Lobby
                 servers: [lobby]
             """)).section("groups"), this.registered, Versions::protocol));
-        this.service = new BridgeService(this.network, this.registered::contains, (server, data) -> {
+        this.service = this.service(BridgeSigner.of(BridgeSignerTest.SECRET));
+        this.network.listenStates(this.service::stateChanged);
+        this.states.ping("m4u", Reachability.up(10, 150, this.clock.instant()));
+        this.states.ping("lobby", Reachability.up(2, 100, this.clock.instant()));
+    }
+
+    private BridgeService service(final BridgeSigner signer) {
+        return new BridgeService(this.network, this.registered::contains, (server, data) -> {
             if (!this.reachable.contains(server)) {
                 return false;
             }
             final BridgeCodec.Decoded decoded = BridgeCodec.decode(data);
             this.sent.computeIfAbsent(server, s -> new CopyOnWriteArrayList<>()).add(((BridgeCodec.Decoded.Ok) decoded).message());
             return true;
+        }, signer, new BridgeService.Power() {
+            @Override
+            public boolean canPower(final String server) {
+                return BridgeServiceTest.this.mapped.contains(server);
+            }
+
+            @Override
+            public CompletableFuture<PelicanClient.PowerResult> power(final String server, final PelicanClient.Signal signal) {
+                BridgeServiceTest.this.powered.add(server + " " + signal.name().toLowerCase(java.util.Locale.ROOT));
+                return CompletableFuture.completedFuture(new PelicanClient.PowerResult(true, "accepted"));
+            }
         }, this.clock, this.logger);
-        this.network.listenStates(this.service::stateChanged);
-        this.states.ping("m4u", Reachability.up(10, 150, this.clock.instant()));
-        this.states.ping("lobby", Reachability.up(2, 100, this.clock.instant()));
     }
 
     private void from(final String server, final String json) {
@@ -94,40 +116,40 @@ class BridgeServiceTest {
 
     @Test
     void backendMessagesDriveTheStatesOfTheirOwnServerOnly() {
-        this.from("m4u", "{\"v\":1,\"type\":\"restart-scheduled\",\"id\":\"daily\",\"seconds\":300}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"daily\",\"action\":\"restart\",\"seconds\":300}");
         assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
         assertEquals(ServerState.ONLINE, this.network.state("lobby").state());
-        this.from("m4u", "{\"v\":1,\"type\":\"restart-cancelled\",\"id\":\"daily\"}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-cancelled\",\"id\":\"daily\"}");
         assertEquals(ServerState.ONLINE, this.network.state("m4u").state());
-        this.from("ghost", "{\"v\":1,\"type\":\"stopping\"}");
+        this.from("ghost", "{\"v\":2,\"type\":\"stopping\"}");
         assertTrue(this.service.status().stream().noneMatch(status -> status.server().equals("ghost")), "unregistered servers are ignored");
     }
 
     @Test
     void theHelloNameIsOnlyAWarning() {
-        this.from("m4u", "{\"v\":1,\"type\":\"hello\",\"bridge\":\"1.0.0\",\"server\":\"lobby\"}");
+        this.from("m4u", "{\"v\":2,\"type\":\"hello\",\"bridge\":\"1.0.0\",\"server\":\"lobby\",\"requests\":true}");
         final BridgeService.Status status = this.service.status().getFirst();
         assertEquals("1.0.0", status.bridgeVersion());
         assertNotNull(status.nameWarning());
         assertEquals(ServerState.ONLINE, this.network.state("lobby").state());
-        this.from("m4u", "{\"v\":1,\"type\":\"hello\",\"bridge\":\"1.0.0\",\"server\":\"m4u\"}");
+        this.from("m4u", "{\"v\":2,\"type\":\"hello\",\"bridge\":\"1.0.0\",\"server\":\"m4u\",\"requests\":true}");
         assertNull(this.service.status().getFirst().nameWarning());
     }
 
     @Test
     void atMostThirtyMessagesPerTenSecondsPerServer() {
         for (int i = 0; i < 40; i++) {
-            this.from("m4u", "{\"v\":1,\"type\":\"subscribe-states\"}");
+            this.from("m4u", "{\"v\":2,\"type\":\"subscribe-states\"}");
         }
         BridgeService.Status status = this.service.status().getFirst();
         assertEquals(30, status.accepted());
         assertEquals(10, status.rateLimited());
         for (int i = 0; i < 5; i++) {
-            this.from("lobby", "{\"v\":1,\"type\":\"subscribe-states\"}");
+            this.from("lobby", "{\"v\":2,\"type\":\"subscribe-states\"}");
         }
         assertEquals(5, this.service.status().get(0).accepted(), "lobby has its own limit");
         this.clock.advance(Duration.ofSeconds(10));
-        this.from("m4u", "{\"v\":1,\"type\":\"subscribe-states\"}");
+        this.from("m4u", "{\"v\":2,\"type\":\"subscribe-states\"}");
         status = this.service.status().get(1);
         assertEquals(31, status.accepted());
     }
@@ -135,9 +157,9 @@ class BridgeServiceTest {
     @Test
     void badMessagesAreCountedAndAnUnknownVersionLoggedOnce() {
         this.from("m4u", "not json");
-        this.from("m4u", "{\"v\":1,\"type\":\"launch-rockets\"}");
-        this.from("m4u", "{\"v\":1,\"type\":\"restart-scheduled\",\"id\":\"x\",\"seconds\":0}");
-        this.from("m4u", "{\"v\":1,\"type\":\"restart-request\",\"id\":\"x\",\"seconds\":5}");
+        this.from("m4u", "{\"v\":2,\"type\":\"launch-rockets\"}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"x\",\"action\":\"restart\",\"seconds\":0}");
+        this.from("m4u", "{\"v\":2,\"type\":\"cancel-request\",\"server\":\"m4u\",\"id\":\"c\",\"countdown\":\"r\",\"ts\":1,\"sig\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}");
         this.service.fromServer("m4u", new byte[5000]);
         for (int i = 0; i < 3; i++) {
             this.from("m4u", "{\"v\":7,\"type\":\"stopping\"}");
@@ -158,7 +180,7 @@ class BridgeServiceTest {
         this.reachable.addAll(Set.of("m4u", "lobby"));
         this.service.tick();
         assertTrue(this.sent.isEmpty(), "nobody subscribed");
-        this.from("lobby", "{\"v\":1,\"type\":\"subscribe-states\"}");
+        this.from("lobby", "{\"v\":2,\"type\":\"subscribe-states\"}");
         this.service.tick();
         assertEquals(1, this.sent.get("lobby").size());
         assertNull(this.sent.get("m4u"));
@@ -167,7 +189,7 @@ class BridgeServiceTest {
         assertEquals("M4U", first.groups().getFirst().display());
         assertEquals("ONLINE", first.groups().getFirst().state());
         // Changes within the same second wait for the next second.
-        this.from("m4u", "{\"v\":1,\"type\":\"restart-scheduled\",\"id\":\"daily\",\"seconds\":60}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"daily\",\"action\":\"restart\",\"seconds\":60}");
         this.service.tick();
         assertEquals(1, this.sent.get("lobby").size());
         this.clock.advance(Duration.ofSeconds(1));
@@ -187,37 +209,160 @@ class BridgeServiceTest {
 
     @Test
     void aSubscriptionEndsWhenTheServerGoesDown() {
-        this.from("lobby", "{\"v\":1,\"type\":\"subscribe-states\"}");
+        this.from("lobby", "{\"v\":2,\"type\":\"subscribe-states\"}");
         assertTrue(this.service.subscribed("lobby"));
         this.states.ping("lobby", Reachability.down(this.clock.instant()));
         assertFalse(this.service.subscribed("lobby"));
-        this.from("lobby", "{\"v\":1,\"type\":\"subscribe-states\"}");
-        this.from("lobby", "{\"v\":1,\"type\":\"stopping\"}");
+        this.from("lobby", "{\"v\":2,\"type\":\"subscribe-states\"}");
+        this.from("lobby", "{\"v\":2,\"type\":\"stopping\"}");
         assertFalse(this.service.subscribed("lobby"));
     }
 
-    @Test
-    void restartRequestsGoToEachServerAndSayWhichWereUnreachable() {
-        this.reachable.add("m4u");
-        final List<BridgeService.RequestResult> results = this.service.requestRestart(List.of("m4u", "lobby"), 120, "update");
-        assertTrue(results.get(0).sent());
-        assertFalse(results.get(1).sent());
-        assertNull(results.get(1).id());
-        final BridgeMessage.RestartRequest request = (BridgeMessage.RestartRequest) this.sent.get("m4u").getFirst();
-        assertEquals(120, request.seconds());
-        assertEquals("update", request.reason());
-        assertEquals(results.getFirst().id(), request.id());
-        assertTrue(BridgeCodec.validId(request.id()));
+    private List<BridgeService.Kind> request(final BridgeMessage.Action action, final String... servers) {
+        return this.service.requestCountdown(List.of(servers), action, 120, "update", "Adrian", this.reports::add).stream()
+            .map(BridgeService.Report::kind).toList();
+    }
+
+    private BridgeMessage.CountdownRequest sentRequest(final String server) {
+        return (BridgeMessage.CountdownRequest) this.sent.get(server).stream().filter(BridgeMessage.CountdownRequest.class::isInstance)
+            .reduce((first, second) -> second).orElseThrow();
+    }
+
+    private List<BridgeService.Kind> reported() {
+        return this.reports.stream().map(BridgeService.Report::kind).toList();
     }
 
     @Test
-    void aCancelGoesOnlyWhereACountdownRuns() {
+    void aCountdownRequestIsSignedForItsServerAndPelicanIsCalledOnceAtTheEnd() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        assertEquals(List.of(BridgeService.Kind.SENT), this.request(BridgeMessage.Action.RESTART, "m4u"));
+        final BridgeMessage.CountdownRequest request = this.sentRequest("m4u");
+        assertEquals("m4u", request.server());
+        assertEquals(this.clock.instant().getEpochSecond(), request.ts());
+        assertTrue(BridgeSigner.of(BridgeSignerTest.SECRET).verify(request));
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + request.id() + "\",\"action\":\"restart\",\"seconds\":120}");
+        assertEquals(List.of(BridgeService.Kind.SCHEDULED), this.reported());
+        assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-ended\",\"id\":\"" + request.id() + "\"}");
+        this.clock.advance(Duration.ofSeconds(200));
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered, "once, though the ETA passed too");
+        assertEquals(List.of(BridgeService.Kind.SCHEDULED, BridgeService.Kind.POWER_OK), this.reported());
+    }
+
+    @Test
+    void theEtaEndsTheCountdownWhenNobodyIsLeftToSayCountdownEnded() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.STOP, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"stop\",\"seconds\":120}");
+        assertEquals(ServerState.STOPPING, this.network.state("m4u").state());
+        this.clock.advance(Duration.ofSeconds(119));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty());
+        this.clock.advance(Duration.ofSeconds(1));
+        this.service.tick();
+        assertEquals(List.of("m4u stop"), this.powered);
+    }
+
+    @Test
+    void nobodyOnTheServerMeansPelicanNow() {
+        this.mapped.add("m4u");
+        assertEquals(List.of(BridgeService.Kind.PELICAN_NOW), this.request(BridgeMessage.Action.RESTART, "m4u"));
+        assertEquals(List.of("m4u restart"), this.powered);
+    }
+
+    @Test
+    void requestsThatCantEndInPelicanOrCantBeSignedAreRefusedUpFront() {
+        this.reachable.add("lobby");
+        assertEquals(List.of(BridgeService.Kind.NOT_MAPPED), this.request(BridgeMessage.Action.RESTART, "lobby"));
+        this.mapped.add("lobby");
+        this.from("lobby", "{\"v\":2,\"type\":\"hello\",\"bridge\":\"1.0.0\",\"requests\":false,\"why\":\"no-secret\"}");
+        final List<BridgeService.Report> answer = this.service.requestCountdown(List.of("lobby"), BridgeMessage.Action.RESTART, 60, null, "Adrian",
+            this.reports::add);
+        assertEquals(new BridgeService.Report("lobby", BridgeService.Kind.BRIDGE_OFF, "no-secret"), answer.getFirst());
+        this.service = this.service(null);
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        assertEquals(List.of(BridgeService.Kind.NO_SECRET), this.request(BridgeMessage.Action.RESTART, "m4u"));
+        assertTrue(this.powered.isEmpty());
+        assertTrue(this.sent.getOrDefault("m4u", List.of()).isEmpty());
+    }
+
+    @Test
+    void aCancelledCountdownNeverCallsPelican() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":120}");
+        final List<BridgeService.Report> cancel = this.service.requestCancel(List.of("m4u"), "Adrian", this.reports::add);
+        assertEquals(BridgeService.Kind.CANCEL_SENT, cancel.getFirst().kind());
+        final BridgeMessage.CancelRequest request = (BridgeMessage.CancelRequest) this.sent.get("m4u").getLast();
+        assertEquals(id, request.countdown());
+        assertTrue(BridgeSigner.of(BridgeSignerTest.SECRET).verify(request));
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-cancelled\",\"id\":\"" + id + "\"}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-ended\",\"id\":\"" + id + "\"}");
+        this.clock.advance(Duration.ofSeconds(200));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty());
+        assertEquals(ServerState.ONLINE, this.network.state("m4u").state());
+    }
+
+    @Test
+    void aCancelNobodyCouldHearIsRepeatedWhenTheBridgeSpeaksAgain() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":300}");
+        this.reachable.remove("m4u");
+        assertEquals(BridgeService.Kind.CANCELLED_HERE, this.service.requestCancel(List.of("m4u"), "Adrian", this.reports::add).getFirst().kind());
+        this.reachable.add("m4u");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":200}");
+        assertTrue(this.sent.get("m4u").getLast() instanceof final BridgeMessage.CancelRequest again && again.countdown().equals(id));
+        this.clock.advance(Duration.ofSeconds(300));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty());
+    }
+
+    @Test
+    void aRejectedRequestOrNoAnswerIsReportedAndNothingIsCalled() {
+        this.mapped.addAll(Set.of("m4u", "lobby"));
         this.reachable.addAll(Set.of("m4u", "lobby"));
-        this.from("m4u", "{\"v\":1,\"type\":\"restart-scheduled\",\"id\":\"r-1\",\"seconds\":120}");
-        final List<BridgeService.RequestResult> results = this.service.requestCancel(List.of("m4u", "lobby"));
-        assertEquals(new BridgeService.RequestResult("m4u", true, "r-1"), results.get(0));
-        assertEquals(new BridgeService.RequestResult("lobby", false, null), results.get(1));
-        assertEquals(List.of(new BridgeMessage.CancelRequest("r-1")), this.sent.get("m4u"));
+        this.request(BridgeMessage.Action.RESTART, "m4u", "lobby");
+        this.from("m4u", "{\"v\":2,\"type\":\"request-rejected\",\"id\":\"" + this.sentRequest("m4u").id() + "\",\"why\":\"expired\"}");
+        assertEquals(new BridgeService.Report("m4u", BridgeService.Kind.REJECTED, "expired"), this.reports.getFirst());
+        this.clock.advance(Duration.ofSeconds(11));
+        this.service.tick();
+        assertEquals(new BridgeService.Report("lobby", BridgeService.Kind.NO_ANSWER, null), this.reports.getLast());
+        this.clock.advance(Duration.ofSeconds(300));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty());
+    }
+
+    @Test
+    void aCountdownReplacedByAnotherIsNotCalled() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":60}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"local-1\",\"action\":\"restart\",\"seconds\":600}");
+        assertEquals(BridgeService.Kind.REPLACED, this.reports.getLast().kind());
+        this.clock.advance(Duration.ofSeconds(700));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty(), "a countdown the bridge started itself is never ours to end");
+    }
+
+    @Test
+    void aBackendCanNeverSendARequest() {
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-request\",\"server\":\"m4u\",\"id\":\"r-7f3a\",\"action\":\"restart\",\"seconds\":120,"
+            + "\"reason\":\"update\",\"ts\":1766200000,\"sig\":\"A2LeQhOKKBjKPmq4SvYih57yx2aHaofKd6oy4KacKe8\"}");
+        assertEquals(1, this.service.status().getFirst().dropped().get(BridgeCodec.Problem.INVALID));
+        assertTrue(this.powered.isEmpty());
     }
 
     @Test
@@ -227,7 +372,7 @@ class BridgeServiceTest {
             final String server = t % 2 == 0 ? "m4u" : "lobby";
             threads.add(Thread.ofPlatform().start(() -> {
                 for (int i = 0; i < 100; i++) {
-                    this.from(server, "{\"v\":1,\"type\":\"subscribe-states\"}");
+                    this.from(server, "{\"v\":2,\"type\":\"subscribe-states\"}");
                 }
             }));
         }

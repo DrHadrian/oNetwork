@@ -28,8 +28,12 @@ public final class Permissions {
     public static final String SEND_GROUP = "onetwork.admin.send.group";
     /** {@code /network send all <target>}. */
     public static final String SEND_ALL = "onetwork.admin.send.all";
-    /** {@code /network restart <group> <seconds> [reason]} and {@code /network restart cancel <group>}. */
+    /** {@code /network start <server|group>} (Pelican). */
+    public static final String START = "onetwork.admin.start";
+    /** {@code /network restart <server|group> <time> [reason]} and {@code /network restart cancel <server|group>}. */
     public static final String RESTART = "onetwork.admin.restart";
+    /** {@code /network stop <server|group> <time> [reason]} and {@code /network stop cancel <server|group>}. */
+    public static final String STOP = "onetwork.admin.stop";
 
     /** Wildcards (resolved by LuckPerms): all player commands, all admin commands, everything. */
     public static final String COMMAND_WILDCARD = "onetwork.command.*";
@@ -39,7 +43,7 @@ public final class Permissions {
     public static final String SEND_WILDCARD = "onetwork.admin.send.*";
 
     /** Every concrete core permission (no wildcards). */
-    public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, MODULE, SERVERS, SEND_PLAYER, SEND_SERVER, SEND_GROUP, SEND_ALL, RESTART);
+    public static final List<String> ALL = List.of(HELP, INFO, VERSION, RELOAD, STATUS, MODULE, SERVERS, SEND_PLAYER, SEND_SERVER, SEND_GROUP, SEND_ALL, START, RESTART, STOP);
 
     private Permissions() {
     }

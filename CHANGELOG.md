@@ -19,6 +19,11 @@ README).
   `ONETWORK_PELICAN_API_KEY`, asynchronous with timeouts, 429 back-off.
 - Transfers in waves with an adaptive rate: `/network send player|server|group|all`, `send status`,
   `send cancel`; gates, state sources, MOTD providers and events for later modules.
+- `/network start <server|group>` (Pelican), `/network restart|stop <server|group> <time> [reason]` and
+  `… cancel`: a signed countdown request to the bridge (protocol v2, one shared secret in
+  `ONETWORK_BRIDGE_SECRET`), players moved early, then Pelican's power restart or stop at the end; nobody on
+  the server: Pelican right away. Permissions `onetwork.admin.start|restart|stop`; every action logged with
+  who did it.
 - Server-list line for game groups that aren't online (off while kennytv's Maintenance is installed).
 - join: targets are groups or servers; version checks with a version screen; gates.
 - fallback: chains on groups; early moves before an announced restart; the way back with a [Return] button
@@ -29,6 +34,8 @@ README).
 
 - join `targets` entries use `target:` instead of `server:`; fallback `display-names` removed (names come from
   the groups).
+- Bridge protocol v2 (PROTOCOL.md): countdowns with an action, signed requests, `request-rejected`; v1 is gone.
+- `pelican.servers` takes full UUIDs only.
 
 ## 1.0.0 (unreleased)
 

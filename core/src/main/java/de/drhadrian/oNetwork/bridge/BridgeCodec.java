@@ -19,18 +19,19 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Reads and writes the messages of PROTOCOL.md (version 1): compact UTF-8 JSON, at most 4096 bytes,
+ * Reads and writes the messages of PROTOCOL.md (version 2): compact UTF-8 JSON, at most 4096 bytes,
  * every field checked against its range. Never throws for bad input: {@link #decode} returns a
  * {@link Decoded.Rejected} with the reason.
  */
 public final class BridgeCodec {
 
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final int MAX_BYTES = 4096;
     public static final int MAX_GROUPS = 32;
     public static final int MAX_SECONDS = 86_400;
 
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9-]{1,36}");
+    private static final Pattern SIG = Pattern.compile("[A-Za-z0-9_-]{43}");
 
     /** Why a message was dropped (counted per server in /network status). */
     public enum Problem { TOO_BIG, NOT_JSON, UNKNOWN_VERSION, UNKNOWN_TYPE, INVALID }
@@ -82,14 +83,17 @@ public final class BridgeCodec {
         }
         try {
             return new Decoded.Ok(switch (type) {
-                case "hello" -> new BridgeMessage.Hello(text(json, "bridge", 32), text(json, "server", 64));
-                case "restart-scheduled" -> new BridgeMessage.RestartScheduled(id(json), seconds(json), reason(json));
-                case "restart-cancelled" -> new BridgeMessage.RestartCancelled(id(json));
-                case "countdown-ended" -> new BridgeMessage.CountdownEnded(id(json));
-                case "stopping" -> new BridgeMessage.Stopping(json.has("id") && !json.get("id").isJsonNull() ? id(json) : null);
+                case "hello" -> hello(json);
+                case "countdown-scheduled" -> new BridgeMessage.CountdownScheduled(id(json, "id"), action(json), seconds(json), reason(json));
+                case "countdown-cancelled" -> new BridgeMessage.CountdownCancelled(id(json, "id"));
+                case "countdown-ended" -> new BridgeMessage.CountdownEnded(id(json, "id"));
+                case "stopping" -> new BridgeMessage.Stopping(json.has("id") && !json.get("id").isJsonNull() ? id(json, "id") : null);
                 case "subscribe-states" -> new BridgeMessage.SubscribeStates();
-                case "restart-request" -> new BridgeMessage.RestartRequest(id(json), seconds(json), reason(json));
-                case "cancel-request" -> new BridgeMessage.CancelRequest(id(json));
+                case "request-rejected" -> rejected(json);
+                case "countdown-request" -> new BridgeMessage.CountdownRequest(text(json, "server", 64), id(json, "id"), action(json),
+                    seconds(json), reason(json), ts(json), sig(json));
+                case "cancel-request" -> new BridgeMessage.CancelRequest(text(json, "server", 64), id(json, "id"), id(json, "countdown"),
+                    ts(json), sig(json));
                 case "states" -> states(json);
                 default -> throw new UnknownType(type);
             });
@@ -107,14 +111,25 @@ public final class BridgeCodec {
             case BridgeMessage.Hello hello -> {
                 json.addProperty("type", "hello");
                 json.addProperty("bridge", hello.bridge());
-                json.addProperty("server", hello.server());
+                if (hello.server() != null && !hello.server().isEmpty()) {
+                    json.addProperty("server", hello.server());
+                }
+                json.addProperty("requests", hello.requests());
+                if (!hello.requests() && hello.why() != null) {
+                    json.addProperty("why", hello.why());
+                }
             }
-            case BridgeMessage.RestartScheduled scheduled -> {
-                json.addProperty("type", "restart-scheduled");
-                countdown(json, scheduled.id(), scheduled.seconds(), scheduled.reason());
+            case BridgeMessage.CountdownScheduled scheduled -> {
+                json.addProperty("type", "countdown-scheduled");
+                json.addProperty("id", scheduled.id());
+                json.addProperty("action", scheduled.action().wire());
+                json.addProperty("seconds", scheduled.seconds());
+                if (scheduled.reason() != null) {
+                    json.addProperty("reason", scheduled.reason());
+                }
             }
-            case BridgeMessage.RestartCancelled cancelled -> {
-                json.addProperty("type", "restart-cancelled");
+            case BridgeMessage.CountdownCancelled cancelled -> {
+                json.addProperty("type", "countdown-cancelled");
                 json.addProperty("id", cancelled.id());
             }
             case BridgeMessage.CountdownEnded ended -> {
@@ -128,13 +143,30 @@ public final class BridgeCodec {
                 }
             }
             case BridgeMessage.SubscribeStates subscribe -> json.addProperty("type", "subscribe-states");
-            case BridgeMessage.RestartRequest request -> {
-                json.addProperty("type", "restart-request");
-                countdown(json, request.id(), request.seconds(), request.reason());
+            case BridgeMessage.RequestRejected rejected -> {
+                json.addProperty("type", "request-rejected");
+                json.addProperty("id", rejected.id());
+                json.addProperty("why", rejected.why().wire());
+            }
+            case BridgeMessage.CountdownRequest request -> {
+                json.addProperty("type", "countdown-request");
+                json.addProperty("server", request.server());
+                json.addProperty("id", request.id());
+                json.addProperty("action", request.action().wire());
+                json.addProperty("seconds", request.seconds());
+                if (request.reason() != null) {
+                    json.addProperty("reason", request.reason());
+                }
+                json.addProperty("ts", request.ts());
+                json.addProperty("sig", request.sig());
             }
             case BridgeMessage.CancelRequest cancel -> {
                 json.addProperty("type", "cancel-request");
+                json.addProperty("server", cancel.server());
                 json.addProperty("id", cancel.id());
+                json.addProperty("countdown", cancel.countdown());
+                json.addProperty("ts", cancel.ts());
+                json.addProperty("sig", cancel.sig());
             }
             case BridgeMessage.States states -> {
                 json.addProperty("type", "states");
@@ -161,22 +193,73 @@ public final class BridgeCodec {
         return bytes;
     }
 
-    private static void countdown(final JsonObject json, final String id, final int seconds, final @Nullable String reason) {
-        json.addProperty("id", id);
-        json.addProperty("seconds", seconds);
-        if (reason != null) {
-            json.addProperty("reason", reason);
-        }
-    }
-
     /** Whether {@code id} is a valid countdown id. */
     public static boolean validId(final String id) {
         return ID.matcher(id).matches();
     }
 
-    /** Whether {@code reason} is a valid reason (1-64 characters). */
+    /** Whether {@code reason} is a valid reason: 1-64 code points, no control characters. */
     public static boolean validReason(final String reason) {
-        return !reason.isEmpty() && reason.length() <= 64;
+        return validText(reason, 64);
+    }
+
+    /** 1 to {@code max} code points, no control characters (U+0000-U+001F, U+007F-U+009F). */
+    static boolean validText(final String text, final int max) {
+        final int count = text.codePointCount(0, text.length());
+        return count >= 1 && count <= max && text.codePoints().noneMatch(Character::isISOControl);
+    }
+
+    private static BridgeMessage.Hello hello(final JsonObject json) {
+        final String bridge = text(json, "bridge", 32);
+        String server = null;
+        if (json.has("server") && !json.get("server").isJsonNull()) {
+            final String value = string(json, "server");
+            if (value == null || !value.isEmpty() && !validText(value, 64)) {
+                throw new Invalid("server must be 1-64 characters or empty");
+            }
+            server = value.isEmpty() ? null : value;
+        }
+        if (!(json.get("requests") instanceof final JsonPrimitive requests) || !requests.isBoolean()) {
+            throw new Invalid("requests must be true or false");
+        }
+        final String why = requests.getAsBoolean() ? null : string(json, "why");
+        return new BridgeMessage.Hello(bridge, server, requests.getAsBoolean(), why == null ? null : shorten(why));
+    }
+
+    private static BridgeMessage.RequestRejected rejected(final JsonObject json) {
+        final String id = string(json, "id");
+        if (id == null || !id.isEmpty() && !validId(id)) {
+            throw new Invalid("id must be a request id or empty");
+        }
+        final BridgeMessage.Why why = BridgeMessage.Why.of(string(json, "why"));
+        if (why == null) {
+            throw new Invalid("why is not a known reason");
+        }
+        return new BridgeMessage.RequestRejected(id, why);
+    }
+
+    private static BridgeMessage.Action action(final JsonObject json) {
+        final BridgeMessage.Action action = BridgeMessage.Action.of(string(json, "action"));
+        if (action == null) {
+            throw new Invalid("action must be restart or stop");
+        }
+        return action;
+    }
+
+    private static long ts(final JsonObject json) {
+        final Long ts = number(json, "ts");
+        if (ts == null || ts < 0) {
+            throw new Invalid("ts must be a whole number of 0 or more");
+        }
+        return ts;
+    }
+
+    private static String sig(final JsonObject json) {
+        final String sig = string(json, "sig");
+        if (sig == null || !SIG.matcher(sig).matches()) {
+            throw new Invalid("sig must be 43 base64url characters");
+        }
+        return sig;
     }
 
     private static BridgeMessage.States states(final JsonObject json) {
@@ -202,10 +285,10 @@ public final class BridgeCodec {
         return new BridgeMessage.States(at, groups);
     }
 
-    private static String id(final JsonObject json) {
-        final String id = string(json, "id");
+    private static String id(final JsonObject json, final String field) {
+        final String id = string(json, field);
         if (id == null || !validId(id)) {
-            throw new Invalid("id must be 1-36 characters A-Z a-z 0-9 -");
+            throw new Invalid(field + " must be 1-36 characters A-Z a-z 0-9 -");
         }
         return id;
     }
@@ -231,7 +314,7 @@ public final class BridgeCodec {
 
     private static String text(final JsonObject json, final String field, final int max) {
         final String value = string(json, field);
-        if (value == null || value.isEmpty() || value.length() > max) {
+        if (value == null || !validText(value, max)) {
             throw new Invalid(field + " must be 1-" + max + " characters");
         }
         return value;

@@ -48,8 +48,11 @@ onetwork:
     send-all: "Moves everyone on the network to a group or server."
     send-status: "Shows the transfers that are running."
     send-cancel: "Stops a running transfer."
-    restart: "Asks the servers of a group to start a restart countdown."
-    restart-cancel: "Asks the servers of a group to cancel their countdown."
+    start: "Starts a server or every server of a group through Pelican."
+    restart: "Restarts a server or group after a countdown on it."
+    restart-cancel: "Cancels a restart countdown."
+    stop: "Stops a server or group after a countdown on it."
+    stop-cancel: "Cancels a stop countdown."
 
   # /network module ...
   module:
@@ -168,12 +171,33 @@ onetwork:
     not-running: "<prefix><error>Transfer <hl>#<id></hl> isn't running."
     cancelled: "<prefix><success>Transfer <hl>#<id></hl> cancelled.</success> <moved> of <total> were moved; the rest stay where they are."
 
+  # /network start | restart | stop
+  power:
+    action:
+      restart: "restart"
+      stop: "stop"
+    sent: "<prefix><hl><server></hl>: countdown requested <muted>(<detail>)</muted>; waiting for its bridge."
+    pelican-now: "<prefix><hl><server></hl>: nobody is on it, so Pelican does the <action> now (the time is ignored)."
+    no-secret: "<prefix><error><hl><server></hl>: <variable> is not set on the proxy, so the bridge can't be asked."
+    bridge-off: "<prefix><error><hl><server></hl>: its bridge doesn't take requests (<detail>).</error> Fix its config, or use the panel."
+    not-mapped: "<prefix><error><hl><server></hl> isn't mapped in pelican.servers (or Pelican is off), so oNetwork can't <action> it."
+    scheduled: "<prefix><success><hl><server></hl>'s bridge started the countdown</success> <muted>(<detail>)</muted>."
+    rejected: "<prefix><error><hl><server></hl>'s bridge refused the request: <detail>."
+    no-answer: "<prefix><warn><hl><server></hl>'s bridge didn't answer.</warn> Is oNetworkBridge installed there?"
+    cancel-sent: "<prefix><hl><server></hl>: cancel sent <muted>(<detail>)</muted>."
+    cancelled: "<prefix><success><hl><server></hl>: the countdown is cancelled."
+    cancelled-here: "<prefix><success><hl><server></hl>: cancelled.</success> <muted>Nobody is on it to tell its bridge; Pelican won't be called."
+    no-countdown: "<prefix><muted><hl><server></hl> has no countdown running."
+    replaced: "<prefix><warn><hl><server></hl>: your countdown was replaced by another one <muted>(<detail>)</muted>."
+    power-ok: "<prefix><success><hl><server></hl>: Pelican is doing the <action>."
+    power-failed: "<prefix><error><hl><server></hl>: Pelican refused the <action>: <detail>"
+    starting: "<prefix><hl><server></hl>: asking Pelican to start it…"
+    start-ok: "<prefix><success><hl><server></hl> is starting."
+    failed: "<prefix><error><hl><server></hl>: Pelican refused: <reason>"
+    bad-time: "<prefix><error><hl><time></hl> isn't a time between 1s and 24h</error> <muted>(e.g. 90, 30s, 5m, 1h)"
+
   # /network restart
   restart:
-    sent: "<prefix><success><hl><server></hl> took the restart request</success> <muted>(<id>)</muted>. Its countdown starts now."
-    cancel-sent: "<prefix><success><hl><server></hl> was asked to cancel its countdown</success> <muted>(<id>)</muted>."
-    unreachable: "<prefix><warn>Nobody is on <hl><display></hl>, so the request can't reach it.</warn> Start the restart through its Pelican schedule."
-    no-countdown: "<prefix><muted><hl><server></hl> has no countdown running."
     bad-reason: "<prefix><error>The reason must be 1 to 64 characters."
 
 
@@ -217,9 +241,11 @@ onetwork:
     value:
       kicks: "<kicks> since the module started, <away> players away now"
     moved-restart: "<prefix><hl><server></hl> is restarting. You're in the <hl><target></hl> for now."
+    moved-stop: "<prefix><hl><server></hl> is stopping. You're in the <hl><target></hl> for now."
     moved-crash: "<prefix>Lost connection to <hl><server></hl>. You're in the <hl><target></hl> for now."
     moved-unavailable: "<prefix><hl><server></hl> isn't available right now. You're in the <hl><target></hl> for now."
     title-restart: "<server> is restarting"
+    title-stop: "<server> is stopping"
     title-crash: "Lost connection to <server>"
     title-unavailable: "<server> isn't available right now"
     subtitle: "You're in the <target> for now"
@@ -237,6 +263,7 @@ onetwork:
       restart: "restart"
       crash: "crash"
       test: "test"
+      stop: "stop"
     test-moving: "<prefix>Moving <hl><player></hl> from <hl><server></hl> to <hl><target></hl> as if <hl><server></hl> restarted…"
     test-done: "<prefix><success><hl><player></hl> was moved to <hl><target></hl>."
     test-failed: "<prefix><error>Moving <hl><player></hl> to <hl><target></hl> failed: <reason>."

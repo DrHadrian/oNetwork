@@ -1,5 +1,6 @@
 package de.drhadrian.oNetwork.command;
 
+import de.drhadrian.oNetwork.bridge.BridgeMessage;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -82,7 +83,8 @@ public final class NetworkCommand {
                 this.core.logger().error("A /network command failed", e);
             }
         });
-        root.then(actions.servers()).then(actions.send()).then(actions.restart());
+        root.then(actions.servers()).then(actions.send()).then(actions.start())
+            .then(actions.countdown(BridgeMessage.Action.RESTART)).then(actions.countdown(BridgeMessage.Action.STOP));
         for (final LiteralCommandNode<CommandSource> node : modules) {
             root.then(node);
         }
@@ -156,8 +158,11 @@ public final class NetworkCommand {
             entries.add(new HelpEntry("send status", "send status", "onetwork.description.send-status"));
             entries.add(new HelpEntry("send cancel <id>", "send cancel ", "onetwork.description.send-cancel"));
         }
-        addIf(entries, source, Permissions.RESTART, new HelpEntry("restart <group> <seconds> [reason]", "restart ", "onetwork.description.restart"));
-        addIf(entries, source, Permissions.RESTART, new HelpEntry("restart cancel <group>", "restart cancel ", "onetwork.description.restart-cancel"));
+        addIf(entries, source, Permissions.START, new HelpEntry("start <server|group>", "start ", "onetwork.description.start"));
+        addIf(entries, source, Permissions.RESTART, new HelpEntry("restart <server|group> <time> [reason]", "restart ", "onetwork.description.restart"));
+        addIf(entries, source, Permissions.RESTART, new HelpEntry("restart cancel <server|group>", "restart cancel ", "onetwork.description.restart-cancel"));
+        addIf(entries, source, Permissions.STOP, new HelpEntry("stop <server|group> <time> [reason]", "stop ", "onetwork.description.stop"));
+        addIf(entries, source, Permissions.STOP, new HelpEntry("stop cancel <server|group>", "stop cancel ", "onetwork.description.stop-cancel"));
         for (final LiteralCommandNode<CommandSource> module : modules) {
             for (final CommandNode<CommandSource> child : module.getChildren()) {
                 if (child instanceof final LiteralCommandNode<CommandSource> literal && literal.canUse(source)) {

@@ -188,6 +188,8 @@ public final class FallbackModule implements Module {
         final String connectedTo = player.getCurrentServer().map(connection -> connection.getServerInfo().getName()).orElse(null);
         final Network network = current.context().network();
         final boolean wasOn = server.equals(connectedTo) && pending.isEmpty();
+        final ServerSnapshot before = network.state(server);
+        final boolean announcedStop = before.state() == ServerState.STOPPING && before.eta() != null;
         // Tell the state rules first (a crash or restart kick is an incident), then ask what players are told.
         if (wasOn) {
             final KickClassifier.Kind kind = current.classifier().classify(event.getServerKickReason());
@@ -198,7 +200,9 @@ public final class FallbackModule implements Module {
             }, this.clock.instant()));
         }
         final PlayerCause told = network.state(server).playerCause();
-        final FallbackService.Cause stateCause = wasOn && told == PlayerCause.RESTART ? FallbackService.Cause.RESTART : null;
+        final FallbackService.Cause stateCause = !wasOn ? null
+            : told == PlayerCause.RESTART ? FallbackService.Cause.RESTART
+            : announcedStop || told == PlayerCause.STOP && network.state(server).eta() != null ? FallbackService.Cause.STOP : null;
         final KickPolicy.Decision decision = KickPolicy.decide(name -> chainFor(current, name), current.classifier(),
             new KickPolicy.Kick(server, connectedTo, event.getServerKickReason(), pending, current.tracker().hasConnected(id)),
             new ChainProbe(current, player), stateCause, current.tracker().now());
@@ -286,7 +290,11 @@ public final class FallbackModule implements Module {
     /** The chat message and (if on) the title for a finished move, in the player's language. */
     private void tell(final Running current, final Player player, final FallbackTracker.Arrival arrival) {
         final FallbackService.Move move = arrival.move();
-        final String kind = arrival.initial() ? "unavailable" : move.cause() == FallbackService.Cause.CRASH ? "crash" : "restart";
+        final String kind = arrival.initial() ? "unavailable" : switch (move.cause()) {
+            case CRASH -> "crash";
+            case STOP -> "stop";
+            case RESTART, TEST -> "restart";
+        };
         final Network network = current.context().network();
         final Component server = Component.text(network.displayName(move.from()));
         final Component target = Component.text(network.displayName(move.to()));
@@ -331,7 +339,7 @@ public final class FallbackModule implements Module {
 
     private void maybeMoveEarly(final Running current, final ServerSnapshot snapshot) {
         final Duration lead = current.settings().earlyMove();
-        if (lead == null || snapshot.state() != ServerState.RESTARTING || snapshot.eta() == null) {
+        if (lead == null || snapshot.state() != ServerState.RESTARTING && snapshot.state() != ServerState.STOPPING || snapshot.eta() == null) {
             return;
         }
         final String server = snapshot.server();
@@ -364,19 +372,20 @@ public final class FallbackModule implements Module {
         final String target = chain.get().getFirst();
         final List<String> rest = chain.get().subList(1, chain.get().size());
         final TransferHandle handle = current.context().transfers().move(new TransferRequest(players, target, TransferCause.FALLBACK, rest,
-            arrival -> this.earlyArrival(current, server, arrival)));
+            arrival -> this.earlyArrival(current, server, arrival,
+                snapshot.state() == ServerState.STOPPING ? FallbackService.Cause.STOP : FallbackService.Cause.RESTART)));
         current.early().put(server, new EarlyMove(snapshot.eta(), handle));
         current.context().logger().info("{} restarts in {} s: moving its {} players to {} early (transfer #{}).", server,
             Math.max(0, Duration.between(this.clock.instant(), snapshot.eta()).toSeconds()), players.size(), target, handle.id());
     }
 
-    private void earlyArrival(final Running current, final String from, final TransferRequest.Arrival arrival) {
+    private void earlyArrival(final Running current, final String from, final TransferRequest.Arrival arrival, final FallbackService.Cause cause) {
         final Optional<Player> player = current.context().proxy().getPlayer(arrival.player());
         if (player.isEmpty() || this.running != current) {
             return;
         }
         final FallbackService.Move move = new FallbackService.Move(arrival.player(), player.get().getUsername(), from, arrival.server(),
-            FallbackService.Cause.RESTART, this.clock.instant());
+            cause, this.clock.instant());
         current.tracker().recordMove(move);
         this.tell(current, player.get(), new FallbackTracker.Arrival(move, false));
     }
@@ -388,7 +397,9 @@ public final class FallbackModule implements Module {
         final ServerSnapshot after = change.after();
         final String server = after.server();
         // A countdown that ended without the server going down (cancelled): stop moving its players.
-        if (change.before().state() == ServerState.RESTARTING && after.state() != ServerState.RESTARTING && after.state() != ServerState.CRASHED) {
+        final boolean wasCountdown = change.before().eta() != null
+            && (change.before().state() == ServerState.RESTARTING || change.before().state() == ServerState.STOPPING);
+        if (wasCountdown && after.state() != change.before().state() && after.state() != ServerState.CRASHED) {
             final EarlyMove early = current.early().remove(server);
             if (early != null && !early.handle().progress().done() && after.state() == ServerState.ONLINE) {
                 early.handle().cancel();

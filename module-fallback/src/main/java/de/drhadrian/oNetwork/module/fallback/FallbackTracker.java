@@ -126,7 +126,8 @@ final class FallbackTracker implements FallbackService {
 
     /** Players moved away from {@code server} who may still get a way back. */
     List<Move> movedFrom(final String server) {
-        return this.moves.values().stream().filter(move -> move.from().equals(server) && !this.noReturn.contains(move.player())).toList();
+        return this.moves.values().stream().filter(move -> move.from().equals(server) && move.cause() != FallbackService.Cause.STOP
+            && !this.noReturn.contains(move.player())).toList();
     }
 
     /** Offers the player a way back until {@code until}. */

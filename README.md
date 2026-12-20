@@ -141,14 +141,15 @@ lobby and a crash can end in a disconnect screen. oNetwork uses the same event, 
 Each server's state comes from several sources; the core applies these rules in order (plan review C1):
 
 1. A registered **state source** (the later maintenance module) wins over everything.
-2. An **announced restart** (bridge `restart-scheduled`) is `RESTARTING` with an ETA. Pings don't end it
+2. An **announced restart** (bridge `countdown-scheduled` with `action: restart`) is `RESTARTING` with an ETA
+   (an announced **stop** is `STOPPING` with an ETA, then `OFFLINE` once down, with no restart timeout). Pings don't end it
    until the server was *seen down* (a lost connection, a failed ping, bridge `stopping`, Pelican
    stopping/offline, or the countdown end); the first successful ping after that is `ONLINE`. A ping only
    counts when it finished more than the ping timeout after the down (10 s after a bare countdown end,
    since the server may still be shutting down). If nothing went down by the ETA + `restart-grace` (2 min),
    the countdown is dropped with the warning "announced restart didn't happen". If the server stays down
    longer than `restart-timeout` (10 min), it is `OFFLINE` with a warning and the way back is dropped.
-   `restart-cancelled` goes back to the ping state; a late cancel for an older countdown id changes nothing.
+   `countdown-cancelled` goes back to the ping state; a late cancel for an older countdown id changes nothing.
 3. A **crash during a countdown**: `CRASHED` "during an announced restart" for staff, the restart message for
    players.
 4. A **clean stop** (bridge `stopping`, Pelican stopping): `STOPPING`, then `OFFLINE` once down, until a
@@ -179,21 +180,52 @@ message from a **backend** is identified only by the connection it came on (the 
 a check), limited to 30 per 10 s per server and 4096 bytes, and never forwarded to the player. Bad,
 oversized and unknown-version messages are counted per server in `/network status` (Bridge).
 
-`/network restart <group> <seconds> [reason]` asks every server of the group to start a countdown and says
-which took it; a message can only reach a server that has a player on it, so for an empty server it says
-*"Nobody is on M4U: start the restart through its Pelican schedule."* `/network restart cancel <group>`
-cancels a running countdown. Subscribed backends get the group states at most once per second.
+Subscribed backends get the group states at most once per second.
+
+## Starting, restarting and stopping servers
+
+Staff can start, restart and stop servers from in game (decided 20 Dec 2026). Every action is logged with
+who did it.
+
+- **`/network start <server|group>`**: Pelican's power `start` for each server. The bridge isn't involved.
+- **`/network restart <server|group> <time> [reason]`** and **`/network stop <server|group> <time> [reason]`**
+  (time like `90`, `30s`, `5m`, 1 s to 24 h): oNetwork sends each server's bridge a **signed**
+  `countdown-request`. The bridge runs the countdown on the server (players read "restarts in …" or
+  "stops in …"), oNetwork moves the players away before the end (early move), and **at zero oNetwork calls
+  Pelican's power `restart` or `stop`** for that server, once. The end is `countdown-ended` or the ETA,
+  whichever comes first (after the early move there is usually nobody left on the server to carry the
+  message).
+- **`/network restart cancel <server|group>`** / **`/network stop cancel …`**: a signed `cancel-request`;
+  Pelican is never called for a cancelled countdown. If nobody is on the server, the countdown is cancelled
+  on the proxy, and the bridge is told again when it next speaks.
+- **Nobody on the server** (plugin messages need a player, and there is nobody to warn): restart or stop
+  goes to Pelican right away and staff are told the time was ignored (decided 20 Dec 2026).
+- Staff get one line per server: request sent, countdown started, refused by the bridge (and why), no
+  answer within 10 s, Pelican accepted or refused. A server that isn't in `pelican.servers`, a bridge that
+  said in `hello` it doesn't take requests, or a proxy without the secret is refused before anything is sent.
+
+**Signing:** requests to the bridge are HMAC-SHA256-signed with **one shared secret for the whole network**
+(Adrian's choice; known risk: a secret leaked from any server lets someone sign requests for every server).
+Each request names its server, carries a timestamp and a unique id; the bridge refuses a request for another
+server, one more than 30 s old or new, a repeated id or a wrong signature (PROTOCOL.md §5). On the proxy the
+secret is the environment variable **`ONETWORK_BRIDGE_SECRET`** (at least 32 characters; never logged or
+shown); on each backend a hidden Pelican variable for the bridge. Without it, `/network status` warns and
+restart/stop are refused; start and everything else work.
 
 ## Pelican
 
-Optional and **off by default** (`pelican` in `config.yml`). oNetwork asks
-`GET <panel-url>/api/client/servers/<id>/resources` for each mapped server every `poll-interval` and reads
-`current_state` (running, starting, stopping, offline). Only the panel URL's host is contacted, over
+Optional and **off by default** (`pelican` in `config.yml`); needed for `/network start|restart|stop`.
+oNetwork asks `GET <panel-url>/api/client/servers/<uuid>/resources` for each mapped server every
+`poll-interval` and reads `current_state` (running, starting, stopping, offline); power actions are
+`POST <panel-url>/api/client/servers/<uuid>/power` with `start`, `stop` or `restart` (never `kill`). Servers
+are mapped by their **full UUID** (the route binds `{server:uuid}`). Only the panel URL's host is contacted, over
 https (http only for localhost); redirects are not followed.
 
-- **Key:** a *client* API key of a panel user that is a **subuser** of each mapped server with the
-  permission **`allocation.read`** (Pelican needs at least one permission for a subuser; the resources
-  endpoint itself only needs access to the server). Put it in the proxy's environment as
+- **Key:** a *client* API key of a **separate panel account** that is a **subuser** of each game server
+  with only **`control.start`, `control.stop` and `control.restart`** (Pelican 1.0 `SubuserPermission`;
+  decided 20 Dec 2026, replacing `allocation.read`). Reading the state needs no extra permission: the
+  resources endpoint only needs access to the server. Note that Pelican's `kill` signal also falls under
+  `control.stop`; oNetwork never sends it. Put the key in the proxy's environment as
   `ONETWORK_PELICAN_API_KEY` (egg variable); it is never written to a file, logged or shown.
 - **Request limit:** Pelican allows `APP_API_CLIENT_RATELIMIT` = 256 requests per minute per key by default.
   At 5 s that is at most 21 servers; `/network status` shows the requests per minute, and oNetwork warns
@@ -203,9 +235,9 @@ https (http only for localhost); redirects are not followed.
   skip rule for the proxy's address on `/api/client/*`, and test it on staging (see below).
 - **Status** shows each server's last Pelican state and last error.
 
-**To check on staging (not testable in CI):** that the subuser with only `allocation.read` can call the
-resources endpoint (and whether Pelican 1.0 adds console viewing like Pterodactyl's `websocket.connect`),
-and that the requests pass Cloudflare.
+**To check on staging (not testable in CI):** that the subuser with only the three `control.*` permissions
+can call the resources and power endpoints (and whether Pelican 1.0 adds console viewing like Pterodactyl's
+`websocket.connect`), and that the requests pass Cloudflare.
 
 ## Modules
 
@@ -218,8 +250,11 @@ and that the requests pass Cloudflare.
 | `/network send all <target>` | Moves everyone on the network, in waves | `onetwork.admin.send.all` |
 | `/network send status` | Running transfers: moved, failed, skipped, left | any `onetwork.admin.send.…` |
 | `/network send cancel <id>` | Stops a transfer; players not moved yet stay where they are | any `onetwork.admin.send.…` |
-| `/network restart <group> <seconds> [reason]` | Asks the group's servers (through the bridge) to start a restart countdown; lists which took it and which were unreachable | `onetwork.admin.restart` |
-| `/network restart cancel <group>` | Asks them to cancel their countdown | `onetwork.admin.restart` |
+| `/network start <server\|group>` | Starts the server(s) through Pelican | `onetwork.admin.start` |
+| `/network restart <server\|group> <time> [reason]` | Countdown on the server(s) through the bridge, players moved, then Pelican restarts them; nobody on a server: Pelican now | `onetwork.admin.restart` |
+| `/network restart cancel <server\|group>` | Cancels the restart countdown; Pelican isn't called | `onetwork.admin.restart` |
+| `/network stop <server\|group> <time> [reason]` | The same with a stop (no way back is offered) | `onetwork.admin.stop` |
+| `/network stop cancel <server\|group>` | Cancels the stop countdown | `onetwork.admin.stop` |
 | `/network join status` | `modules/join/config.yml`: `targets`, `last-resort`, `forced-hosts` |
 | `fallback` | Moves players to a fallback server when their server stops or crashes, early before an announced restart, and offers the way back | on | – | `onetwork.fallback.status`, `onetwork.fallback.test`, `onetwork.fallback.return` | `/network fallback status`, `/network fallback test <player>`, `/network fallback return` | `modules/fallback/config.yml`: `chains`, `default-chain`, `restart-reasons`, `crash-reasons`, `lost-connection-is-crash`, `title`, `early-move`, `return`, `action-bar` |
 
@@ -270,7 +305,9 @@ Wildcards are resolved by LuckPerms.
 | `onetwork.admin.send.group` | `/network send group …` |
 | `onetwork.admin.send.all` | `/network send all …` |
 | `onetwork.admin.send.*` | Every kind of `/network send` |
+| `onetwork.admin.start` | `/network start …` |
 | `onetwork.admin.restart` | `/network restart …` |
+| `onetwork.admin.stop` | `/network stop …` |
 | `onetwork.join.status` | `/network join status` |
 | `onetwork.fallback.return` | `/network fallback return`, and the [Return] offer (**give this to players**) |
 | `onetwork.fallback.status` | `/network fallback status` |
@@ -310,7 +347,7 @@ Durations are written as `500ms`, `5s`, `2m`, `1h` (a plain number means seconds
 | `pelican.panel-url` | `""` | `https://…` (http only for localhost) | The panel; the only host contacted |
 | `pelican.poll-interval` | `5s` | 2s–5m | How often each mapped server is asked |
 | `pelican.timeout` | `5s` | 1s–30s | Connect and request timeout |
-| `pelican.servers.<server>` | none | the panel's short id or UUID | Which Pelican server a velocity.toml server is |
+| `pelican.servers.<server>` | none | the panel's full server UUID | Which Pelican server a velocity.toml server is |
 | `transfers.players-per-second` | `20` | 1–500 | Players per wave (one wave per second) |
 | `transfers.adaptive` | `true` | `true` / `false` | Halve the rate when a wave has a failed connect, grow back by a quarter after good waves, never below 1 |
 | `motd.state-line` | `true` | `true` / `false` | Second server-list line for a game group that isn't online (*"M4U is restarting (about 2 min)"*); off by itself while kennytv's Maintenance is installed |
@@ -353,8 +390,8 @@ Tags in every message: `<prefix>` (`Network » `) and the palette `<primary> <se
 
 | Key | Values |
 |---|---|
-| `onetwork.fallback.moved-restart`, `moved-crash`, `moved-unavailable` | `<server>` (display name of the server they left), `<target>` (display name of the fallback) |
-| `onetwork.fallback.title-restart`, `title-crash`, `title-unavailable` | `<server>` |
+| `onetwork.fallback.moved-restart`, `moved-stop`, `moved-crash`, `moved-unavailable` | `<server>` (display name of the server they left), `<target>` (display name of the fallback) |
+| `onetwork.fallback.title-restart`, `title-stop`, `title-crash`, `title-unavailable` | `<server>` |
 | `onetwork.fallback.subtitle` | `<target>` |
 | `onetwork.fallback.disconnect` (disconnect screen) | `<network>` (prefix name), `<server>` |
 
@@ -398,6 +435,8 @@ oNetwork expects:
   or fails.
 - `ONET_ENV` / `-Donet.env` (set by the egg) is only shown in `status`.
 - `ONETWORK_PELICAN_API_KEY` in the proxy's environment when Pelican is on.
+- `ONETWORK_BRIDGE_SECRET` in the proxy's environment (and the same secret as a hidden variable for each
+  bridge) for `/network restart|stop`.
 - Velocity pings the servers in the background through its normal ping (`server-pings`); no extra ports.
 - Maintenance (kennytv) and Simple Voice Chat run alongside; oNetwork doesn't touch their events. While
   kennytv's Maintenance is installed, oNetwork adds no MOTD line (oNetwork's own maintenance module will
@@ -445,9 +484,8 @@ Made while building (for the audit):
 
 Answered by Adrian on 2026-12-19 for 1.1:
 
-- **Restarts** are started by a Pelican schedule or the panel; the proxy runs the countdown through the bridge
-  and moves players.
-- **Pelican permission:** `allocation.read`; the key only from `ONETWORK_PELICAN_API_KEY`.
+- ~~Restarts are started by a Pelican schedule or the panel~~ and ~~Pelican permission `allocation.read`~~:
+  replaced on 20 Dec, see below.
 - **Waves:** configurable, adaptive and on by default (20 per second).
 - **Early move lead** 10 s, **return** valid 10 min, both configurable.
 - **`/network servers`:** staff only.
@@ -456,6 +494,18 @@ Answered by Adrian on 2026-12-19 for 1.1:
 - **No config migration from 1.0** (config-version 2).
 - **A crash during an announced countdown:** players see the restart message, staff see `CRASHED` "during an
   announced restart".
+
+Answered by Adrian on 2026-12-20 (before 1.1 and oNetworkBridge 1.0 are released):
+
+- **Power actions from in game** go through Pelican's client API from oNetwork: a separate panel account,
+  subuser on each game server with only `control.start`, `control.stop`, `control.restart`; the key stays
+  in the proxy's environment.
+- **Commands:** `/network start <server|group>`, `/network restart|stop <server|group> <time> [reason]`,
+  cancel as before; one permission per action; every action logged with who did it.
+- **restart/stop:** signed request → the bridge's countdown → players moved → `countdown-ended` → Pelican
+  restart/stop. Cancel never calls Pelican. start: Pelican only.
+- **One shared secret** for the whole network (known risk: one leak signs for all servers).
+- **Nobody on the server:** Pelican right away.
 
 Made while building 1.1 (for the audit):
 
@@ -467,6 +517,15 @@ Made while building 1.1 (for the audit):
 - `versions: auto` shows the version name from Velocity's table ("26.3"), not the server software.
 - A state source's setting on a group name sets the group's state, on a server name the server's.
 - The bridge listener runs last (`Short.MIN_VALUE`), so no other plugin can forward a bridge message again.
+- Pelican servers are mapped by full UUID only (the client API's route binds `{server:uuid}`; a short id
+  isn't guaranteed to resolve).
+- The end of a proxy countdown is `countdown-ended` **or** the ETA, whichever comes first, since the early
+  move usually leaves nobody to carry `countdown-ended`.
+- A countdown request carries its own countdown id; a cancel request has its own id and names the countdown,
+  so the bridge's replay check never blocks a cancel.
+- Signatures are compared as text, not decoded (base64url's last character has two unused bits).
+- A crash during an announced **stop** is `CRASHED` "during an announced stop" for staff; players read the
+  stop message.
 - The integration test uses a test-only bridge plugin (`.github/integration/bridge/`), not oNetworkBridge.
 
 ## Upgrading

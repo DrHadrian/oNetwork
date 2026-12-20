@@ -71,7 +71,8 @@ public record MainConfig(String prefixName, Locale defaultLocale, Duration pingI
         return new MainConfig(prefix, locale, interval, timeout, Map.copyOf(modules), groups, states, pelican, rate, adaptive, motd, values);
     }
 
-    private static final Pattern PELICAN_ID = Pattern.compile("[A-Za-z0-9-]{8,36}");
+    /** Pelican's client API finds a server by its UUID ({@code /servers/{server:uuid}}). */
+    private static final Pattern PELICAN_ID = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
 
     private static PelicanClient.Settings pelican(final YamlValues values, final Set<String> registered) {
         final boolean enabled = values.bool("pelican.enabled", false);
@@ -102,7 +103,7 @@ public record MainConfig(String prefixName, Locale defaultLocale, Duration pingI
             if (!registered.contains(server)) {
                 values.problem("pelican.servers." + server, id, "maps a server that isn't in velocity.toml", "left out");
             } else if (!PELICAN_ID.matcher(id).matches()) {
-                values.problem("pelican.servers." + server, id, "is not a Pelican server id (the short id or UUID from the panel)", "left out");
+                values.problem("pelican.servers." + server, id, "is not a Pelican server UUID (the full UUID from the panel, like 0f1e2d3c-…)", "left out");
             } else {
                 servers.put(server, id);
             }

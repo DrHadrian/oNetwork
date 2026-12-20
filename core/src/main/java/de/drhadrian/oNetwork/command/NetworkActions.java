@@ -22,7 +22,10 @@ import de.drhadrian.oNetwork.api.transfer.TransferHandle;
 import de.drhadrian.oNetwork.api.transfer.TransferProgress;
 import de.drhadrian.oNetwork.api.transfer.TransferRequest;
 import de.drhadrian.oNetwork.bridge.BridgeCodec;
+import de.drhadrian.oNetwork.bridge.BridgeMessage;
 import de.drhadrian.oNetwork.bridge.BridgeService;
+import de.drhadrian.oNetwork.bridge.BridgeSigner;
+import de.drhadrian.oNetwork.pelican.PelicanClient;
 import de.drhadrian.oNetwork.network.NetworkImpl;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -97,16 +100,32 @@ final class NetworkActions {
                     .executes(ctx -> this.run(() -> this.cancel(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "id"))))));
     }
 
-    LiteralArgumentBuilder<CommandSource> restart() {
-        return BrigadierCommand.literalArgumentBuilder("restart").requires(source -> source.hasPermission(Permissions.RESTART))
+    /** {@code /network start <server|group>}: Pelican only, no bridge. */
+    LiteralArgumentBuilder<CommandSource> start() {
+        return BrigadierCommand.literalArgumentBuilder("start").requires(source -> source.hasPermission(Permissions.START))
+            .then(word("target").suggests(this.targets())
+                .executes(ctx -> this.run(() -> this.start(ctx.getSource(), arg(ctx, "target")))));
+    }
+
+    /** {@code /network restart|stop <server|group> <time> [reason]} and {@code … cancel <server|group>}. */
+    LiteralArgumentBuilder<CommandSource> countdown(final BridgeMessage.Action action) {
+        final String permission = action == BridgeMessage.Action.STOP ? Permissions.STOP : Permissions.RESTART;
+        return BrigadierCommand.literalArgumentBuilder(action.wire()).requires(source -> source.hasPermission(permission))
             .then(BrigadierCommand.literalArgumentBuilder("cancel")
-                .then(word("group").suggests(this.targets())
-                    .executes(ctx -> this.run(() -> this.restartCancel(ctx.getSource(), arg(ctx, "group"))))))
-            .then(word("group").suggests(this.targets())
-                .then(BrigadierCommand.<Integer>requiredArgumentBuilder("seconds", IntegerArgumentType.integer(1, BridgeCodec.MAX_SECONDS))
-                    .executes(ctx -> this.run(() -> this.restart(ctx.getSource(), arg(ctx, "group"), IntegerArgumentType.getInteger(ctx, "seconds"), null)))
+                .then(word("target").suggests(this.targets())
+                    .executes(ctx -> this.run(() -> this.cancelCountdown(ctx.getSource(), action, arg(ctx, "target"))))))
+            .then(word("target").suggests(this.targets())
+                .then(word("time").suggests((ctx, builder) -> {
+                        for (final String example : List.of("30s", "1m", "5m", "15m")) {
+                            if (example.startsWith(builder.getRemainingLowerCase())) {
+                                builder.suggest(example);
+                            }
+                        }
+                        return builder.buildFuture();
+                    })
+                    .executes(ctx -> this.run(() -> this.countdown(ctx.getSource(), action, arg(ctx, "target"), arg(ctx, "time"), null)))
                     .then(BrigadierCommand.<String>requiredArgumentBuilder("reason", StringArgumentType.greedyString())
-                        .executes(ctx -> this.run(() -> this.restart(ctx.getSource(), arg(ctx, "group"), IntegerArgumentType.getInteger(ctx, "seconds"),
+                        .executes(ctx -> this.run(() -> this.countdown(ctx.getSource(), action, arg(ctx, "target"), arg(ctx, "time"),
                             arg(ctx, "reason")))))));
     }
 
@@ -289,12 +308,42 @@ final class NetworkActions {
         this.texts().send(source, this.progressLine("onetwork.send.cancelled", handle.get(), handle.get().progress()));
     }
 
-    // ---- /network restart --------------------------------------------------------------------
+    // ---- /network start | restart | stop -----------------------------------------------------
 
-    private void restart(final CommandSource source, final String target, final int seconds, final @Nullable String reason) {
+    private static String actor(final CommandSource source) {
+        return source instanceof final Player staff ? staff.getUsername() : "Console";
+    }
+
+    private void start(final CommandSource source, final String target) {
         final List<String> servers = this.network().resolve(target);
         if (servers.isEmpty()) {
             this.texts().send(source, Msg.of("onetwork.send.unknown-target", Argument.string("target", target)));
+            return;
+        }
+        final PelicanClient pelican = this.core.pelican();
+        for (final String server : servers) {
+            if (pelican == null || !pelican.canPower(server)) {
+                this.texts().send(source, Msg.of("onetwork.power.not-mapped", Argument.string("server", server)));
+                continue;
+            }
+            this.core.logger().info("{} starts {} through Pelican.", actor(source), server);
+            this.texts().send(source, Msg.of("onetwork.power.starting", Argument.string("server", server)));
+            pelican.power(server, PelicanClient.Signal.START).thenAccept(result -> this.texts().send(source, result.ok()
+                ? Msg.of("onetwork.power.start-ok", Argument.string("server", server))
+                : Msg.of("onetwork.power.failed", Argument.string("server", server), Argument.string("reason", result.detail()))));
+        }
+    }
+
+    private void countdown(final CommandSource source, final BridgeMessage.Action action, final String target, final String time,
+                           final @Nullable String reason) {
+        final List<String> servers = this.network().resolve(target);
+        if (servers.isEmpty()) {
+            this.texts().send(source, Msg.of("onetwork.send.unknown-target", Argument.string("target", target)));
+            return;
+        }
+        final java.time.Duration duration = de.drhadrian.oNetwork.config.YamlValues.parseDuration(time);
+        if (duration == null || duration.toSeconds() < 1 || duration.toSeconds() > BridgeCodec.MAX_SECONDS) {
+            this.texts().send(source, Msg.of("onetwork.power.bad-time", Argument.string("time", time)));
             return;
         }
         final String cleaned = reason == null ? null : reason.strip();
@@ -302,41 +351,32 @@ final class NetworkActions {
             this.texts().send(source, Msg.of("onetwork.restart.bad-reason"));
             return;
         }
-        final List<BridgeService.RequestResult> results = this.core.bridgeService().requestRestart(servers, seconds, cleaned);
-        this.core.logger().info("{} asked {} to restart in {} s{}: {}", source instanceof final Player staff ? staff.getUsername() : "Console",
-            target, seconds, cleaned == null ? "" : " (" + cleaned + ")", describe(results));
-        this.answer(source, results, "onetwork.restart.sent");
+        final BridgeService.Reporter reporter = report -> this.tell(source, action, report);
+        for (final BridgeService.Report report : this.core.bridgeService().requestCountdown(servers, action, (int) duration.toSeconds(), cleaned,
+            actor(source), reporter)) {
+            this.tell(source, action, report);
+        }
     }
 
-    private void restartCancel(final CommandSource source, final String target) {
+    private void cancelCountdown(final CommandSource source, final BridgeMessage.Action action, final String target) {
         final List<String> servers = this.network().resolve(target);
         if (servers.isEmpty()) {
             this.texts().send(source, Msg.of("onetwork.send.unknown-target", Argument.string("target", target)));
             return;
         }
-        final List<BridgeService.RequestResult> results = this.core.bridgeService().requestCancel(servers);
-        this.core.logger().info("{} asked {} to cancel its restart: {}", source instanceof final Player staff ? staff.getUsername() : "Console",
-            target, describe(results));
-        this.answer(source, results, "onetwork.restart.cancel-sent");
-    }
-
-    /** One line per server: which took the request, which were unreachable (nobody on them) or had no countdown. */
-    private void answer(final CommandSource source, final List<BridgeService.RequestResult> results, final String sentKey) {
-        for (final BridgeService.RequestResult result : results) {
-            final String display = this.network().displayName(result.server());
-            if (result.sent()) {
-                this.texts().send(source, Msg.of(sentKey, Argument.string("server", result.server()), Argument.string("display", display),
-                    Argument.string("id", result.id() == null ? "" : result.id())));
-            } else if (sentKey.equals("onetwork.restart.cancel-sent") && result.id() == null) {
-                this.texts().send(source, Msg.of("onetwork.restart.no-countdown", Argument.string("server", result.server())));
-            } else {
-                this.texts().send(source, Msg.of("onetwork.restart.unreachable", Argument.string("server", result.server()),
-                    Argument.string("display", display)));
-            }
+        final BridgeService.Reporter reporter = report -> this.tell(source, action, report);
+        for (final BridgeService.Report report : this.core.bridgeService().requestCancel(servers, actor(source), reporter)) {
+            this.tell(source, action, report);
         }
     }
 
-    private static String describe(final List<BridgeService.RequestResult> results) {
-        return String.join(", ", results.stream().map(result -> result.server() + (result.sent() ? " took it" : " unreachable")).toList());
+    /** One line for one server's report, in the sender's language. */
+    private void tell(final CommandSource source, final BridgeMessage.Action action, final BridgeService.Report report) {
+        final String server = report.server();
+        final String detail = report.detail() == null ? "" : report.detail();
+        this.texts().send(source, Msg.of("onetwork.power." + report.kind().name().toLowerCase(Locale.ROOT).replace('_', '-'),
+            Argument.string("server", server), Argument.string("display", this.network().displayName(server)),
+            Argument.component("action", Msg.of("onetwork.power.action." + action.wire())),
+            Argument.string("detail", detail), Argument.string("variable", BridgeSigner.SECRET_VARIABLE)));
     }
 }

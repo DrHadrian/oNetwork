@@ -405,4 +405,22 @@ class FallbackModuleTest {
         assertEquals(de.drhadrian.oNetwork.api.network.ServerState.CRASHED, this.core.network.state("m4u").state());
         assertEquals("during an announced restart", this.core.network.state("m4u").note());
     }
+
+    @Test
+    void anAnnouncedStopMovesPlayersEarlyWithTheStopMessageAndOffersNoWayBack() throws Exception {
+        final List<Player> players = this.onM4u(3);
+        this.core.serverStates.countdownScheduled("m4u", "r-stop", true, 10);
+        this.tick();
+        assertEquals(3, this.core.players.countOn("lobby"));
+        assertEquals(FallbackService.Cause.STOP, this.service().movedAway().getFirst().cause());
+        this.core.clock.advance(Duration.ofSeconds(10));
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()));
+        this.core.clock.advance(Duration.ofSeconds(60));
+        this.core.serverStates.ping("m4u", Reachability.up(0, 150, this.core.clock.instant()));
+        assertEquals(de.drhadrian.oNetwork.api.network.ServerState.ONLINE, this.core.network.state("m4u").state());
+        final CommandDispatcher<CommandSource> dispatcher = new CommandDispatcher<>();
+        dispatcher.getRoot().addChild(this.core.commands.subtrees().getFirst());
+        dispatcher.execute("fallback return", players.getFirst());
+        assertEquals("lobby", this.core.players.on(players.getFirst()), "no way back after a stop");
+    }
 }

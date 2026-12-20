@@ -194,8 +194,10 @@ take the secret exactly as configured, after removing leading and trailing white
    characters.
 3. `server`: `server` isn't exactly the bridge's `server-name` (case-sensitive).
 4. `expired`: `ts` is more than **30 seconds** before or after the bridge's clock.
-5. `signature`: the signature doesn't match. Compare in **constant time** (e.g. `MessageDigest.isEqual`
-   on the decoded bytes).
+5. `signature`: the signature doesn't match. Compute the expected `sig` text and compare it with the
+   received `sig` **as text** (their ASCII bytes), in **constant time** (e.g. `MessageDigest.isEqual`).
+   Don't decode the received `sig` and compare bytes: the last of the 43 characters carries two unused
+   bits, so a lenient decoder reads `…KacKe8` and `…KacKe9` as the same signature (vector 24).
 6. `replay`: a request with this `id` was already accepted. The bridge keeps the ids of accepted requests
    for at least **120 seconds** (longer than the 30 s window both ways), so a repeat within the window is
    always caught. Only requests that passed checks 1–5 are remembered, so nobody can block an id by

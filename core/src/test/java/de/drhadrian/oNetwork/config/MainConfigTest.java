@@ -121,13 +121,13 @@ class MainConfigTest {
               enabled: true
               panel-url: http://panel.example.com
               servers:
-                m4u: 1a2b3c4d
-                lobby: "bad id!"
-                ghost: 1a2b3c4d
+                m4u: 0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0
+                lobby: 1a2b3c4d
+                ghost: 0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0
             """, values);
         assertEquals(List.of("pelican.panel-url", "pelican.servers.lobby", "pelican.servers.ghost"),
             values[0].problems().stream().map(p -> p.path()).toList());
-        assertEquals(Map.of("m4u", "1a2b3c4d"), config.pelican().servers());
+        assertEquals(Map.of("m4u", "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"), config.pelican().servers(), "only full UUIDs");
         assertEquals(null, config.pelican().panel());
         assertEquals("http://localhost:8080", read("pelican:\n  panel-url: http://localhost:8080\n", values).pelican().panel().toString());
         assertEquals("https://panel.example.com", read("pelican:\n  panel-url: https://panel.example.com\n", values).pelican().panel().toString());

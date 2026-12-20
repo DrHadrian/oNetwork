@@ -187,6 +187,39 @@ class ServerStatesTest {
         assertEquals(ServerState.RESTARTING, this.state());
     }
 
+    @Test
+    void anAnnouncedStopIsStoppingWithEtaThenOfflineUntilStartedAgain() {
+        this.up();
+        this.states.countdownScheduled("m4u", "r-1", true, 60);
+        assertEquals(ServerState.STOPPING, this.state());
+        assertEquals(PlayerCause.STOP, this.now().playerCause());
+        assertEquals(this.clock.instant().plusSeconds(60), this.now().eta());
+        this.later(60);
+        this.states.countdownEnded("m4u", "r-1");
+        this.later(3);
+        this.up();
+        assertEquals(ServerState.STOPPING, this.state(), "still shutting down");
+        this.down();
+        assertEquals(ServerState.OFFLINE, this.state());
+        this.later(20 * 60);
+        this.down();
+        assertEquals(ServerState.OFFLINE, this.state());
+        assertTrue(this.states.warnings("m4u").isEmpty(), "a stop has no restart timeout");
+        this.later(5);
+        this.up();
+        assertEquals(ServerState.ONLINE, this.state());
+    }
+
+    @Test
+    void aStopThatDidntHappenIsDroppedWithAWarning() {
+        this.up();
+        this.states.countdownScheduled("m4u", "r-1", true, 10);
+        this.later(10 + 121);
+        this.up();
+        assertEquals(ServerState.ONLINE, this.state());
+        assertTrue(this.states.warnings("m4u").getLast().contains("announced stop didn't happen"));
+    }
+
     // ---- rule 3: crash during a countdown ------------------------------------------------------
 
     @Test

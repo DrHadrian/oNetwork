@@ -57,6 +57,8 @@ public interface FallbackService {
         /** The connection to the server was lost (crash, network). */
         CRASH,
         /** Staff ran {@code /network fallback test}. */
-        TEST
+        TEST,
+        /** An announced stop (the server stays down): no way back is offered. Added in 1.1. */
+        STOP
     }
 }

@@ -22,6 +22,7 @@ import de.drhadrian.oNetwork.core.ServerStatusTracker;
 import de.drhadrian.oNetwork.core.ServiceRegistry;
 import de.drhadrian.oNetwork.bridge.BridgeListener;
 import de.drhadrian.oNetwork.bridge.BridgeService;
+import de.drhadrian.oNetwork.bridge.BridgeSigner;
 import de.drhadrian.oNetwork.health.HealthReport;
 import de.drhadrian.oNetwork.motd.MotdListener;
 import de.drhadrian.oNetwork.network.NetworkImpl;
@@ -148,8 +149,28 @@ public final class ONetworkCore {
                 new AdaptiveRate(this.config.transferRate(), this.config.adaptiveRate()), this.clock, this.logger);
             moves.pingInterval(this.config.pingInterval());
             this.transfers = moves;
+            final BridgeSigner signer = BridgeSigner.of(System.getenv(BridgeSigner.SECRET_VARIABLE));
+            if (signer == null) {
+                this.logger.warn("{} is not set (or shorter than {} characters): /network restart and /network stop can't reach the bridges. "
+                    + "/network start and everything else work.", BridgeSigner.SECRET_VARIABLE, BridgeSigner.MIN_SECRET_LENGTH);
+            }
             final BridgeService bridgeServer = new BridgeService(net, name -> this.proxy.getServer(name).isPresent(),
-                BridgeListener.sender(this.proxy), this.clock, this.logger);
+                BridgeListener.sender(this.proxy), signer, new BridgeService.Power() {
+                    @Override
+                    public boolean canPower(final String server) {
+                        final PelicanClient client = ONetworkCore.this.pelican;
+                        return client != null && client.canPower(server);
+                    }
+
+                    @Override
+                    public java.util.concurrent.CompletableFuture<PelicanClient.PowerResult> power(final String server,
+                                                                                                    final PelicanClient.Signal signal) {
+                        final PelicanClient client = ONetworkCore.this.pelican;
+                        return client == null
+                            ? java.util.concurrent.CompletableFuture.completedFuture(new PelicanClient.PowerResult(false, "Pelican is off"))
+                            : client.power(server, signal);
+                    }
+                }, this.clock, this.logger);
             this.bridgeService = bridgeServer;
             net.listenStates(bridgeServer::stateChanged);
             this.bridgeUninstall = BridgeListener.install(this.proxy, this.bridge, bridgeServer);
@@ -497,6 +518,14 @@ public final class ONetworkCore {
                 final Component value = Component.translatable("onetwork.status.value.bridge", Argument.numeric("servers", talking),
                     Argument.numeric("dropped", dropped), Argument.numeric("players", service.playerMessagesDropped()));
                 final List<String> problems = new ArrayList<>();
+                if (!service.canSign()) {
+                    problems.add(BridgeSigner.SECRET_VARIABLE + " is not set: no restart or stop countdowns");
+                }
+                for (final BridgeService.Status status : statuses) {
+                    if (Boolean.FALSE.equals(status.requests())) {
+                        problems.add(status.server() + ": its bridge doesn't take requests (" + status.requestsWhy() + ")");
+                    }
+                }
                 for (final BridgeService.Status status : statuses) {
                     if (status.nameWarning() != null) {
                         problems.add(status.server() + ": " + status.nameWarning());

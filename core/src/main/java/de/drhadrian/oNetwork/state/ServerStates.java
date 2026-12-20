@@ -91,8 +91,13 @@ public final class ServerStates {
     }
 
     public void restartScheduled(final String server, final String id, final int seconds) {
+        this.countdownScheduled(server, id, false, seconds);
+    }
+
+    /** {@code countdown-scheduled}: a restart ({@code stop} false) or stop countdown. */
+    public void countdownScheduled(final String server, final String id, final boolean stop, final int seconds) {
         final Instant eta = this.clock.instant().plusSeconds(seconds);
-        this.apply(server, facts -> facts.restartScheduled(id, eta));
+        this.apply(server, facts -> facts.countdownScheduled(id, stop, eta));
     }
 
     /** @return whether it cancelled the active countdown (a late cancel for an old one changes nothing) */

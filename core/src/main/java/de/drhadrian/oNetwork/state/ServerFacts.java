@@ -52,6 +52,8 @@ final class ServerFacts {
         final @Nullable String id;
         @Nullable Instant eta;
         final String source;
+        /** A stop countdown (the server stays down at the end) instead of a restart. */
+        boolean stop;
         @Nullable Instant downAt;
         /** {@code downAt} came only from the countdown end (no real down seen yet). */
         boolean weakDown;
@@ -115,11 +117,19 @@ final class ServerFacts {
 
     /** {@code restart-scheduled}: same id updates the time left, a new id replaces the countdown. */
     void restartScheduled(final String id, final Instant eta) {
+        this.countdownScheduled(id, false, eta);
+    }
+
+    /** {@code countdown-scheduled}: same id updates the time left (and action), a new id replaces the countdown. */
+    void countdownScheduled(final String id, final boolean stop, final Instant eta) {
         if (this.announcement != null && id.equals(this.announcement.id)) {
             this.announcement.eta = eta;
+            this.announcement.stop = stop;
             return;
         }
         this.announcement = new Announcement(id, eta, "bridge");
+        this.announcement.stop = stop;
+        this.stop = null;
         this.restartTimedOut = false;
     }
 
@@ -224,6 +234,14 @@ final class ServerFacts {
         final boolean pelicanFresh = this.power != null && this.powerAt != null
             && Duration.between(this.powerAt, now).compareTo(this.settings.pelicanFresh()) <= 0;
 
+        // An announced stop that went down is a clean stop from here on (OFFLINE until started again).
+        final Announcement announced = this.announcement;
+        if (announced != null && announced.stop && announced.downAt != null && !announced.weakDown && !announced.crashedDuringCountdown) {
+            final Stop down = new Stop(announced.source);
+            down.downAt = announced.downAt;
+            this.stop = down;
+            this.announcement = null;
+        }
         // Rule 2 bookkeeping: end, expire or time out an announcement.
         final Announcement active = this.announcement;
         if (active != null) {
@@ -233,7 +251,8 @@ final class ServerFacts {
                 this.stop = null;
             } else if (active.downAt == null && active.eta != null && now.isAfter(active.eta.plus(this.settings.restartGrace()))) {
                 this.announcement = null;
-                this.warn("announced restart didn't happen (nothing went down by its end + " + show(this.settings.restartGrace()) + ")");
+                this.warn("announced " + (active.stop ? "stop" : "restart") + " didn't happen (nothing went down by its end + "
+                    + show(this.settings.restartGrace()) + ")");
             } else if (active.downAt != null && Duration.between(active.downAt, now).compareTo(this.settings.restartTimeout()) > 0) {
                 this.announcement = null;
                 this.restartTimedOut = true;
@@ -259,9 +278,13 @@ final class ServerFacts {
         final Announcement current = this.announcement;
         if (current != null) {
             if (current.crashedDuringCountdown) {
-                return this.result(ServerState.CRASHED, current.eta, "during an announced restart", PlayerCause.RESTART, "connection", online, max);
+                return current.stop
+                    ? this.result(ServerState.CRASHED, current.eta, "during an announced stop", PlayerCause.STOP, "connection", online, max)
+                    : this.result(ServerState.CRASHED, current.eta, "during an announced restart", PlayerCause.RESTART, "connection", online, max);
             }
-            return this.result(ServerState.RESTARTING, current.eta, null, PlayerCause.RESTART, current.source, online, max);
+            return current.stop
+                ? this.result(ServerState.STOPPING, current.eta, null, PlayerCause.STOP, current.source, online, max)
+                : this.result(ServerState.RESTARTING, current.eta, null, PlayerCause.RESTART, current.source, online, max);
         }
         if (this.stop != null) {
             if (this.stop.downAt == null) {
@@ -335,6 +358,11 @@ final class ServerFacts {
         final List<String> fresh = List.copyOf(this.warnings.subList(from, this.warnings.size()));
         this.reported = this.warnings.size();
         return fresh;
+    }
+
+    /** Whether the active countdown is a stop. */
+    boolean countdownIsStop() {
+        return this.announcement != null && this.announcement.stop;
     }
 
     /** The active countdown id, if a bridge countdown is running (tests and the restart command). */

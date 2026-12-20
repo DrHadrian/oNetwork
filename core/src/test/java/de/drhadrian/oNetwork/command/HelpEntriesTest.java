@@ -47,7 +47,7 @@ class HelpEntriesTest {
         all.add("onetwork.fallback.status");
         all.add("onetwork.fallback.test");
         final List<NetworkCommand.HelpEntry> entries = NetworkCommand.helpEntries(source(all.toArray(String[]::new)), List.of(FALLBACK));
-        assertEquals(20, entries.size());
+        assertEquals(23, entries.size());
     }
 
     @Test

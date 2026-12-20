@@ -1,6 +1,8 @@
 // Drives the integration test: mineflayer clients join through Velocity while the backends are
 // stopped and kicked from their consoles. Prints PASS/FAIL per flow; exits 1 if any flow failed.
 import fs from 'node:fs';
+import http from 'node:http';
+import { execSync } from 'node:child_process';
 import mineflayer from 'mineflayer';
 
 const work = process.env.WORK;
@@ -48,6 +50,40 @@ async function flow(name, body) {
 function expect(condition, message) {
   if (!condition) throw new Error(message);
 }
+
+// A fake Pelican panel: the client API's resources and power endpoints for m4u and the lobby.
+// Power actions act like Wings: restart = stop + start again, stop = stop, start = start.
+const UUIDS = { '00000000-0000-4000-8000-000000000001': 'm4u', '00000000-0000-4000-8000-000000000002': 'lobby' };
+const powerCalls = [];
+const running = (server) => {
+  try { execSync(`pgrep -f -- '-Ditest.server=${server}'`, { stdio: 'ignore' }); return true; } catch { return false; }
+};
+const panel = http.createServer((req, res) => {
+  const match = req.url.match(/^\/api\/client\/servers\/([0-9a-f-]{36})\/(resources|power)$/);
+  const server = match && UUIDS[match[1]];
+  if (!server || req.headers.authorization !== `Bearer ${process.env.ONETWORK_PELICAN_API_KEY}`) {
+    res.writeHead(server ? 403 : 404).end('{}');
+    return;
+  }
+  if (match[2] === 'resources' && req.method === 'GET') {
+    const state = running(server) ? 'running' : 'offline';
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify({ object: 'stats', attributes: { current_state: state, is_suspended: false, resources: {} } }));
+    return;
+  }
+  let body = '';
+  req.on('data', (chunk) => { body += chunk; });
+  req.on('end', () => {
+    const signal = JSON.parse(body || '{}').signal;
+    powerCalls.push(`${server} ${signal}`);
+    console.log(`fake Pelican: ${server} ${signal}`);
+    if (signal === 'restart') fs.writeFileSync(`${work}/${server}/restart.flag`, 'pelican');
+    if (signal === 'start') fs.writeFileSync(`${work}/${server}/start.flag`, 'pelican');
+    if (signal === 'restart' || signal === 'stop') send(server, 'stop');
+    res.writeHead(204).end();
+  });
+});
+await new Promise((resolve) => panel.listen(Number(process.env.PELICAN_PORT), '127.0.0.1', resolve));
 
 console.log(`client version ${version}`);
 let tester2;
@@ -101,7 +137,7 @@ await flow('the bridge gets states and a hello name check', async () => {
   const states = received().split('\n').filter((line) => line.includes('"type":"states"'));
   expect(states.length > 0, 'no states message');
   const last = JSON.parse(states.at(-1));
-  expect(last.v === 1 && Array.isArray(last.groups), `bad states message: ${states.at(-1)}`);
+  expect(last.v === 2 && Array.isArray(last.groups), `bad states message: ${states.at(-1)}`);
   expect(last.groups.some((group) => group.name === 'm4u' && group.state === 'ONLINE'), `m4u not ONLINE in ${states.at(-1)}`);
 });
 
@@ -118,17 +154,30 @@ await flow('/network send all moves everyone in waves and back', async () => {
   await waitFor(() => crowd.every(onM4u), 30000, 'everyone back on m4u');
 });
 
-await flow('an announced restart moves players early, m4u comes back', async () => {
-  send('velocity', 'network restart m4u 20 itest');
-  await waitFor(() => /m4u took the restart request/.test(log('velocity')), 10000, 'the request to be taken');
-  await waitFor(() => received().includes('"type":"restart-request"'), 10000, 'the request at m4u');
-  await waitFor(() => /Server m4u is now restarting/.test(log('velocity')), 10000, 'RESTARTING from restart-scheduled');
+await flow('a stop countdown can be cancelled, and Pelican is never called for it', async () => {
+  send('velocity', 'network stop m4u 60s itest');
+  await waitFor(() => /Console asked m4u to stop in 60 s/.test(log('velocity')), 10000, 'the stop request');
+  await waitFor(() => /Server m4u is now stopping/.test(log('velocity')), 15000, 'STOPPING from countdown-scheduled');
+  send('velocity', 'network stop cancel m4u');
+  await waitFor(() => received().includes('"type":"cancel-request"'), 10000, 'the cancel at m4u');
+  await waitFor(() => /Server m4u is now online/.test(log('velocity').split('is now stopping').at(-1)), 15000, 'back to online');
+  await sleep(3000);
+  expect(powerCalls.length === 0, `Pelican was called: ${powerCalls.join(', ')}`);
+  expect(crowd.every(onM4u), 'players were moved for a cancelled stop');
+});
+
+await flow('an announced restart moves players early, then Pelican restarts m4u once', async () => {
+  send('velocity', 'network restart m4u 20s itest');
+  await waitFor(() => /Console asked m4u to restart in 20 s/.test(log('velocity')), 10000, 'the restart request');
+  await waitFor(() => received().includes('"type":"countdown-request"'), 10000, 'the request at m4u');
+  await waitFor(() => /Server m4u is now restarting/.test(log('velocity')), 10000, 'RESTARTING from countdown-scheduled');
   await waitFor(() => crowd.every(inLobby), 30000, 'everyone moved early');
-  expect(!fs.existsSync(`${work}/m4u/server-before-restart.log`), 'm4u went down before the early move ended');
+  expect(powerCalls.length === 0, 'Pelican was called before the end');
   await waitFor(() => crowd.every((bot) => bot.chatLines.some((line) => line.includes('M4U is restarting'))), 10000, 'the restart message');
   expect(crowd.every((bot) => bot.ended === undefined), 'a player was disconnected');
-  await waitFor(() => fs.existsSync(`${work}/m4u/server-before-restart.log`), 60000, 'm4u to restart');
+  await waitFor(() => powerCalls.includes('m4u restart'), 30000, 'Pelican restart at the end');
   await waitFor(() => /Server m4u is now online/.test(log('velocity').split('is now restarting').at(-1)), 240000, 'm4u back online');
+  expect(powerCalls.filter((call) => call === 'm4u restart').length === 1, `Pelican calls: ${powerCalls.join(', ')}`);
   send('velocity', 'network servers');
   await waitFor(() => /M4U \(m4u, game/.test(log('velocity')), 10000, 'the servers list');
 });
@@ -159,6 +208,13 @@ await flow('the lobby stops too: a clear disconnect message', async () => {
   expect(tester2.kickReason.includes('is not available right now'), `disconnect reason was ${tester2.kickReason}`);
 });
 
+await flow('/network start starts m4u through Pelican', async () => {
+  send('velocity', 'network start m4u');
+  await waitFor(() => powerCalls.includes('m4u start'), 15000, 'Pelican start');
+  await waitFor(() => /Console starts m4u through Pelican/.test(log('velocity')), 5000, 'the log line with who did it');
+  await waitFor(() => running('m4u'), 30000, 'm4u to start');
+});
+
 await flow('no oNetwork errors in the proxy log', async () => {
   const lines = log('velocity').split('\n');
   const errors = lines.filter((line) => /ERROR\]/.test(line) && /onetwork/i.test(line));
@@ -168,6 +224,7 @@ await flow('no oNetwork errors in the proxy log', async () => {
 });
 
 fs.writeFileSync(`${work}/client/results.txt`, `${results.join('\n')}\n`);
+panel.close();
 for (const bot of [tester2, tester3]) {
   try { bot?.quit(); } catch { /* already gone */ }
 }

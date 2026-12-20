@@ -69,6 +69,10 @@ sort -u "$work/versions.txt" -o "$work/versions.txt"
 cat "$work/versions.txt"
 
 secret=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)
+# The bridge secret (proxy and m4u's test bridge) and a key for the fake Pelican panel in client.mjs.
+export ONETWORK_BRIDGE_SECRET="$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)"
+export ONETWORK_PELICAN_API_KEY="itest-key"
+PELICAN_PORT=38999
 
 # Velocity: the o-net egg's velocity.toml, offline mode for the test clients.
 cp "$jar" "$work/velocity/plugins/"
@@ -114,6 +118,13 @@ unzip -p "$jar" config.yml | sed 's/^  interval: 5s$/  interval: 1s/' \
   > "$work/velocity/plugins/onetwork/config.yml"
 grep -q '^  interval: 1s$' "$work/velocity/plugins/onetwork/config.yml"
 grep -q '^    display-name: M4U$' "$work/velocity/plugins/onetwork/config.yml"
+# Pelican: the fake panel in client.mjs (http on localhost is allowed for tests).
+sed -i -e '/^pelican:$/,/^  enabled: false$/ s/^  enabled: false$/  enabled: true/' \
+  -e "s|^  panel-url: \"\"$|  panel-url: http://127.0.0.1:$PELICAN_PORT|" \
+  -e 's/^  servers: {}$/  servers:\n    m4u: 00000000-0000-4000-8000-000000000001\n    lobby: 00000000-0000-4000-8000-000000000002/' \
+  -e 's/^  poll-interval: 5s$/  poll-interval: 2s/' \
+  "$work/velocity/plugins/onetwork/config.yml"
+grep -q '^    m4u: 00000000-0000-4000-8000-000000000001$' "$work/velocity/plugins/onetwork/config.yml"
 
 # Paper backends behind modern forwarding; m4u is creative, the lobby adventure, so the client can tell them apart.
 backend() {
@@ -172,23 +183,27 @@ wait_for "$work/lobby/server.log" 'Done \(' 300
 start velocity -Xms256M -Xmx512M -jar velocity.jar
 wait_for "$work/velocity/server.log" 'Done \(' 120
 
-# When the test bridge ends a countdown it leaves restart.flag and shuts m4u down: start it again,
-# as Pelican would. Without the flag (a plain "stop"), m4u stays down.
+# The fake Pelican (client.mjs) leaves restart.flag (power restart) or start.flag (power start): start m4u
+# again once it is down, as Wings would. Without a flag (a plain "stop"), m4u stays down.
 (
   while true; do
-    while pgrep -f -- '-Ditest.server=m4u' > /dev/null; do sleep 1; done
-    [ -f "$work/m4u/restart.flag" ] || break
-    rm -f "$work/m4u/restart.flag"
-    cp "$work/m4u/server.log" "$work/m4u/server-before-restart.log"
-    start m4u -Xms512M -Xmx1G -jar paper.jar --nogui
-    sleep 5
+    if ! pgrep -f -- '-Ditest.server=m4u' > /dev/null && { [ -f "$work/m4u/restart.flag" ] || [ -f "$work/m4u/start.flag" ]; }; then
+      rm -f "$work/m4u/restart.flag" "$work/m4u/start.flag"
+      n=$(ls "$work/m4u"/server-before-start-*.log 2>/dev/null | wc -l)
+      cp "$work/m4u/server.log" "$work/m4u/server-before-start-$n.log"
+      start m4u -Xms512M -Xmx1G -jar paper.jar --nogui
+      sleep 5
+    fi
+    sleep 1
   done
 ) &
+watcher=$!
 
 cd "$here"
 npm install --no-audit --no-fund --silent mineflayer@4 > "$work/client/npm.log" 2>&1
 status=0
-WORK="$work" node client.mjs 2>&1 | tee "$work/client/client.log" || status=$?
+WORK="$work" PELICAN_PORT="$PELICAN_PORT" node client.mjs 2>&1 | tee "$work/client/client.log" || status=$?
+kill "$watcher" 2>/dev/null || true
 
 for name in velocity m4u lobby; do echo "end" >> "$work/$name/cmd.txt"; echo "stop" >> "$work/$name/cmd.txt"; done
 sleep 10

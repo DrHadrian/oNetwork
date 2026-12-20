@@ -45,8 +45,11 @@ onetwork:
     send-all: "Verschiebt alle Spieler des Netzwerks in eine Gruppe oder auf einen Server."
     send-status: "Zeigt die laufenden Verschiebungen."
     send-cancel: "Stoppt eine laufende Verschiebung."
-    restart: "Bittet die Server einer Gruppe, einen Neustart-Countdown zu starten."
-    restart-cancel: "Bittet die Server einer Gruppe, ihren Countdown abzubrechen."
+    start: "Startet einen Server oder alle Server einer Gruppe über Pelican."
+    restart: "Startet einen Server oder eine Gruppe nach einem Countdown neu."
+    restart-cancel: "Bricht einen Neustart-Countdown ab."
+    stop: "Stoppt einen Server oder eine Gruppe nach einem Countdown."
+    stop-cancel: "Bricht einen Stopp-Countdown ab."
 
   module:
     list-header: "<prefix><primary>Module"
@@ -162,12 +165,33 @@ onetwork:
     not-running: "<prefix><error>Verschiebung <hl>#<id></hl> läuft nicht."
     cancelled: "<prefix><success>Verschiebung <hl>#<id></hl> abgebrochen.</success> <moved> von <total> wurden verschoben, die übrigen bleiben, wo sie sind."
 
+  # /network start | restart | stop
+  power:
+    action:
+      restart: "Neustart"
+      stop: "Stopp"
+    sent: "<prefix><hl><server></hl>: Countdown angefragt <muted>(<detail>)</muted>; warte auf die Bridge."
+    pelican-now: "<prefix><hl><server></hl>: Dort ist niemand, deshalb macht Pelican den <action> sofort (die Zeit wird ignoriert)."
+    no-secret: "<prefix><error><hl><server></hl>: <variable> ist auf dem Proxy nicht gesetzt, deshalb kann die Bridge nicht gefragt werden."
+    bridge-off: "<prefix><error><hl><server></hl>: Die Bridge nimmt keine Anfragen an (<detail>).</error> Korrigiere ihre Konfiguration oder nutze das Panel."
+    not-mapped: "<prefix><error><hl><server></hl> steht nicht in pelican.servers (oder Pelican ist aus), deshalb kann oNetwork den <action> nicht ausführen."
+    scheduled: "<prefix><success>Die Bridge von <hl><server></hl> hat den Countdown gestartet</success> <muted>(<detail>)</muted>."
+    rejected: "<prefix><error>Die Bridge von <hl><server></hl> hat die Anfrage abgelehnt: <detail>."
+    no-answer: "<prefix><warn>Die Bridge von <hl><server></hl> hat nicht geantwortet.</warn> Ist oNetworkBridge dort installiert?"
+    cancel-sent: "<prefix><hl><server></hl>: Abbruch gesendet <muted>(<detail>)</muted>."
+    cancelled: "<prefix><success><hl><server></hl>: Der Countdown ist abgebrochen."
+    cancelled-here: "<prefix><success><hl><server></hl>: abgebrochen.</success> <muted>Dort ist niemand, der es der Bridge sagen kann; Pelican wird nicht aufgerufen."
+    no-countdown: "<prefix><muted>Auf <hl><server></hl> läuft kein Countdown."
+    replaced: "<prefix><warn><hl><server></hl>: Dein Countdown wurde durch einen anderen ersetzt <muted>(<detail>)</muted>."
+    power-ok: "<prefix><success><hl><server></hl>: Pelican führt den <action> aus."
+    power-failed: "<prefix><error><hl><server></hl>: Pelican hat den <action> abgelehnt: <detail>"
+    starting: "<prefix><hl><server></hl>: Pelican wird gebeten, den Server zu starten…"
+    start-ok: "<prefix><success><hl><server></hl> startet."
+    failed: "<prefix><error><hl><server></hl>: Pelican hat abgelehnt: <reason>"
+    bad-time: "<prefix><error><hl><time></hl> ist keine Zeit zwischen 1s und 24h</error> <muted>(z. B. 90, 30s, 5m, 1h)"
+
   # /network restart
   restart:
-    sent: "<prefix><success><hl><server></hl> hat die Neustart-Anfrage angenommen</success> <muted>(<id>)</muted>. Der Countdown startet jetzt."
-    cancel-sent: "<prefix><success><hl><server></hl> wurde gebeten, den Countdown abzubrechen</success> <muted>(<id>)</muted>."
-    unreachable: "<prefix><warn>Auf <hl><display></hl> ist niemand, deshalb erreicht die Anfrage den Server nicht.</warn> Starte den Neustart über seinen Pelican-Zeitplan."
-    no-countdown: "<prefix><muted>Auf <hl><server></hl> läuft kein Countdown."
     bad-reason: "<prefix><error>Der Grund muss 1 bis 64 Zeichen lang sein."
 
   join:
@@ -208,9 +232,11 @@ onetwork:
     value:
       kicks: "<kicks> seit dem Start des Moduls, gerade <away> Spieler verschoben"
     moved-restart: "<prefix><hl><server></hl> startet neu. Du bist vorerst in der <hl><target></hl>."
+    moved-stop: "<prefix><hl><server></hl> wird gestoppt. Du bist vorerst in der <hl><target></hl>."
     moved-crash: "<prefix>Verbindung zu <hl><server></hl> verloren. Du bist vorerst in der <hl><target></hl>."
     moved-unavailable: "<prefix><hl><server></hl> ist gerade nicht erreichbar. Du bist vorerst in der <hl><target></hl>."
     title-restart: "<server> startet neu"
+    title-stop: "<server> wird gestoppt"
     title-crash: "Verbindung zu <server> verloren"
     title-unavailable: "<server> ist gerade nicht erreichbar"
     subtitle: "Du bist vorerst in der <target>"
@@ -228,6 +254,7 @@ onetwork:
       restart: "Neustart"
       crash: "Absturz"
       test: "Test"
+      stop: "Stopp"
     test-moving: "<prefix>Verschiebe <hl><player></hl> von <hl><server></hl> nach <hl><target></hl>, als würde <hl><server></hl> neu starten…"
     test-done: "<prefix><success><hl><player></hl> wurde nach <hl><target></hl> verschoben."
     test-failed: "<prefix><error>Das Verschieben von <hl><player></hl> nach <hl><target></hl> ist fehlgeschlagen: <reason>."

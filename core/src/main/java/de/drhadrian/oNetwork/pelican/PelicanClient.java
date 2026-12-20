@@ -31,7 +31,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Reads each mapped server's power state from Pelican's client API (C3):
- * {@code GET <panel-url>/api/client/servers/<id>/resources}, field {@code current_state}. Off by default.
+ * {@code GET <panel-url>/api/client/servers/<uuid>/resources}, field {@code current_state}, and sends power
+ * actions ({@code POST …/power}, signal start, stop or restart) for {@code /network start|stop|restart}.
+ * Off by default.
  *
  * <p>Requests are asynchronous ({@link HttpClient#sendAsync}) on the client's own two threads, with a
  * connect and a request timeout; nothing waits for them, and each result is applied to {@link ServerStates}
@@ -50,7 +52,7 @@ public final class PelicanClient implements AutoCloseable {
     /**
      * The {@code pelican} section of config.yml.
      *
-     * @param servers Velocity server name → Pelican server id (the short id or the UUID)
+     * @param servers Velocity server name → Pelican server UUID
      */
     public record Settings(boolean enabled, @Nullable URI panel, Duration interval, Duration timeout, Map<String, String> servers) {
 
@@ -66,6 +68,19 @@ public final class PelicanClient implements AutoCloseable {
         public int requestsPerMinute() {
             return (int) Math.ceil(this.servers.size() * 60_000.0 / Math.max(1, this.interval.toMillis()));
         }
+    }
+
+    /** A power signal (never {@code kill}). */
+    public enum Signal {
+        START, STOP, RESTART;
+
+        String wire() {
+            return this.name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** How a power action ended: {@code ok}, or why not. */
+    public record PowerResult(boolean ok, String detail) {
     }
 
     /** What /network status shows for one server. */
@@ -193,7 +208,61 @@ public final class PelicanClient implements AutoCloseable {
         return CompletableFuture.allOf(running.toArray(CompletableFuture[]::new));
     }
 
+    /** Whether {@code server} is mapped and requests are made. */
+    public boolean canPower(final String server) {
+        return this.http != null && this.settings.servers().containsKey(server);
+    }
+
+    /**
+     * Sends a power signal to the server's Pelican server. Never throws and never blocks: the future
+     * completes with the outcome (204 = accepted by the panel). Not paused by a 429 of the poll, so a
+     * staff action is never lost silently; a 429 here is reported as a failure.
+     */
+    public CompletableFuture<PowerResult> power(final String server, final Signal signal) {
+        final HttpClient client = this.http;
+        final String id = this.settings.servers().get(server);
+        if (client == null) {
+            return CompletableFuture.completedFuture(new PowerResult(false, this.problem != null ? this.problem : "Pelican is off"));
+        }
+        if (id == null) {
+            return CompletableFuture.completedFuture(new PowerResult(false, server + " isn't mapped in pelican.servers"));
+        }
+        final HttpRequest request;
+        try {
+            request = HttpRequest.newBuilder(this.endpoint(id, "power")).timeout(this.settings.timeout())
+                .header("Accept", "application/json").header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + this.key)
+                .POST(HttpRequest.BodyPublishers.ofString("{\"signal\":\"" + signal.wire() + "\"}")).build();
+        } catch (final IllegalArgumentException e) {
+            return CompletableFuture.completedFuture(new PowerResult(false, "bad request URL"));
+        }
+        return client.sendAsync(request, HttpResponse.BodyHandlers.discarding()).handle((response, error) -> {
+            if (error != null || response == null) {
+                final Throwable cause = error != null && error.getCause() != null ? error.getCause() : error;
+                return this.powerFailed(server, signal, "no answer (" + (cause == null ? "unknown" : cause.getClass().getSimpleName()) + ")");
+            }
+            return switch (response.statusCode()) {
+                case 204, 200 -> new PowerResult(true, "accepted");
+                case 401, 403 -> this.powerFailed(server, signal, "HTTP " + response.statusCode()
+                    + ": the API key's user lacks control." + signal.wire() + " on this server");
+                case 404 -> this.powerFailed(server, signal, "HTTP 404: no server with this UUID on the panel");
+                case 409 -> this.powerFailed(server, signal, "HTTP 409: the panel refused (the server may be suspended, installing or busy)");
+                case 429 -> this.powerFailed(server, signal, "HTTP 429: rate limited by Pelican");
+                default -> this.powerFailed(server, signal, "HTTP " + response.statusCode());
+            };
+        });
+    }
+
+    private PowerResult powerFailed(final String server, final Signal signal, final String detail) {
+        this.logger.warn("Pelican {} of {} failed: {}", signal.wire(), server, detail);
+        return new PowerResult(false, detail);
+    }
+
     URI uri(final String id) {
+        return this.endpoint(id, "resources");
+    }
+
+    private URI endpoint(final String id, final String what) {
         final URI panel = this.settings.panel();
         if (panel == null) {
             throw new IllegalArgumentException("no panel");
@@ -202,7 +271,7 @@ public final class PelicanClient implements AutoCloseable {
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
-        return URI.create(base + "/api/client/servers/" + id + "/resources");
+        return URI.create(base + "/api/client/servers/" + id + "/" + what);
     }
 
     private void handle(final String server, final PerServer per, final @Nullable HttpResponse<String> response, final @Nullable Throwable error) {
@@ -223,7 +292,7 @@ public final class PelicanClient implements AutoCloseable {
             return;
         }
         if (code == 404) {
-            this.fail(server, per, "HTTP 404: no server with this id on the panel");
+            this.fail(server, per, "HTTP 404: no server with this UUID on the panel");
             return;
         }
         if (code != 200) {
