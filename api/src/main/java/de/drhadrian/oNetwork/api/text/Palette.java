@@ -14,15 +14,15 @@ import java.util.List;
  */
 public final class Palette {
 
-    public static final TextColor PRIMARY = TextColor.color(0x4DA3FF);
+    public static final TextColor PRIMARY = TextColor.color(0xF2798F);
     public static final TextColor SEPARATOR = TextColor.color(0x555555);
     /** Base body text; applied in code by {@link Msg}, never written in lang files. */
-    public static final TextColor TEXT = TextColor.color(0xC9CED6);
-    public static final TextColor HL = TextColor.color(0xFFD166);
-    public static final TextColor SUCCESS = TextColor.color(0x5BD17A);
-    public static final TextColor ERROR = TextColor.color(0xFF5C5C);
-    public static final TextColor WARN = TextColor.color(0xFFA94D);
-    public static final TextColor MUTED = TextColor.color(0x7A808A);
+    public static final TextColor TEXT = TextColor.color(0xBABDC6);
+    public static final TextColor HL = TextColor.color(0xEAEBEF);
+    public static final TextColor SUCCESS = TextColor.color(0x74D3B3);
+    public static final TextColor ERROR = TextColor.color(0xFFA474);
+    public static final TextColor WARN = TextColor.color(0xF2C14E);
+    public static final TextColor MUTED = TextColor.color(0x909298);
 
     /** Tag names the palette adds to MiniMessage (besides {@code <prefix>}). */
     public static final List<String> TAG_NAMES = List.of("primary", "separator", "hl", "success", "error", "warn", "muted");
