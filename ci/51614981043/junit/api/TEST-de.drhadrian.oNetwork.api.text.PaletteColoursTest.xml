@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.api.text.PaletteColoursTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T15:30:16.782Z" hostname="runnervmee2he" time="0.123">
+  <properties/>
+  <testcase name="paletteIsTheWebsitesDarkMode()" classname="de.drhadrian.oNetwork.api.text.PaletteColoursTest" time="0.082"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

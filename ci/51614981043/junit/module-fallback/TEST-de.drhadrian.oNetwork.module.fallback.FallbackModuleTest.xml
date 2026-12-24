@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" tests="17" skipped="0" failures="1" errors="0" timestamp="2026-12-24T15:30:25.596Z" hostname="runnervmee2he" time="6.652">
+  <properties/>
+  <testcase name="withTheLobbyDownTooThePlayerGetsAClearScreen()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="1.938"/>
+  <testcase name="goingBackToM4uOrQuittingEndsTheMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.422"/>
+  <testcase name="aCrashDuringTheCountdownIsToldAsARestart()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.335"/>
+  <testcase name="aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.235"/>
+  <testcase name="aCancelledCountdownStopsTheEarlyMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.382"/>
+  <testcase name="manyKicksAtOnceAreAllHandled()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.756"/>
+  <testcase name="aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.071"/>
+  <testcase name="disablingRemovesTheServiceAndTheListeners()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.058"/>
+  <testcase name="aRefusedSwitchIsLeftAlone()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.049"/>
+  <testcase name="anAnnouncedStopMovesPlayersEarlyWithTheStopMessageAndOffersNoWayBack()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.054"/>
+  <testcase name="aBanIsPassedThroughWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.052"/>
+  <testcase name="aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.039"/>
+  <testcase name="anAnnouncedRestartMovesPlayersEarlyInWavesAndOffersTheWayBack()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.094"/>
+  <testcase name="aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.065">
+    <failure message="org.mockito.exceptions.misusing.UnfinishedStubbingException: &#10;Unfinished stubbing detected here:&#10;-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath(FallbackModuleTest.java:374)&#10;&#10;E.g. thenReturn() may be missing.&#10;Examples of correct stubbing:&#10;    when(mock.isOk()).thenReturn(true);&#10;    when(mock.isOk()).thenThrow(exception);&#10;    doThrow(exception).when(mock).someVoidMethod();&#10;Hints:&#10; 1. missing thenReturn()&#10; 2. you are trying to stub a final method, which is not supported&#10; 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread&#10;" type="org.mockito.exceptions.misusing.UnfinishedStubbingException">org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+Unfinished stubbing detected here:
+-&gt; at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath(FallbackModuleTest.java:374)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at de.drhadrian.oNetwork.module.fallback.FallbackModuleTest.aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath(FallbackModuleTest.java:374)
+</failure>
+  </testcase>
+  <testcase name="healthChecksAreGreenOnONetsSetup()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.041"/>
+  <testcase name="disablingDuringAWaveStopsIt()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.124"/>
+  <testcase name="aCrashGetsItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>
