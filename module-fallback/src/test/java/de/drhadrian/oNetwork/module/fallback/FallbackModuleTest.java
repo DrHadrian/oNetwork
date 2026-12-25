@@ -370,8 +370,10 @@ class FallbackModuleTest {
         assertEquals(1, this.core.players.countOn("lobby"));
         // The server stops early and kicks the two still waiting.
         final Player waiting = players.get(2);
+        // Read the UUID before stubbing: a mock call inside thenReturn(...) is an unfinished stubbing for Mockito.
+        final UUID waitingId = waiting.getUniqueId();
         final TestPlayer kicked = new TestPlayer("p2", this.m4u).knows(this.m4u, this.lobby);
-        when(kicked.player.getUniqueId()).thenReturn(waiting.getUniqueId());
+        when(kicked.player.getUniqueId()).thenReturn(waitingId);
         this.arrive(kicked, this.m4u);
         final KickedFromServerEvent event = this.kick(kicked, this.m4u, Component.text("Server closed"));
         assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult());

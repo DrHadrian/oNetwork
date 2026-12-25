@@ -163,7 +163,9 @@ backend lobby 30002 adventure
 start() {
   local name=$1; shift
   : > "$work/$name/cmd.txt"
-  (cd "$work/$name" && tail -n +1 -f cmd.txt | java -Ditest.server="$name" "$@" > server.log 2>&1) &
+  # exec: the background job becomes java itself, so the pid file holds the server's own pid (the
+  # watcher and client.mjs check it; matching command lines with pgrep also matched the checking shell).
+  (cd "$work/$name" && exec java -Ditest.server="$name" "$@" < <(exec tail -n +1 -f cmd.txt) > server.log 2>&1) &
   echo $! > "$work/$name/pid"
 }
 wait_for() {
@@ -184,15 +186,32 @@ start velocity -Xms256M -Xmx512M -jar velocity.jar
 wait_for "$work/velocity/server.log" 'Done \(' 120
 
 # The fake Pelican (client.mjs) leaves restart.flag (power restart) or start.flag (power start): start m4u
-# again once it is down, as Wings would. Without a flag (a plain "stop"), m4u stays down.
+# again once it is down, as Wings would. Without a flag (a plain "stop"), m4u stays down. Like Wings' stop
+# timeout, a server still running 90 s after a restart was asked for is killed.
+# Every command here must not fail: under set -e a failing one ends this loop silently (the first version
+# died on "ls server-before-start-*.log" with no such file, so m4u never came back after a restart).
 (
+  flagged=0
   while true; do
-    if ! pgrep -f -- '-Ditest.server=m4u' > /dev/null && { [ -f "$work/m4u/restart.flag" ] || [ -f "$work/m4u/start.flag" ]; }; then
-      rm -f "$work/m4u/restart.flag" "$work/m4u/start.flag"
-      n=$(ls "$work/m4u"/server-before-start-*.log 2>/dev/null | wc -l)
-      cp "$work/m4u/server.log" "$work/m4u/server-before-start-$n.log"
-      start m4u -Xms512M -Xmx1G -jar paper.jar --nogui
-      sleep 5
+    pid=$(cat "$work/m4u/pid" 2>/dev/null || echo 0)
+    if [ -f "$work/m4u/restart.flag" ] || [ -f "$work/m4u/start.flag" ]; then
+      if kill -0 "$pid" 2>/dev/null; then
+        flagged=$((flagged + 1))
+        if [ "$flagged" -ge 90 ] && [ -f "$work/m4u/restart.flag" ]; then
+          echo "watcher: m4u still running 90 s after the restart request, killing it"
+          kill -9 "$pid" 2>/dev/null || true
+        fi
+      else
+        flagged=0
+        rm -f "$work/m4u/restart.flag" "$work/m4u/start.flag"
+        n=$(find "$work/m4u" -maxdepth 1 -name 'server-before-start-*.log' | wc -l)
+        cp "$work/m4u/server.log" "$work/m4u/server-before-start-$n.log" || true
+        echo "watcher: starting m4u again (start $((n + 1)))"
+        start m4u -Xms512M -Xmx1G -jar paper.jar --nogui
+        sleep 5
+      fi
+    else
+      flagged=0
     fi
     sleep 1
   done
