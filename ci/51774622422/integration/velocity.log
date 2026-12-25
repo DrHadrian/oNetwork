@@ -1,0 +1,79 @@
+[11:05:14 INFO]: Booting up Velocity 4.4.1...
+[11:05:14 INFO]: Connections will use epoll channels, libdeflate (Linux x86_64) compression, OpenSSL 3.x.x (Linux x86_64) ciphers
+[11:05:14 WARN]: The proxy is running in offline mode! This is a security risk and you will NOT receive any support!
+[11:05:15 INFO]: Loading localizations...
+[11:05:15 INFO]: Loading plugins...
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/home/runner/work/_temp/itest/velocity/velocity.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[11:05:15 INFO]: Loaded plugin onetwork 1.0.0+5a191ab by DrHadrian
+[11:05:15 INFO]: Loaded 2 plugins
+[11:05:15 INFO] [oNetwork/join]: Created modules/join/config.yml with the default settings.
+[11:05:15 INFO] [onetwork]: Module join 1.0.0 enabled.
+[11:05:15 INFO] [oNetwork/fallback]: Created modules/fallback/config.yml with the default settings.
+[11:05:15 INFO] [onetwork]: Module fallback 1.0.0 enabled.
+[11:05:15 INFO] [onetwork]: Startup checks: 12 OK, 0 warnings, 0 failed (27 ms)
+[11:05:15 INFO] [onetwork]: oNetwork 1.0.0+5a191ab enabled.
+[11:05:15 INFO]: Listening on /127.0.0.1:25577
+[11:05:15 INFO]: Velocity and some of its plugins collect metrics and send them to bStats (https://bStats.org).
+[11:05:15 INFO]: bStats collects some basic information for plugin authors, like how many people use
+[11:05:15 INFO]: their plugin and their total player count. It's recommended to keep bStats enabled, but
+[11:05:15 INFO]: if you're not comfortable with this, you can opt-out by editing the config.txt file in
+[11:05:15 INFO]: the '/plugins/bStats/' folder and setting enabled to false.
+[11:05:15 INFO]: Done (1.82s)!
+[11:05:15 INFO]: No terminal; using plain console input and output
+[11:05:24 INFO]: [connected player] Tester1 (/127.0.0.1:48602) has connected
+[11:05:24 INFO]: [server connection] Tester1 -> m4u has connected
+[11:05:27 INFO]: [connected player] Tester1 (/127.0.0.1:48602) has disconnected
+[11:05:27 INFO]: [server connection] Tester1 -> m4u has disconnected
+[11:05:27 INFO]: [connected player] Banned1 (/127.0.0.1:48606) has connected
+[11:05:27 INFO]: [server connection] Banned1 -> m4u has connected
+[11:05:28 INFO]: [connected player] Banned1 (/127.0.0.1:48606): kicked from server m4u: You are banned from this server.
+[11:05:28 INFO]: [server connection] Banned1 -> m4u has disconnected
+[11:05:28 INFO]: [connected player] Banned1 (/127.0.0.1:48606) has disconnected: You are banned from this server.
+[11:05:28 INFO]: Network » Status
+[11:05:28 INFO]:   • Version: 1.0.0+5a191ab on Velocity 4.4.1 ✔
+[11:05:28 INFO]:   • Config: OK ✔
+[11:05:28 INFO]:   • Language files: de, en ✔
+[11:05:28 INFO]:   • Modules: 2 of 2 enabled ✔
+[11:05:28 INFO]:   • Environment: none ✔
+[11:05:28 INFO]:   Join 1.0.0 enabled
+[11:05:28 INFO]:     • Config: OK ✔
+[11:05:28 INFO]:     • Servers: m4u, lobby ✔
+[11:05:28 INFO]:     • Reachable: m4u, lobby ✔
+[11:05:28 INFO]:   Fallback 1.0.0 enabled
+[11:05:28 INFO]:     • Config: OK ✔
+[11:05:28 INFO]:     • Servers: m4u, lobby ✔
+[11:05:28 INFO]:     • Fallback servers: lobby ✔
+[11:05:28 INFO]:     • Kicks handled: 0 since the module started, 0 players away now ✔
+[11:05:28 INFO]: OK: 12 · Warnings: 0 · Failed: 0 · 0 ms
+[11:05:28 INFO]: [connected player] Tester2 (/127.0.0.1:58092) has connected
+[11:05:28 INFO]: [server connection] Tester2 -> m4u has connected
+[11:05:28 INFO]: [connected player] Tester2 (/127.0.0.1:58092): kicked from server m4u: Server closed
+[11:05:28 INFO]: [server connection] Tester2 -> m4u has disconnected
+[11:05:28 INFO] [oNetwork/fallback]: Moving Tester2 from m4u to lobby (restart).
+[11:05:28 INFO]: [server connection] Tester2 -> lobby has connected
+[11:05:29 INFO] [onetwork]: Server m4u is now down.
+[11:05:35 INFO]: [connected player] Tester3 (/127.0.0.1:58096) has connected
+[11:05:35 INFO]: [server connection] Tester3 -> lobby has connected
+[11:05:36 INFO]: [connected player] Tester2 (/127.0.0.1:58092): kicked from server lobby: Server closed
+[11:05:36 INFO] [oNetwork/fallback]: Disconnecting Tester2: lobby is unavailable and no fallback server is up.
+[11:05:36 INFO]: [server connection] Tester2 -> lobby has disconnected
+[11:05:36 INFO]: [connected player] Tester3 (/127.0.0.1:58096): kicked from server lobby: Server closed
+[11:05:36 INFO]: [server connection] Tester3 -> lobby has disconnected
+[11:05:36 INFO]: [connected player] Tester2 (/127.0.0.1:58092) has disconnected: Network
+
+Lobby is not available right now.
+Please try again in a few minutes.
+[11:05:36 INFO] [oNetwork/fallback]: Disconnecting Tester3: lobby is unavailable and no fallback server is up.
+[11:05:36 INFO]: [connected player] Tester3 (/127.0.0.1:58096) has disconnected: Network
+
+Lobby is not available right now.
+Please try again in a few minutes.
+[11:05:36 INFO] [onetwork]: Server lobby is now down.
+[11:05:36 INFO]: Shutting down the proxy...
+[11:05:36 INFO]: Closing endpoint /127.0.0.1:25577
+[11:05:36 INFO] [onetwork]: Module fallback disabled.
+[11:05:36 INFO] [onetwork]: Module join disabled.
+[11:05:36 INFO] [onetwork]: oNetwork 1.0.0+5a191ab disabled.
