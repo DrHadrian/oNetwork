@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.text.LangTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:11:45.752Z" hostname="runnervmee2he" time="1.139">
+  <properties/>
+  <testcase name="invalidValuesAreReplacedByTheDefault()" classname="de.drhadrian.oNetwork.text.LangTest" time="0.292"/>
+  <testcase name="anUnreadableFileIsLeftAloneAndTheBundledTextIsUsed()" classname="de.drhadrian.oNetwork.text.LangTest" time="0.3"/>
+  <testcase name="theBundledFilesAreCopiedAndRenderPerLanguage()" classname="de.drhadrian.oNetwork.text.LangTest" time="0.128"/>
+  <testcase name="missingKeysAreAddedAndTheAdminsTextStays()" classname="de.drhadrian.oNetwork.text.LangTest" time="0.278"/>
+  <testcase name="argumentsOfAMessageAreNotUnknownTags()" classname="de.drhadrian.oNetwork.text.LangTest" time="0.001"/>
+  <testcase name="theKeyItselfShowsOnceTheStoreIsRemoved()" classname="de.drhadrian.oNetwork.text.LangTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
