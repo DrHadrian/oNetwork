@@ -233,6 +233,35 @@ class TransferServiceTest {
     }
 
     @Test
+    void f3AllTransfersShareOneBudgetPerSecondAlsoSingleReturns() {
+        // 100 players click "return" in the same second: one transfer each, but together at most 20 per second.
+        final List<TransferHandle> returns = new ArrayList<>();
+        for (final UUID player : this.players(100, "lobby")) {
+            returns.add(this.move(List.of(player), "m4u", TransferCause.RETURN, List.of()));
+        }
+        assertEquals(20, this.core.players.connects.get("m4u").get(), "the first second's budget");
+        this.core.transfers.tick();
+        assertEquals(40, this.core.players.connects.get("m4u").get(), "the next second's budget, in request order");
+        assertTrue(returns.get(39).completion().isDone());
+        assertFalse(returns.get(40).completion().isDone());
+        for (int second = 0; second < 3; second++) {
+            this.core.transfers.tick();
+        }
+        assertEquals(100, this.core.players.countOn("m4u"));
+    }
+
+    @Test
+    void f3ABigTransferAndNewOnesShareTheSameBudget() {
+        this.move(this.players(30, "m4u"), "lobby", TransferCause.SEND, List.of());
+        assertEquals(20, this.core.players.countOn("lobby"));
+        final TransferHandle late = this.move(this.players(5, "hub"), "lobby", TransferCause.SEND, List.of());
+        assertEquals(20, this.core.players.countOn("lobby"), "this second's budget is spent");
+        this.core.transfers.tick();
+        assertEquals(35, this.core.players.countOn("lobby"), "the 10 left of the first and the 5 new ones");
+        assertTrue(late.completion().isDone());
+    }
+
+    @Test
     void oneHundredFiftyPlayersWithSlowConnectsOnManyThreads() throws Exception {
         final ExecutorService pool = Executors.newFixedThreadPool(16);
         this.core.players.connector = (player, server) -> CompletableFuture.supplyAsync(() -> {
