@@ -366,7 +366,7 @@ final class NetworkActions {
             return;
         }
         final BridgeService.Reporter reporter = report -> this.tell(source, action, report);
-        for (final BridgeService.Report report : this.core.bridgeService().requestCancel(servers, actor(source), reporter)) {
+        for (final BridgeService.Report report : this.core.bridgeService().requestCancel(servers, action, actor(source), reporter)) {
             this.tell(source, action, report);
         }
     }

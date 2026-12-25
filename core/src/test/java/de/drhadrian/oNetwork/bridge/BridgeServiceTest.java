@@ -298,7 +298,7 @@ class BridgeServiceTest {
         this.request(BridgeMessage.Action.RESTART, "m4u");
         final String id = this.sentRequest("m4u").id();
         this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":120}");
-        final List<BridgeService.Report> cancel = this.service.requestCancel(List.of("m4u"), "Adrian", this.reports::add);
+        final List<BridgeService.Report> cancel = this.service.requestCancel(List.of("m4u"), BridgeMessage.Action.RESTART, "Adrian", this.reports::add);
         assertEquals(BridgeService.Kind.CANCEL_SENT, cancel.getFirst().kind());
         final BridgeMessage.CancelRequest request = (BridgeMessage.CancelRequest) this.sent.get("m4u").getLast();
         assertEquals(id, request.countdown());
@@ -319,7 +319,7 @@ class BridgeServiceTest {
         final String id = this.sentRequest("m4u").id();
         this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":300}");
         this.reachable.remove("m4u");
-        assertEquals(BridgeService.Kind.CANCELLED_HERE, this.service.requestCancel(List.of("m4u"), "Adrian", this.reports::add).getFirst().kind());
+        assertEquals(BridgeService.Kind.CANCELLED_HERE, this.service.requestCancel(List.of("m4u"), BridgeMessage.Action.RESTART, "Adrian", this.reports::add).getFirst().kind());
         this.reachable.add("m4u");
         this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":200}");
         assertTrue(this.sent.get("m4u").getLast() instanceof final BridgeMessage.CancelRequest again && again.countdown().equals(id));
@@ -479,6 +479,38 @@ class BridgeServiceTest {
         this.clock.advance(Duration.ofSeconds(700));
         this.service.tick();
         assertTrue(this.powered.isEmpty());
+    }
+
+    // ---- F5: cancel ----------------------------------------------------------------------------
+
+    @Test
+    void f5StaffGetTheCancelledConfirmationForOurOwnCountdown() {
+        final String id = this.armedRestart();
+        assertEquals(BridgeService.Kind.CANCEL_SENT,
+            this.service.requestCancel(List.of("m4u"), BridgeMessage.Action.RESTART, "Adrian", this.reports::add).getFirst().kind());
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-cancelled\",\"id\":\"" + id + "\"}");
+        assertEquals(BridgeService.Kind.CANCELLED, this.reports.getLast().kind());
+        assertEquals(1, this.reported().stream().filter(BridgeService.Kind.CANCELLED::equals).count(), "once");
+    }
+
+    @Test
+    void f5RestartCancelOnlyCancelsARestartAndStopCancelOnlyAStop() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.STOP, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"stop\",\"seconds\":120}");
+        final int sentBefore = this.sent.get("m4u").size();
+        assertEquals(new BridgeService.Report("m4u", BridgeService.Kind.WRONG_ACTION, "stop"),
+            this.service.requestCancel(List.of("m4u"), BridgeMessage.Action.RESTART, "Adrian", this.reports::add).getFirst());
+        assertEquals(sentBefore, this.sent.get("m4u").size(), "nothing sent");
+        assertEquals(ServerState.STOPPING, this.network.state("m4u").state());
+        assertEquals(BridgeService.Kind.CANCEL_SENT,
+            this.service.requestCancel(List.of("m4u"), BridgeMessage.Action.STOP, "Adrian", this.reports::add).getFirst().kind());
+        // A countdown the bridge started itself counts by its action too.
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"local-2\",\"action\":\"restart\",\"seconds\":300}");
+        assertEquals(BridgeService.Kind.WRONG_ACTION,
+            this.service.requestCancel(List.of("m4u"), BridgeMessage.Action.STOP, "Adrian", this.reports::add).getFirst().kind());
     }
 
     @Test

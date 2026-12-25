@@ -108,6 +108,8 @@ public final class BridgeService {
         CANCELLED_HERE,
         /** No countdown runs there. */
         NO_COUNTDOWN,
+        /** The running countdown is the other action ({@code detail}: restart or stop); nothing was cancelled. */
+        WRONG_ACTION,
         /** Another countdown replaced this one (nothing is called for it). */
         REPLACED,
         /** The server was really seen down before the countdown ended (crash, stop, restart): it is over, nothing is called. */
@@ -436,7 +438,7 @@ public final class BridgeService {
     }
 
     /** {@code /network restart|stop cancel}: cancels the running countdown of each server; Pelican is never called for it. */
-    public List<Report> requestCancel(final List<String> servers, final String actor, final Reporter reporter) {
+    public List<Report> requestCancel(final List<String> servers, final BridgeMessage.Action action, final String actor, final Reporter reporter) {
         final List<Report> reports = new ArrayList<>();
         for (final String server : servers) {
             final String id = this.states.countdown(server);
