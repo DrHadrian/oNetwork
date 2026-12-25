@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.DescriptorTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:17:31.453Z" hostname="runnervmee2he" time="0.028">
+  <properties/>
+  <testcase name="theDescriptorIsGeneratedFromThePluginAnnotation()" classname="de.drhadrian.oNetwork.DescriptorTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

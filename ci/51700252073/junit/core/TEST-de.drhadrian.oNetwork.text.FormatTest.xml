@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.text.FormatTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T01:17:24.795Z" hostname="runnervmee2he" time="1.073">
+  <properties/>
+  <testcase name="integersUseTheLocalesGrouping()" classname="de.drhadrian.oNetwork.text.FormatTest" time="0.801"/>
+  <testcase name="durationsShowTheTwoLargestUnits()" classname="de.drhadrian.oNetwork.text.FormatTest" time="0.271"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

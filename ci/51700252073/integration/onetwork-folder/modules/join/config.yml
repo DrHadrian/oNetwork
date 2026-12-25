@@ -1,0 +1,40 @@
+# ------------------------------------------------------------
+#  oNetwork module "join" - where players land when they connect
+# ------------------------------------------------------------
+
+# Invalid values are reported in the console and in /network status; the module keeps running.
+# Change this file, then run /network module reload join (or /network reload).
+
+# Layout version of this file. Don't change it: the plugin uses it to update older files.
+config-version: 2
+
+# Where players land, in this order: the first target that can be used wins.
+# A target is a group from config.yml or a server from velocity.toml. A server of it can be used when
+# the player has the target's permission (if it has one), the server is online (or not pinged yet),
+# isn't full and takes the player's Minecraft version. Of a group's usable servers the emptiest wins.
+#   target:            a group or server name
+#   permission:        optional; only players with this permission get this target ("" = everyone)
+#   when-unavailable:  true = use it even when it isn't online or is full
+#                      (a failed connection is then handled like any other)
+targets:
+  - target: m4u
+    permission: ""
+    when-unavailable: false
+  - target: lobby
+    permission: ""
+    when-unavailable: false
+
+# A group or server used when no target can be used, unless it is known to be down ("" = none).
+# If nothing can be used, Velocity's own choice applies (its try list), so nobody is ever locked out.
+# Only when every server looked at was skipped because of the player's Minecraft version does the
+# player get a screen naming the versions the network takes.
+last-resort: lobby
+
+# Forced hosts: players who connect with one of these addresses get its own targets first (same
+# format as targets above); if none of them can be used, the normal targets follow.
+# Hostnames are matched without the port, ignoring upper and lower case.
+# While this module is on, these replace velocity.toml's [forced-hosts]. Example:
+#   forced-hosts:
+#     lobby.example.net:
+#       - target: lobby
+forced-hosts: {}
