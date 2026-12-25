@@ -668,6 +668,100 @@ class BridgeServiceTest {
         assertEquals(1, this.reported().stream().filter(BridgeService.Kind.OVER::equals).count(), "staff are told once");
     }
 
+    // ---- F10: only an answered request, or an older one, is replaced ----------------------------
+
+    /** Staff ask for a restart of m4u once more; returns the new countdown's id. */
+    private String requestedAgain() {
+        assertEquals(List.of(BridgeService.Kind.SENT), this.request(BridgeMessage.Action.RESTART, "m4u"));
+        return this.sentRequest("m4u").id();
+    }
+
+    private void seconds(final int seconds) {
+        for (int second = 0; second < seconds; second++) {
+            this.clock.advance(Duration.ofSeconds(1));
+            this.service.tick();
+        }
+    }
+
+    /** The last answered countdown ends in {@code seconds}: one Pelican call then, none before or after. */
+    private void onePelicanCallAfter(final int seconds) {
+        this.seconds(seconds - 1);
+        assertTrue(this.powered.isEmpty(), "not before the end of the last countdown");
+        this.seconds(1);
+        assertEquals(List.of("m4u restart"), this.powered);
+        this.seconds(200);
+        assertEquals(List.of("m4u restart"), this.powered, "exactly once");
+    }
+
+    @Test
+    void f10ASecondRequestBeforeTheFirstAnswerIsCalledAtItsEnd() {
+        final String first = this.requestedRestart();
+        this.seconds(3);
+        final String second = this.requestedAgain();
+        this.seconds(1);
+        this.bridgeSchedules(first, 60);
+        this.bridgeSchedules(second, 90);
+        this.onePelicanCallAfter(90);
+        assertEquals(1, this.reported().stream().filter(BridgeService.Kind.REPLACED::equals).count(), "only the first one");
+    }
+
+    @Test
+    void f10ASecondRequestAfterNoAnswerIsCalledAtItsEnd() {
+        final String first = this.requestedRestart();
+        this.seconds(12);
+        assertEquals(BridgeService.Kind.NO_ANSWER, this.reports.getLast().kind());
+        final String second = this.requestedAgain();
+        this.seconds(3);
+        this.bridgeSchedules(first, 60);
+        this.bridgeSchedules(second, 90);
+        this.onePelicanCallAfter(90);
+    }
+
+    @Test
+    void f10TwoRequestsInTheSameInstantCountInTheirOrder() {
+        final String first = this.requestedRestart();
+        final String second = this.requestedAgain();
+        this.seconds(1);
+        this.bridgeSchedules(first, 60);
+        this.bridgeSchedules(second, 90);
+        this.onePelicanCallAfter(90);
+    }
+
+    @Test
+    void f10AnUpdateOfTheBridgesOwnCountdownDoesntReplaceAnUnansweredRequest() {
+        this.bridgeSchedules("local-1", 600);
+        this.seconds(5);
+        final String id = this.requestedRestart();
+        this.seconds(1);
+        // A player joins before the bridge handled the request: it sends its own countdown's time again.
+        this.bridgeSchedules("local-1", 594);
+        this.bridgeSchedules(id, 60);
+        this.onePelicanCallAfter(60);
+    }
+
+    @Test
+    void f10ARequestAfterTheFirstAnswerStillReplacesTheFirstCountdown() {
+        final String first = this.requestedRestart();
+        this.seconds(1);
+        this.bridgeSchedules(first, 60);
+        this.seconds(5);
+        final String second = this.requestedAgain();
+        this.seconds(1);
+        this.bridgeSchedules(second, 90);
+        assertTrue(this.reported().contains(BridgeService.Kind.REPLACED));
+        this.onePelicanCallAfter(90);
+    }
+
+    @Test
+    void f10IfOnlyTheSecondRequestIsAnsweredPelicanIsCalledOnce() {
+        this.requestedRestart();
+        this.seconds(3);
+        final String second = this.requestedAgain();
+        this.seconds(1);
+        this.bridgeSchedules(second, 60);
+        this.onePelicanCallAfter(60);
+    }
+
     // ---- F2: a late answer re-arms the countdown ----------------------------------------------
 
     @Test
