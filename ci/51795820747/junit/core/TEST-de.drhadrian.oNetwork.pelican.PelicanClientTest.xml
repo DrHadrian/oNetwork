@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.pelican.PelicanClientTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:57:28.184Z" hostname="runnervmee2he" time="2.942">
+  <properties/>
+  <testcase name="readsThePowerStateFromTheClientApi()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="1.272"/>
+  <testcase name="a429WithoutRetryAfterDoubles()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.031"/>
+  <testcase name="aWrongMappingIsAWarningAndPingsWin()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.013"/>
+  <testcase name="theAnswerWithoutTheWrapperWorksToo()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.001"/>
+  <testcase name="aSlowPanelNeverBlocksThePollAndRequestsDontPileUp()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="1.521"/>
+  <testcase name="withoutTheKeyNothingIsRequested()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.01"/>
+  <testcase name="offByDefault()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.006"/>
+  <testcase name="errorsAreShownButTheKeyNeverIs()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.052"/>
+  <testcase name="a429PausesAllRequestsForItsRetryAfter()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.02"/>
+  <testcase name="theRequestLimitIsWorkedOut()" classname="de.drhadrian.oNetwork.pelican.PelicanClientTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:57:29.451Z" hostname="runnervmee2he" time="0.009">
+  <properties/>
+  <testcase name="entriesIgnoreMiniMessageTagsAndCase()" classname="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" time="0.0"/>
+  <testcase name="aLostConnectionIsACrash()" classname="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" time="0.0"/>
+  <testcase name="paperAndFoliaStoppingIsARestart()" classname="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" time="0.0"/>
+  <testcase name="translationArgumentsAndFallbacksAreSearched()" classname="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" time="0.0"/>
+  <testcase name="realKicksArePassedThrough()" classname="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" time="0.0"/>
+  <testcase name="aHugeOrDeepMessageIsBounded()" classname="de.drhadrian.oNetwork.module.fallback.KickClassifierTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

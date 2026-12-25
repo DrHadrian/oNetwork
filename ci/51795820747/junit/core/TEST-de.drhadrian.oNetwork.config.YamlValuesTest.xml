@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.config.YamlValuesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:57:27.259Z" hostname="runnervmee2he" time="0.039">
+  <properties/>
+  <testcase name="keysWithDotsAreFoundWhole()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.007"/>
+  <testcase name="durationsAcceptAllUnitsAndPlainSeconds()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.001"/>
+  <testcase name="sectionsShareTheFilesProblemsAndNameTheirPath()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.006"/>
+  <testcase name="invalidValuesAreProblemsAndTheDefaultIsUsed()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.009"/>
+  <testcase name="outOfRangeDurationsAreProblems()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.004"/>
+  <testcase name="missingValuesUseTheDefaultWithoutAProblem()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.004"/>
+  <testcase name="problemsReachTheListenerAlsoWhenFoundEarlier()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.002"/>
+  <testcase name="validValuesAreReadWithoutProblems()" classname="de.drhadrian.oNetwork.config.YamlValuesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
