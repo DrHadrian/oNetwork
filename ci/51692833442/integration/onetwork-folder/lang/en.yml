@@ -1,0 +1,293 @@
+# oNetwork - English messages (also used for every client language without its own file)
+#
+# MiniMessage format: https://docs.papermc.io/adventure/minimessage/format/
+# Tags you can use everywhere:
+#   <prefix>     the chat prefix ("Network » ", name from prefix-name in config.yml)
+#   <primary> <separator> <hl> <success> <error> <warn> <muted>   the shared colour palette
+# Each message can also use its own values, like <server> or <player>. Keep them; a tag a message
+# doesn't know is reported in the console and the default text is used instead.
+# Keys missing from this file after an update are added automatically, your changes stay.
+
+onetwork:
+
+  # Shared with every plugin of the ecosystem
+  common:
+    no-permission: "<prefix><error>You don't have permission to do that."
+    player-only: "<prefix><error>Only players can use this command."
+    player-not-found: "<prefix><error>Player <hl><player></hl> was not found."
+    internal-error: "<prefix><error>Something went wrong. Please tell an admin."
+    reloaded: "<prefix><success>Configuration and language files reloaded."
+    reloaded-with-problems: "<prefix><warn>Reloaded with <hl><count></hl> problems.</warn> Run <command> for details."
+    click-to-run: "<muted>Click to run"
+    click-to-insert: "<muted>Click to insert"
+    help-header: "<prefix><primary>Commands"
+    help-line: "<separator>  • </separator><command> <muted>– <description>"
+    info-footer: "<muted>Version <version> · by <authors>"
+    version: "<prefix><primary><plugin></primary> <hl><version></hl> on <hl><server></hl> · by <hl><authors></hl>"
+
+  # /network info: what the plugin does
+  about:
+    line-1: "<prefix><primary>oNetwork</primary>: o-net's network plugin on the proxy, built from modules."
+    line-2: "<separator>  • </separator>It decides where players land and moves them to a fallback server when their server restarts or crashes."
+
+  # Descriptions in the help list
+  description:
+    help: "Shows all commands you can use."
+    info: "Shows what this plugin does."
+    version: "Shows the plugin and proxy version."
+    reload: "Reloads the configuration, language files and modules."
+    status: "Shows the plugin's status and diagnostics."
+    module-list: "Lists the modules and their state."
+    module-enable: "Turns a module on."
+    module-disable: "Turns a module off."
+    module-reload: "Reloads one module and its config."
+    servers: "Shows every group and server with its state."
+    send-player: "Moves a player to a group or server."
+    send-server: "Moves everyone on a server to a group or server."
+    send-group: "Moves everyone in a group to a group or server."
+    send-all: "Moves everyone on the network to a group or server."
+    send-status: "Shows the transfers that are running."
+    send-cancel: "Stops a running transfer."
+    start: "Starts a server or every server of a group through Pelican."
+    restart: "Restarts a server or group after a countdown on it."
+    restart-cancel: "Cancels a restart countdown."
+    stop: "Stops a server or group after a countdown on it."
+    stop-cancel: "Cancels a stop countdown."
+
+  # /network module ...
+  module:
+    list-header: "<prefix><primary>Modules"
+    list-line: "<separator>  • </separator><hl><module></hl> <muted><version></muted> <state> <muted>– <about>"
+    list-needs: "<separator>      </separator><muted>Needs: <modules>"
+    list-reason: "<separator>      </separator><muted><reason>"
+    state:
+      enabled: "<success>enabled"
+      disabled: "<muted>off"
+      failed: "<error>failed"
+      waiting: "<warn>waiting"
+    enabled: "<prefix><success>Module <hl><module></hl> enabled."
+    disabled: "<prefix><success>Module <hl><module></hl> turned off."
+    reloaded: "<prefix><success>Module <hl><module></hl> reloaded."
+    already-enabled: "<prefix><warn>Module <hl><module></hl> is already enabled."
+    already-disabled: "<prefix><warn>Module <hl><module></hl> is already off."
+    not-enabled: "<prefix><error>Module <hl><module></hl> is not enabled."
+    unknown: "<prefix><error>There is no module <hl><module></hl>."
+    needs: "<prefix><error>Module <hl><module></hl> needs <hl><modules></hl>. Enable that first."
+    needed-by: "<prefix><error>Module <hl><module></hl> can't be turned off: <hl><modules></hl> need it."
+    failed: "<prefix><error>Module <hl><module></hl> failed to start: <reason>.</error> Details are in the console."
+    cycle: "<prefix><error>Module <hl><module></hl> can't start: <reason>."
+    not-saved: "<prefix><warn>The change couldn't be saved in config.yml, so it only lasts until the proxy restarts."
+
+  # /network status
+  status:
+    header: "<prefix><primary>Status"
+    line-ok: "<separator>  • </separator><name>: <hl><value></hl> <success>✔"
+    line-warn: "<separator>  • </separator><name>: <hl><value></hl> <warn>⚠</warn> <muted><reason>"
+    line-fail: "<separator>  • </separator><name>: <hl><value></hl> <error>✖</error> <muted><reason>"
+    module: "<separator>  </separator><primary><name></primary> <muted><version></muted> <state>"
+    module-reason-warn: "<separator>    • </separator><warn>⚠</warn> <muted><reason>"
+    module-reason-fail: "<separator>    • </separator><error>✖</error> <muted><reason>"
+    sub-line-ok: "<separator>    • </separator><name>: <hl><value></hl> <success>✔"
+    sub-line-warn: "<separator>    • </separator><name>: <hl><value></hl> <warn>⚠</warn> <muted><reason>"
+    sub-line-fail: "<separator>    • </separator><name>: <hl><value></hl> <error>✖</error> <muted><reason>"
+    summary: "<muted>OK: <ok> · Warnings: <warnings> · Failed: <failed> · <duration>"
+    check:
+      version: "Version"
+      config: "Config"
+      languages: "Language files"
+      modules: "Modules"
+      environment: "Environment"
+      groups: "Groups"
+      server-states: "Server states"
+      bridge: "Bridge"
+      pelican: "Pelican"
+      module-config: "Config"
+    value:
+      ok: "OK"
+      none: "none"
+      error: "error"
+      version: "<version> on <proxy>"
+      modules: "<enabled> of <total> enabled"
+      invalid-values: "<count> invalid values"
+      inactive: "off"
+      groups: "<groups> (<configured> from config.yml)"
+      servers: "<count> servers"
+      bridge: "<servers> servers with a bridge · <dropped> messages dropped · <players> from players"
+      pelican: "<servers> servers · <requests> requests per minute"
+    reason:
+      untested-proxy: "tested with Velocity <tested>"
+      cycle: "dependency cycle between <modules>"
+      unknown-environment: "ONET_ENV should be production or staging"
+      unregistered: "not in velocity.toml: <servers>"
+
+  # How a server's last ping is shown
+  server:
+    state:
+      up: "<success>up</success> <muted>(<online>/<max>)"
+      up-no-limit: "<success>up</success> <muted>(<online> online)"
+      full: "<warn>full</warn> <muted>(<online>/<max>)"
+      down: "<error>down"
+      unknown: "<muted>not checked yet"
+      starting: "<warn>starting"
+      restarting: "<warn>restarting"
+      restarting-eta: "<warn>restarting</warn> <muted>(back in about <time>)"
+      stopping: "<warn>stopping"
+      maintenance: "<warn>maintenance"
+      crashed: "<error>crashed"
+      crashed-eta: "<error>crashed</error> <muted>(was announced back in about <time>)"
+      offline: "<error>offline"
+      with-note: "<state> <muted>– <note>"
+
+  # The second line of the server list
+  motd:
+    restarting: "<warn><server> is restarting"
+    restarting-eta: "<warn><server> is restarting</warn> <muted>(about <minutes> min)"
+    starting: "<warn><server> is starting"
+    stopping: "<warn><server> is stopping"
+    maintenance: "<warn><server> is in maintenance"
+    crashed: "<error><server> is unavailable right now"
+    crashed-eta: "<error><server> is unavailable</error> <muted>(about <minutes> min)"
+    offline: "<error><server> is offline"
+
+  # /network servers
+  servers:
+    header: "<prefix><primary>Servers"
+    group: "<separator>  • </separator><hl><display></hl> <muted>(<group>, <role>, versions <versions>)</muted> <state>"
+    server: "<separator>      </separator><hl><server></hl> <state> <muted>· from <source> · <version>"
+    warning: "<separator>        </separator><warn>⚠</warn> <muted><warning>"
+
+  # /network send
+  send:
+    unknown-target: "<prefix><error>There is no group or server <hl><target></hl>."
+    nobody: "<prefix><warn>Nobody is there to move."
+    started: "<prefix>Transfer <hl>#<id></hl>: moving <hl><count></hl> players to <hl><target></hl> in waves. <cancel>"
+    cancel-button: "<muted>[cancel]"
+    finished: "<prefix>Transfer <hl>#<id></hl> to <hl><target></hl> finished<cancelled>: <success><moved> moved</success>, <error><failed> failed</error>, <muted><skipped> skipped</muted><note>"
+    status-header: "<prefix><primary>Transfers"
+    status-line: "<separator>  • </separator><hl>#<id></hl> to <hl><target></hl><cancelled>: <moved>/<total> moved, <failed> failed, <skipped> skipped, <remaining> left<note>"
+    note: "<muted> – <note>"
+    cancelled-mark: "<warn> (cancelled)</warn>"
+    none-running: "<prefix><muted>No transfer is running."
+    not-running: "<prefix><error>Transfer <hl>#<id></hl> isn't running."
+    cancelled: "<prefix><success>Transfer <hl>#<id></hl> cancelled.</success> <moved> of <total> were moved; the rest stay where they are."
+
+  # /network start | restart | stop
+  power:
+    action:
+      restart: "restart"
+      stop: "stop"
+    sent: "<prefix><hl><server></hl>: countdown requested <muted>(<detail>)</muted>; waiting for its bridge."
+    pelican-now: "<prefix><hl><server></hl>: nobody is on it, so Pelican does the <action> now (the time is ignored)."
+    no-secret: "<prefix><error><hl><server></hl>: <variable> is not set on the proxy, so the bridge can't be asked."
+    bridge-off: "<prefix><error><hl><server></hl>: its bridge doesn't take requests (<detail>).</error> Fix its config, or use the panel."
+    not-mapped: "<prefix><error><hl><server></hl> isn't mapped in pelican.servers (or Pelican is off), so oNetwork can't <action> it."
+    scheduled: "<prefix><success><hl><server></hl>'s bridge started the countdown</success> <muted>(<detail>)</muted>."
+    rejected: "<prefix><error><hl><server></hl>'s bridge refused the request: <detail>."
+    no-answer: "<prefix><warn><hl><server></hl>'s bridge didn't answer.</warn> Is oNetworkBridge installed there?"
+    cancel-sent: "<prefix><hl><server></hl>: cancel sent <muted>(<detail>)</muted>."
+    cancelled: "<prefix><success><hl><server></hl>: the countdown is cancelled."
+    cancelled-here: "<prefix><success><hl><server></hl>: cancelled.</success> <muted>Nobody is on it to tell its bridge; Pelican won't be called."
+    no-countdown: "<prefix><muted><hl><server></hl> has no countdown running."
+    replaced: "<prefix><warn><hl><server></hl>: your countdown was replaced by another one <muted>(<detail>)</muted>."
+    power-ok: "<prefix><success><hl><server></hl>: Pelican is doing the <action>."
+    power-failed: "<prefix><error><hl><server></hl>: Pelican refused the <action>: <detail>"
+    starting: "<prefix><hl><server></hl>: asking Pelican to start it…"
+    start-ok: "<prefix><success><hl><server></hl> is starting."
+    failed: "<prefix><error><hl><server></hl>: Pelican refused: <reason>"
+    bad-time: "<prefix><error><hl><time></hl> isn't a time between 1s and 24h</error> <muted>(e.g. 90, 30s, 5m, 1h)"
+
+  # /network restart
+  restart:
+    bad-reason: "<prefix><error>The reason must be 1 to 64 characters."
+
+
+  # Module "join": where players land
+  join:
+    about: "Decides where players land when they connect."
+    description:
+      status: "Shows where players land and which targets are up."
+    check:
+      servers: "Servers"
+      reachable: "Reachable"
+    reason:
+      none-reachable: "no target answered the last ping"
+    status-header: "<prefix><primary>Join targets"
+    status-target: "<separator>  • </separator><hl><server></hl> <state><details>"
+    detail-permission: "<muted> · only with <permission>"
+    detail-when-unavailable: "<muted> · also when down or full"
+    detail-unregistered: "<error> · not in velocity.toml"
+    status-last-resort: "<separator>  • </separator>Last resort: <hl><server></hl> <state>"
+    status-last-resort-none: "<separator>  • </separator>Last resort: <muted>none"
+    status-forced-hosts-none: "<separator>  • </separator>Forced hosts: <muted>none"
+    status-forced-host: "<separator>  • </separator>Forced host <hl><host></hl>: <servers>"
+    status-next: "<separator>  • </separator>The next player without extra permissions goes to <hl><server></hl>."
+    status-next-velocity: "<separator>  • </separator>No target can be used right now, so the next player gets Velocity's own choice."
+    wrong-version: "<primary><network></primary><newline><newline>This network needs Minecraft <hl><versions></hl>.<newline><muted>Please join with one of these versions."
+
+  # Module "fallback": moving players when their server stops or crashes
+  fallback:
+    about: "Moves players to a fallback server when their server stops or crashes."
+    description:
+      status: "Shows the fallback chains and who was moved."
+      test: "Moves a player as if their server restarted."
+      return: "Takes you back to the server you were moved away from."
+    check:
+      servers: "Servers"
+      fallbacks: "Fallback servers"
+      kicks: "Kicks handled"
+    reason:
+      down: "down: <servers>"
+      no-fallbacks: "no fallback server is configured"
+    value:
+      kicks: "<kicks> since the module started, <away> players away now"
+    moved-restart: "<prefix><hl><server></hl> is restarting. You're in the <hl><target></hl> for now."
+    moved-stop: "<prefix><hl><server></hl> is stopping. You're in the <hl><target></hl> for now."
+    moved-crash: "<prefix>Lost connection to <hl><server></hl>. You're in the <hl><target></hl> for now."
+    moved-unavailable: "<prefix><hl><server></hl> isn't available right now. You're in the <hl><target></hl> for now."
+    title-restart: "<server> is restarting"
+    title-stop: "<server> is stopping"
+    title-crash: "Lost connection to <server>"
+    title-unavailable: "<server> isn't available right now"
+    subtitle: "You're in the <target> for now"
+    disconnect: "<primary><network></primary><newline><newline><hl><server></hl> is not available right now.<newline><muted>Please try again in a few minutes."
+    status-header: "<prefix><primary>Fallback"
+    status-chain: "<separator>  • </separator><hl><server></hl> → <chain>"
+    status-default-chain: "<separator>  • </separator>Every other server → <chain>"
+    chain-server: "<hl><server></hl> <state>"
+    chain-empty: "<muted>nowhere (players are disconnected)"
+    status-moved: "<separator>  • </separator>Moved away right now: <hl><count></hl>"
+    status-moved-line: "<separator>    • </separator><hl><player></hl> from <hl><from></hl> to <hl><to></hl> <muted>(<cause>, <ago> ago)"
+    status-moved-more: "<separator>    • </separator><muted>and <count> more"
+    status-kicks: "<separator>  • </separator>Kicks handled since the module started: <hl><count></hl>"
+    cause:
+      restart: "restart"
+      crash: "crash"
+      test: "test"
+      stop: "stop"
+    test-moving: "<prefix>Moving <hl><player></hl> from <hl><server></hl> to <hl><target></hl> as if <hl><server></hl> restarted…"
+    test-done: "<prefix><success><hl><player></hl> was moved to <hl><target></hl>."
+    test-failed: "<prefix><error>Moving <hl><player></hl> to <hl><target></hl> failed: <reason>."
+    test-no-server: "<prefix><error><hl><player></hl> is not on a server."
+    status-early: "<separator>  • </separator>Moving players away from <hl><server></hl> early: transfer #<id>, <moved>/<total>"
+    return-offer: "<prefix><hl><server></hl> is back. <button> <muted>(for <time>)"
+    return-button: "<success>[Return]"
+    return-hover: "<muted>Back to <server>"
+    return-none: "<prefix><muted>There is nothing to return to (the offer ended or you weren't moved)."
+    return-not-online: "<prefix><warn><hl><server></hl> isn't online right now."
+    return-moving: "<prefix>Taking you back to <hl><server></hl>…"
+    return-failed: "<prefix><error>You couldn't be moved back to <hl><server></hl>.</error> <muted><reason>"
+    action-bar:
+      restarting: "<hl><server></hl> is restarting"
+      restarting-eta: "<hl><server></hl> is restarting · <time>"
+      starting: "<hl><server></hl> is starting"
+      starting-eta: "<hl><server></hl> is starting · <time>"
+      away: "<hl><server></hl> isn't available right now"
+      away-eta: "<hl><server></hl> isn't available right now · <time>"
+    test-no-fallback: "<prefix><warn>No fallback for <hl><server></hl> is up, so <hl><player></hl> would be disconnected.</warn> Nothing was done."
+
+  # Units and value formats
+  format:
+    day: "<value>d"
+    hour: "<value>h"
+    minute: "<value>m"
+    second: "<value>s"
