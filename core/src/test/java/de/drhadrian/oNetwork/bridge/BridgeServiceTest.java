@@ -501,6 +501,33 @@ class BridgeServiceTest {
         assertTrue(this.powered.isEmpty());
     }
 
+    @Test
+    void f7FailedPingsWithPlayersConnectedDontCountOnceTheServerIsEmpty() {
+        this.armedRestart();
+        this.clock.advance(Duration.ofSeconds(90));
+        // The server hangs with players on it: four failed pings in a row.
+        for (int i = 0; i < 4; i++) {
+            this.clock.advance(Duration.ofSeconds(5));
+            this.states.ping("m4u", Reachability.down(this.clock.instant()), 7);
+            this.service.tick();
+            assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+        }
+        // The early move empties it; the next failed ping is only the first one that counts.
+        this.reachable.remove("m4u");
+        this.clock.advance(Duration.ofSeconds(5));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), 0);
+        this.service.tick();
+        assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+        assertFalse(this.reported().contains(BridgeService.Kind.OVER));
+        assertTrue(this.powered.isEmpty(), "5 s before the end");
+        this.clock.advance(Duration.ofSeconds(5));
+        assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered);
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered, "exactly once");
+    }
+
     // ---- F2: a late answer re-arms the countdown ----------------------------------------------
 
     @Test
