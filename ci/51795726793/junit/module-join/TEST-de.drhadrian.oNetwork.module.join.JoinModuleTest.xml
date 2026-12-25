@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.join.JoinModuleTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:56:37.078Z" hostname="runnervmee2he" time="6.47">
+  <properties/>
+  <testcase name="playersLandOnM4uWhileItIsUp()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="1.394"/>
+  <testcase name="theStatusCommandShowsTargetsAndTheNextServer()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="0.902"/>
+  <testcase name="aDisabledModuleLeavesTheChoiceAlone()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="0.258"/>
+  <testcase name="healthChecksAreGreenOnONetsSetup()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="0.685"/>
+  <testcase name="manyJoinsAtOnceWhileM4uFlapsAlwaysGetAServer()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="1.011"/>
+  <testcase name="playersLandInTheLobbyWhileM4uIsDown()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="0.154"/>
+  <testcase name="velocitysChoiceStaysWhenNothingCanBeUsed()" classname="de.drhadrian.oNetwork.module.join.JoinModuleTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

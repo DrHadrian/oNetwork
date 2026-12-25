@@ -1,0 +1,112 @@
+Starting org.bukkit.craftbukkit.Main
+2026-12-25T13:59:16.744117910Z ServerMain WARN Advanced terminal features are not available in this environment
+[13:59:17 INFO]: [bootstrap] Running Java 25 (OpenJDK 64-Bit Server VM 25.0.5.1+2-LTS; Eclipse Adoptium Temurin-25.0.5.1+2) on Linux 7.0.0-1024-azure (amd64)
+[13:59:17 INFO]: [bootstrap] Loading Paper 26.3-278-ver/26.3@3ea487e (2026-12-23T17:38:36Z) for Minecraft 26.3
+[13:59:17 INFO]: [PluginInitializerManager] Initializing plugins...
+[13:59:17 INFO]: [PluginInitializerManager] Initialized 3 plugins
+[13:59:17 INFO]: [PluginInitializerManager] Bukkit plugins (3):
+ - ViaBackwards (5.13.3-SNAPSHOT), ViaVersion (5.13.3-SNAPSHOT), oNetworkTestBridge (itest)
+[13:59:26 INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Initialising converters for DataConverter...
+[13:59:26 INFO]: [com.destroystokyo.paper.profile.PaperServicesDiscoveryService] Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[13:59:28 INFO]: [ca.spottedleaf.dataconverter.minecraft.datatypes.MCTypeRegistry] Finished initialising converters for DataConverter in 2,059.0ms
+[13:59:33 INFO]: Loaded 1866 advancements
+[13:59:33 INFO]: Starting minecraft server version 26.3
+[13:59:33 INFO]: Loading properties
+[13:59:33 INFO]: This server is running Paper version 26.3-278-ver/26.3@3ea487e (2026-12-23T17:38:36Z) (Implementing API version 26.3.build.278-stable)
+[13:59:33 INFO]: [spark] This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling
+[13:59:34 INFO]: Server Ping Player Sample Count: 12
+[13:59:34 INFO]: Using 4 threads for Netty based IO
+[13:59:34 INFO]: [MoonriseCommon] Paper is using 1 worker threads, 1 I/O threads
+[13:59:34 INFO]: [ca.spottedleaf.moonrise.common.util.FMA] FMA supported: true (CPU feature flag)
+[13:59:35 INFO]: Default game type: CREATIVE
+[13:59:35 INFO]: Generating keypair
+[13:59:35 INFO]: Starting Minecraft server on 127.0.0.1:30001
+[13:59:35 INFO]: Paper: Using libdeflate (Linux x86_64) compression from Velocity.
+[13:59:35 INFO]: Paper: Using OpenSSL 3.x.x (Linux x86_64) cipher from Velocity.
+[13:59:36 INFO]: [ViaVersion] Loading server plugin ViaVersion v5.13.3-SNAPSHOT
+[13:59:36 INFO]: [ViaVersion] ViaVersion 5.13.3-SNAPSHOT is now loaded. Registering protocol transformers and injecting...
+[13:59:37 INFO]: [ViaBackwards] Loading translations...
+[13:59:37 INFO]: [ViaBackwards] Registering protocols...
+[13:59:38 INFO]: [ViaBackwards] Loading server plugin ViaBackwards v5.13.3-SNAPSHOT
+[13:59:38 INFO]: [oNetworkTestBridge] Loading server plugin oNetworkTestBridge vitest
+[13:59:38 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[13:59:38 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[13:59:38 WARN]: Whilst this makes it possible to use Velocity, unless access to your server is properly restricted, it also opens up the ability for hackers to connect with any username they choose.
+[13:59:38 WARN]: Please see https://docs.papermc.io/velocity/security for further information.
+[13:59:38 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[13:59:38 INFO]: Preparing level "world"
+[13:59:39 INFO]: Loading 0 persistent chunks for level 'minecraft:overworld'...
+[13:59:39 INFO]: Prepared spawn area in 1 ms
+[13:59:39 INFO]: Loading 0 persistent chunks for level 'minecraft:the_nether'...
+[13:59:39 INFO]: Prepared spawn area in 1 ms
+[13:59:39 INFO]: Loading 0 persistent chunks for level 'minecraft:the_end'...
+[13:59:39 INFO]: Prepared spawn area in 0 ms
+[13:59:39 INFO]: Done preparing level "world" (0.917s)
+[13:59:39 INFO]: [ViaVersion] Enabling ViaVersion v5.13.3-SNAPSHOT
+[13:59:39 INFO]: [ViaVersion] ViaVersion detected server version: 26.3 (777)
+[13:59:39 INFO]: [ViaVersion] The Vanilla protocol of Minecraft 1.20.5-1.21.4 is easily exploitable. If you don't need to support these versions, consider adding them to block-versions in the ViaVersion config: "1.20.5-1.20.6", "1.21-1.21.1", "1.21.2-1.21.3", "1.21.4"
+[13:59:39 INFO]: [ViaBackwards] Enabling ViaBackwards v5.13.3-SNAPSHOT
+[13:59:39 INFO]: [oNetworkTestBridge] Enabling oNetworkTestBridge vitest
+[13:59:40 INFO]: [spark] Starting background profiler...
+[13:59:40 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:59:40 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[13:59:40 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[13:59:40 INFO]: Running delayed init tasks
+[13:59:40 INFO]: Done (24.627s)! For help, type "help"
+[13:59:40 INFO]: [ViaVersion] Finished mapping loading, shutting down loader executor.
+[13:59:40 INFO]: [ViaVersion] You are running a development version of the plugin, please report any bugs to GitHub.
+[13:59:41 INFO]: UUID of player Tester2 is e4c9cd18-ee96-3574-b06a-e9866b0fa22d
+[13:59:43 INFO]: System chat: Tester2 joined the game
+[13:59:43 INFO]: Tester2[/127.0.0.1:49682] logged in with entity id 63 at ([minecraft:overworld]3.5, -60.0, -6.5)
+[13:59:43 INFO]: System chat: Stopping the server
+[13:59:43 INFO]: Stopping server
+[13:59:43 INFO]: [oNetworkTestBridge] Disabling oNetworkTestBridge vitest
+[13:59:43 ERROR]: Error occurred while disabling oNetworkTestBridge vitest
+java.lang.IllegalArgumentException: Plugin must be enabled to send messages
+	at org.bukkit.plugin.messaging.StandardMessenger.validatePluginMessage(StandardMessenger.java:574) ~[paper-api-26.3.build.278-stable.jar:?]
+	at org.bukkit.craftbukkit.entity.CraftPlayer.sendPluginMessage(CraftPlayer.java:2223) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at oNetworkTestBridge.jar//de.drhadrian.onetwork.itest.TestBridge.send(TestBridge.java:148) ~[?:?]
+	at oNetworkTestBridge.jar//de.drhadrian.onetwork.itest.TestBridge.onDisable(TestBridge.java:51) ~[?:?]
+	at org.bukkit.plugin.java.JavaPlugin.setEnabled(JavaPlugin.java:286) ~[paper-api-26.3.build.278-stable.jar:?]
+	at io.papermc.paper.plugin.manager.PaperPluginInstanceManager.disablePlugin(PaperPluginInstanceManager.java:236) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at io.papermc.paper.plugin.manager.PaperPluginInstanceManager.disablePlugins(PaperPluginInstanceManager.java:160) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at io.papermc.paper.plugin.manager.PaperPluginManagerImpl.disablePlugins(PaperPluginManagerImpl.java:97) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at org.bukkit.plugin.SimplePluginManager.disablePlugins(SimplePluginManager.java:540) ~[paper-api-26.3.build.278-stable.jar:?]
+	at org.bukkit.craftbukkit.CraftServer.disablePlugins(CraftServer.java:589) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at net.minecraft.server.MinecraftServer.stopServer(MinecraftServer.java:1013) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at net.minecraft.server.dedicated.DedicatedServer.stopServer(DedicatedServer.java:909) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:1370) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:300) ~[paper-26.3.jar:26.3-278-3ea487e]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[?:?]
+[13:59:43 INFO]: [ViaBackwards] Disabling ViaBackwards v5.13.3-SNAPSHOT
+[13:59:43 INFO]: [ViaVersion] Disabling ViaVersion v5.13.3-SNAPSHOT
+[13:59:43 INFO]: [ViaVersion] ViaVersion has been disabled; uninjected the platform and shut down the scheduler.
+[13:59:43 INFO]: Saving players
+[13:59:43 INFO]: Tester2 lost connection: Server closed
+[13:59:43 INFO]: System chat: Tester2 left the game
+[13:59:43 INFO]: Saving worlds
+[13:59:43 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:59:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:overworld'
+[13:59:43 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:overworld'
+[13:59:43 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:overworld'
+[13:59:43 INFO]: [ChunkHolderManager] Saved 49 block chunks, 49 entity chunks, 0 poi chunks in world 'minecraft:overworld' in 0.32s
+[13:59:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:overworld'
+[13:59:43 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:overworld'
+[13:59:43 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[13:59:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_nether'
+[13:59:43 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_nether'
+[13:59:43 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_nether'
+[13:59:43 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_nether' in 0.00s
+[13:59:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_nether'
+[13:59:43 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_nether'
+[13:59:43 INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[13:59:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk system to halt for world 'minecraft:the_end'
+[13:59:43 INFO]: [ChunkHolderManager] Halted chunk system for world 'minecraft:the_end'
+[13:59:43 INFO]: [ChunkHolderManager] Saving all chunkholders for world 'minecraft:the_end'
+[13:59:43 INFO]: [ChunkHolderManager] Saved 0 block chunks, 0 entity chunks, 0 poi chunks in world 'minecraft:the_end' in 0.00s
+[13:59:43 INFO]: [ChunkHolderManager] Waiting 60s for chunk I/O to halt for world 'minecraft:the_end'
+[13:59:43 INFO]: [ChunkHolderManager] Halted I/O scheduler for world 'minecraft:the_end'
+[13:59:43 INFO]: Waiting for all RegionFile I/O tasks to complete...
+[13:59:43 INFO]: All RegionFile I/O tasks to complete
+[13:59:43 INFO]: [MoonriseCommon] Awaiting termination of worker pool for up to 60s...
+[13:59:43 INFO]: [MoonriseCommon] Awaiting termination of I/O pool for up to 60s...

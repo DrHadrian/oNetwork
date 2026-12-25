@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:56:34.888Z" hostname="runnervmee2he" time="0.027">
+  <properties/>
+  <testcase name="watchedServersArePingedAtOnceAndTheResultIsKept()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.006"/>
+  <testcase name="aFailedPingCountsAsDown()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.005"/>
+  <testcase name="fullMeansAtTheLimit()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.001"/>
+  <testcase name="anUnregisteredServerIsDownWithoutAPing()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.0"/>
+  <testcase name="serversNobodyWatchesAreForgotten()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.001"/>
+  <testcase name="aServerStillBeingPingedIsNotPingedAgain()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.0"/>
+  <testcase name="aResultArrivingAfterUnwatchIsDropped()" classname="de.drhadrian.oNetwork.core.ServerStatusTrackerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

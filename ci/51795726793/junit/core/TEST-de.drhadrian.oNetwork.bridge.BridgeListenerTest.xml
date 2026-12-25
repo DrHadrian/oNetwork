@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.bridge.BridgeListenerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:56:31.039Z" hostname="runnervmee2he" time="2.114">
+  <properties/>
+  <testcase name="aMessageFromABackendIsReadAndNeverForwardedToThePlayer()" classname="de.drhadrian.oNetwork.bridge.BridgeListenerTest" time="0.354"/>
+  <testcase name="theChannelIsRegisteredAndRemovedAgain()" classname="de.drhadrian.oNetwork.bridge.BridgeListenerTest" time="0.028"/>
+  <testcase name="otherChannelsAreLeftAlone()" classname="de.drhadrian.oNetwork.bridge.BridgeListenerTest" time="0.01"/>
+  <testcase name="aMessageFromAPlayerIsDroppedAndNeverForwarded()" classname="de.drhadrian.oNetwork.bridge.BridgeListenerTest" time="0.007"/>
+  <testcase name="ourHandlerRunsLastSoNoOtherPluginCanForwardTheMessageAgain()" classname="de.drhadrian.oNetwork.bridge.BridgeListenerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>
