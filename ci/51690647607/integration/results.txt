@@ -1,0 +1,13 @@
+PASS a player lands on m4u (join target 1)
+PASS a ban-style kick disconnects the player and does not move them
+PASS /network status shows no failures
+PASS B1: a player cannot send on the bridge channel
+PASS the bridge gets states and a hello name check
+PASS /network send all moves everyone in waves and back
+PASS a stop countdown can be cancelled, and Pelican is never called for it
+FAIL an announced restart moves players early, then Pelican restarts m4u once: timed out waiting for m4u back online
+FAIL m4u stops: the player ends up in the lobby with the restart message: timed out waiting for creative (m4u)
+PASS while m4u is down, a joining player lands in the lobby
+PASS the lobby stops too: a clear disconnect message
+PASS /network start starts m4u through Pelican
+PASS no oNetwork errors in the proxy log

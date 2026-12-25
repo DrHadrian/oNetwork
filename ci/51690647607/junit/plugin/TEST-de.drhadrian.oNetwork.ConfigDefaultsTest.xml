@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.ConfigDefaultsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:03:05.917Z" hostname="runnervmee2he" time="0.485">
+  <properties/>
+  <testcase name="theBundledModuleConfigsParse()" classname="de.drhadrian.oNetwork.ConfigDefaultsTest" time="0.312"/>
+  <testcase name="theMainConfigLoadsWithoutWarnings()" classname="de.drhadrian.oNetwork.ConfigDefaultsTest" time="0.053"/>
+  <testcase name="everyModuleConfigLoadsWithoutWarnings()" classname="de.drhadrian.oNetwork.ConfigDefaultsTest" time="0.031"/>
+  <testcase name="loadingTheWrittenFilesAgainAddsNothing()" classname="de.drhadrian.oNetwork.ConfigDefaultsTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

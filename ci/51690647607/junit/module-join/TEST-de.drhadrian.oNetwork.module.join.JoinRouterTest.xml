@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.join.JoinRouterTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:03:06.316Z" hostname="runnervmee2he" time="0.03">
+  <properties/>
+  <testcase name="aServerForAnotherVersionIsSkipped()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="gatesCanRefuseOrRedirect()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.003"/>
+  <testcase name="theLastResortUnlessItIsKnownToBeDownThenVelocitysChoice()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="aServerNotPingedYetCountsAsUsable()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.003"/>
+  <testcase name="whenEveryServerWasSkippedForTheVersionThePlayerGetsTheVersionScreen()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="aTargetAllowedWhenUnavailableIsUsedAnyway()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="theFirstUsableTargetWins()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.004"/>
+  <testcase name="offlineRestartingAndFullTargetsAreSkipped()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="forcedHostsComeFirstThenTheNormalTargets()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="unknownTargetsAreSkipped()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="permissionTargetsOnlyForPlayersWithThePermission()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <testcase name="ofAGroupTheEmptiestUsableServerWins()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.0"/>
+  <testcase name="downServersDontHideAVersionRefusalButAreNoRefusalThemselves()" classname="de.drhadrian.oNetwork.module.join.JoinRouterTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
