@@ -1,0 +1,7 @@
+{"v":2,"type":"states","at":1798205365,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"ONLINE","eta":null,"online":1,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}
+{"v":2,"type":"states","at":1798205366,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"ONLINE","eta":null,"online":1,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}
+{"v":2,"type":"countdown-request","server":"m4u","id":"r-74f4ce0c07d3","action":"stop","seconds":60,"reason":"itest","ts":1798205372,"sig":"Xhw_tLqtogkbROWSMthdLe8wAqAlb-1Fd7QtDvw18mU"}
+{"v":2,"type":"cancel-request","server":"m4u","id":"c-69bb2ecba233","countdown":"r-74f4ce0c07d3","ts":1798205372,"sig":"cxghFg2etYCtFb-k4HOF_1cDu3sVt-1wwQjJ613bXKk"}
+{"v":2,"type":"states","at":1798205373,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"ONLINE","eta":null,"online":3,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}
+{"v":2,"type":"countdown-request","server":"m4u","id":"r-5dd2f9f44285","action":"restart","seconds":20,"reason":"itest","ts":1798205375,"sig":"WY1TAzRIRsfvOHIe_IahL3V8KAEIOkZfYPvLxRPVuIA"}
+{"v":2,"type":"states","at":1798205376,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"RESTARTING","eta":1798205395,"online":3,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}

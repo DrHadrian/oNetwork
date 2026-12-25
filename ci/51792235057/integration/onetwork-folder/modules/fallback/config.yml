@@ -1,0 +1,73 @@
+# ------------------------------------------------------------
+#  oNetwork module "fallback" - never a disconnect screen on a restart or crash
+# ------------------------------------------------------------
+
+# When a server stops, restarts or crashes, its players are moved to a fallback server instead of
+# being disconnected. Real kicks (bans, anticheat, whitelist, a staff /kick) are never redirected:
+# those players are disconnected with that server's own message.
+# Invalid values are reported in the console and in /network status; the module keeps running.
+# Change this file, then run /network module reload fallback (or /network reload).
+
+# Layout version of this file. Don't change it: the plugin uses it to update older files.
+config-version: 2
+
+# Where players of a group go, tried in order: groups from config.yml or servers from velocity.toml.
+# Of each entry the emptiest server that is online (or not checked yet) and takes the player's
+# Minecraft version is used; no server is tried twice for one move. If none is left, the player is
+# disconnected with a clear message. A server that is in no group uses its own name here.
+chains:
+  m4u:
+    - lobby
+
+# For every group that has no chain above.
+default-chain:
+  - lobby
+
+# Which kicks mean that the server stopped or restarted on purpose. Each entry is looked for in the
+# kick message, ignoring upper and lower case: in its text and in the translation keys it contains.
+# MiniMessage tags in entries are ignored. Every kick that matches nothing here or in crash-reasons
+# is a real kick and is passed through.
+restart-reasons:
+  # Paper and Folia stopping ("Server closed" on the player's screen)
+  - "multiplayer.disconnect.server_shutdown"
+  - "Server closed"
+  # Spigot/Paper /restart (spigot.yml messages.restart)
+  - "Server is restarting"
+
+# Which kicks mean that the connection to the server was lost (crash, network).
+crash-reasons:
+  # Velocity: the connection to the server broke
+  - "velocity.error.internal-server-connection-error"
+  - "disconnect.timeout"
+  - "Timed out"
+
+# A kick without any message is how Velocity reports a connection that broke or couldn't be opened
+# (for example a server that is down). true = treat it as a crash and move the player.
+lost-connection-is-crash: true
+
+# A title shown when a player is moved (besides the chat message).
+title:
+  enabled: true
+  # How long it fades in, stays and fades out.
+  fade-in: 250ms
+  stay: 3s
+  fade-out: 750ms
+
+# Moving players before an announced restart ends (needs oNetworkBridge on the server). Players go in
+# waves of transfers.players-per-second (config.yml), starting this long before the countdown ends,
+# or earlier when the waves need longer (players / rate + 5 seconds). Without a bridge, players are
+# moved when the server kicks them, as before.
+early-move:
+  enabled: true
+  # 1s to 5m.
+  lead: 10s
+
+# When the server is back, players moved away from it get a message with a button to return
+# (/network fallback return; players need the permission onetwork.fallback.return).
+return:
+  enabled: true
+  # How long the offer stays valid after the server is back (1m to 6h).
+  valid-for: 10m
+
+# While players are away, the action bar shows their server's state ("M4U is restarting · 1m 20s").
+action-bar: true
