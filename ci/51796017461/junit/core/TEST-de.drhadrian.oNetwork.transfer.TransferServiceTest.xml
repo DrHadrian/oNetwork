@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.transfer.TransferServiceTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:59:27.803Z" hostname="runnervmee2he" time="0.957">
+  <properties/>
+  <testcase name="playersWhoLeftOrAreAlreadyThereAreSkipped()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.054"/>
+  <testcase name="theRateHalvesOnFailuresAndGrowsBackButNeverBelowOne()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.007"/>
+  <testcase name="f3ABigTransferAndNewOnesShareTheSameBudget()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.121"/>
+  <testcase name="failedConnectsSlowTheNextWave()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.052"/>
+  <testcase name="aFullTargetIsFilledOnlyToItsLimitAndTheRestWait()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.015"/>
+  <testcase name="aTargetGoingDownMidFallbackSendsTheRestToTheNextChainEntry()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.055"/>
+  <testcase name="oneHundredFiftyPlayersWithSlowConnectsOnManyThreads()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.204"/>
+  <testcase name="gatesCanRefuseRedirectOrKeepAPlayerWaiting()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.014"/>
+  <testcase name="aFailingGateNeverLocksPlayersOut()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.003"/>
+  <testcase name="anUnknownOrDownTargetFailsEveryone()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.01"/>
+  <testcase name="cancelStopsTheRemainingWaves()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.069"/>
+  <testcase name="aTargetGoingDownMidTransferStopsASend()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.075"/>
+  <testcase name="aWithdrawnPlayerIsSkippedAndNeverMoved()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.01"/>
+  <testcase name="aPlayerOnAnotherVersionIsNotSentToAServerThatDoesntTakeIt()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.009"/>
+  <testcase name="f3AllTransfersShareOneBudgetPerSecondAlsoSingleReturns()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.179"/>
+  <testcase name="playersMoveInWavesOfTheRate()" classname="de.drhadrian.oNetwork.transfer.TransferServiceTest" time="0.069"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
