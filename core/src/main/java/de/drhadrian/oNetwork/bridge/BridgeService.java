@@ -141,6 +141,8 @@ public final class BridgeService {
         final Instant requestedAt;
         @Nullable Instant eta;
         boolean confirmed;
+        /** When the bridge first confirmed it: the server was alive then. An update with the same id doesn't move it (F9). */
+        @Nullable Instant confirmedAt;
         boolean cancelled;
         /** Over: nothing will be called for it any more (cancelled, replaced, refused, over, superseded or called). */
         boolean done;
@@ -311,7 +313,8 @@ public final class BridgeService {
 
     private void scheduled(final String server, final BridgeMessage.CountdownScheduled scheduled) {
         this.states.countdownScheduled(server, scheduled.id(), scheduled.action() == BridgeMessage.Action.STOP, scheduled.seconds());
-        final Instant eta = this.clock.instant().plusSeconds(scheduled.seconds());
+        final Instant now = this.clock.instant();
+        final Instant eta = now.plusSeconds(scheduled.seconds());
         final ProxyCountdown ours = this.countdowns.get(scheduled.id());
         // Any other countdown of ours on this server is replaced: nothing is called for it.
         for (final ProxyCountdown other : this.countdowns.values()) {
@@ -336,6 +339,9 @@ public final class BridgeService {
             ours.eta = eta;
             first = !ours.confirmed;
             ours.confirmed = true;
+            if (first) {
+                ours.confirmedAt = now;
+            }
         }
         if (resend) {
             // We cancelled it while nobody could hear us: say it again (PROTOCOL.md §6).
@@ -559,8 +565,9 @@ public final class BridgeService {
                 if (noAnswer) {
                     countdown.unanswered = true;
                 }
-                // F1: really seen down after the request and before the end: the countdown is over.
-                over = countdown.confirmed && !countdown.done && down != null && down.isAfter(countdown.requestedAt)
+                // F1: really seen down after the bridge's first answer and before the end: the countdown is over.
+                // Not after the request: until the answer one slow ping counts as down, but the answer proves it lived (F9).
+                over = countdown.confirmedAt != null && !countdown.done && down != null && down.isAfter(countdown.confirmedAt)
                     && (countdown.eta == null || down.isBefore(countdown.eta));
                 if (over) {
                     countdown.done = true;
