@@ -189,6 +189,7 @@ onetwork:
     cancelled-here: "<prefix><success><hl><server></hl>: cancelled.</success> <muted>Nobody is on it to tell its bridge; Pelican won't be called."
     no-countdown: "<prefix><muted><hl><server></hl> has no countdown running."
     replaced: "<prefix><warn><hl><server></hl>: your countdown was replaced by another one <muted>(<detail>)</muted>."
+    wrong-action: "<prefix><warn><hl><server></hl> runs a <detail> countdown, nothing was cancelled. Use the cancel of that action."
     over: "<prefix><warn><hl><server></hl> went down before the countdown ended (crash, stop or restart): the countdown is over and Pelican won't be called for it."
     superseded: "<prefix><warn><hl><server></hl>: your countdown is over, because <detail> sent another power action for it."
     power-ok: "<prefix><success><hl><server></hl>: Pelican is doing the <action>."

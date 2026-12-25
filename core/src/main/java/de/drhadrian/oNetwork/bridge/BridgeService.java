@@ -146,6 +146,8 @@ public final class BridgeService {
         boolean done;
         /** "No answer" was reported (a late answer still arms it: F2). */
         boolean unanswered;
+        /** Staff were told it was cancelled (F5: once, after the bridge confirmed). */
+        boolean cancelReported;
 
         ProxyCountdown(final String server, final String id, final BridgeMessage.Action action, final String actor, final Reporter reporter,
                        final Instant requestedAt) {
@@ -345,27 +347,37 @@ public final class BridgeService {
 
     private void cancelled(final String server, final String id) {
         this.states.restartCancelled(server, id);
-        final ProxyCountdown ours = this.countdowns.get(id);
-        if (ours != null && ours.server.equals(server)) {
-            final boolean report;
-            synchronized (ours) {
-                report = !ours.done;
-                ours.cancelled = true;
-                ours.done = true;
-            }
-            if (report) {
-                ours.reporter.report(new Report(server, Kind.CANCELLED, id));
-            }
-        }
+        final ProxyCountdown candidate = this.countdowns.get(id);
+        final ProxyCountdown ours = candidate != null && candidate.server.equals(server) ? candidate : null;
+        // F5: whoever asked for the cancel is told it worked; with no cancel of ours, the countdown's owner is.
+        final List<PendingCancel> asked = new ArrayList<>();
         this.cancels.values().removeIf(cancel -> {
             if (cancel.server().equals(server) && cancel.countdown().equals(id)) {
-                if (ours == null) {
-                    cancel.reporter().report(new Report(server, Kind.CANCELLED, id));
-                }
+                asked.add(cancel);
                 return true;
             }
             return false;
         });
+        boolean tellOwner = false;
+        if (ours != null) {
+            synchronized (ours) {
+                final boolean already = ours.cancelReported;
+                tellOwner = !already && asked.isEmpty() && !ours.done;
+                if (!already && (!asked.isEmpty() || tellOwner)) {
+                    ours.cancelReported = true;
+                } else if (already) {
+                    asked.clear();
+                }
+                ours.cancelled = true;
+                ours.done = true;
+            }
+        }
+        for (final PendingCancel cancel : asked) {
+            cancel.reporter().report(new Report(server, Kind.CANCELLED, id));
+        }
+        if (tellOwner) {
+            ours.reporter.report(new Report(server, Kind.CANCELLED, id));
+        }
     }
 
     private void rejected(final String server, final BridgeMessage.RequestRejected rejected) {
@@ -447,6 +459,13 @@ public final class BridgeService {
                 continue;
             }
             final ProxyCountdown ours = this.countdowns.get(id);
+            // F5: "restart cancel" only cancels a restart, "stop cancel" only a stop.
+            final BridgeMessage.Action running = ours != null ? ours.action
+                : this.states.countdownIsStop(server) ? BridgeMessage.Action.STOP : BridgeMessage.Action.RESTART;
+            if (running != action) {
+                reports.add(new Report(server, Kind.WRONG_ACTION, running.wire()));
+                continue;
+            }
             if (ours != null) {
                 synchronized (ours) {
                     ours.cancelled = true;

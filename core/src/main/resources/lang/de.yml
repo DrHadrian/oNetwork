@@ -183,6 +183,7 @@ onetwork:
     cancelled-here: "<prefix><success><hl><server></hl>: abgebrochen.</success> <muted>Dort ist niemand, der es der Bridge sagen kann; Pelican wird nicht aufgerufen."
     no-countdown: "<prefix><muted>Auf <hl><server></hl> läuft kein Countdown."
     replaced: "<prefix><warn><hl><server></hl>: Dein Countdown wurde durch einen anderen ersetzt <muted>(<detail>)</muted>."
+    wrong-action: "<prefix><warn>Auf <hl><server></hl> läuft ein <detail>-Countdown, nichts wurde abgebrochen. Nutze den Abbruch dieser Aktion."
     over: "<prefix><warn><hl><server></hl> war vor dem Ende des Countdowns down (Absturz, Stopp oder Neustart): Der Countdown ist vorbei, Pelican wird dafür nicht aufgerufen."
     superseded: "<prefix><warn><hl><server></hl>: Dein Countdown ist vorbei, weil <detail> eine andere Aktion für den Server ausgelöst hat."
     power-ok: "<prefix><success><hl><server></hl>: Pelican führt den <action> aus."
