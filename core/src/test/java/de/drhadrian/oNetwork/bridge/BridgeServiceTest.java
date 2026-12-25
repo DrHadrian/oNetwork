@@ -4,6 +4,7 @@ import de.drhadrian.oNetwork.api.network.ServerState;
 import de.drhadrian.oNetwork.api.server.Reachability;
 import de.drhadrian.oNetwork.config.YamlFiles;
 import de.drhadrian.oNetwork.config.YamlValues;
+import de.drhadrian.oNetwork.core.ServerStatusTracker;
 import de.drhadrian.oNetwork.network.Groups;
 import de.drhadrian.oNetwork.network.NetworkImpl;
 import de.drhadrian.oNetwork.network.Versions;
@@ -554,6 +555,117 @@ class BridgeServiceTest {
         assertEquals(List.of("m4u restart"), this.powered);
         this.pastTheEnd();
         assertEquals(List.of("m4u restart"), this.powered, "exactly once");
+    }
+
+    // ---- F9: a failed ping before the bridge's answer doesn't end the countdown -----------------
+
+    /** Staff ask for a restart of m4u; returns the countdown's id. The bridge hasn't answered yet. */
+    private String requestedRestart() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        return this.sentRequest("m4u").id();
+    }
+
+    private void bridgeSchedules(final String id, final int seconds) {
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":" + seconds + "}");
+    }
+
+    /** From the bridge's answer to {@code seconds} later: RESTARTING until the end, then one Pelican call. */
+    private void runsToItsEndWithOnePelicanCall(final int seconds) {
+        assertEquals(BridgeService.Kind.SCHEDULED, this.reports.getLast().kind());
+        for (int second = 1; second < seconds; second++) {
+            this.clock.advance(Duration.ofSeconds(1));
+            this.service.tick();
+            assertFalse(this.reported().contains(BridgeService.Kind.OVER), "the answer proves the server was alive");
+            assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+            assertTrue(this.powered.isEmpty(), "not before the end");
+        }
+        // The early move left nobody on it; Pelican ends the countdown.
+        this.reachable.remove("m4u");
+        this.clock.advance(Duration.ofSeconds(1));
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered);
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered, "exactly once");
+    }
+
+    @Test
+    void f9AFailedPingBetweenTheRequestAndTheAnswerDoesntEndTheCountdown() {
+        final String id = this.requestedRestart();
+        this.clock.advance(Duration.ofMillis(2500));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), 7);
+        this.service.tick();
+        this.clock.advance(Duration.ofSeconds(1));
+        this.bridgeSchedules(id, 60);
+        this.runsToItsEndWithOnePelicanCall(60);
+    }
+
+    @Test
+    void f9FailedPingsBeforeALateAnswerDontEndTheCountdown() {
+        final String id = this.requestedRestart();
+        for (int i = 0; i < 2; i++) {
+            this.clock.advance(Duration.ofSeconds(5));
+            this.states.ping("m4u", Reachability.down(this.clock.instant()), 7);
+            this.service.tick();
+        }
+        this.clock.advance(Duration.ofSeconds(2));
+        this.service.tick();
+        assertEquals(BridgeService.Kind.NO_ANSWER, this.reports.getLast().kind(), "12 s without an answer (F2)");
+        this.bridgeSchedules(id, 60);
+        this.runsToItsEndWithOnePelicanCall(60);
+    }
+
+    @Test
+    void f9APingStartedBeforeTheRequestThatFailsBeforeTheAnswerDoesntEndTheCountdown() {
+        final CompletableFuture<Reachability> slow = new CompletableFuture<>();
+        final ServerStatusTracker tracker = new ServerStatusTracker(server -> slow, this.registered::contains, this.clock, this.logger);
+        tracker.onResult((server, result) -> this.states.ping(server, result, 7));
+        tracker.watch("test", List.of("m4u"));
+        this.clock.advance(Duration.ofSeconds(2));
+        final String id = this.requestedRestart();
+        this.clock.advance(Duration.ofMillis(500));
+        slow.completeExceptionally(new java.util.concurrent.TimeoutException("no answer in 2.5 s"));
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"), "it failed after the request");
+        this.clock.advance(Duration.ofMillis(500));
+        this.bridgeSchedules(id, 60);
+        this.runsToItsEndWithOnePelicanCall(60);
+    }
+
+    @Test
+    void f9ACrashAfterTheAnswerStillEndsTheCountdownAndStaffAreTold() {
+        final String id = this.requestedRestart();
+        this.clock.advance(Duration.ofSeconds(1));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), 7);
+        this.clock.advance(Duration.ofSeconds(1));
+        this.bridgeSchedules(id, 60);
+        this.clock.advance(Duration.ofSeconds(1));
+        this.states.crash("m4u");
+        this.service.tick();
+        assertEquals(BridgeService.Kind.OVER, this.reports.getLast().kind());
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty());
+    }
+
+    @Test
+    void f9AnUpdateAfterACrashDoesntBringTheCountdownBack() {
+        final String id = this.requestedRestart();
+        this.clock.advance(Duration.ofSeconds(1));
+        this.bridgeSchedules(id, 60);
+        this.clock.advance(Duration.ofSeconds(20));
+        this.states.crash("m4u");
+        // The update comes before the next tick, so the crash hasn't been handled yet ...
+        this.clock.advance(Duration.ofMillis(300));
+        this.bridgeSchedules(id, 40);
+        this.service.tick();
+        assertEquals(BridgeService.Kind.OVER, this.reports.getLast().kind());
+        // ... and another one after it.
+        this.clock.advance(Duration.ofSeconds(1));
+        this.bridgeSchedules(id, 39);
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty());
+        assertEquals(1, this.reported().stream().filter(BridgeService.Kind.SCHEDULED::equals).count());
+        assertEquals(1, this.reported().stream().filter(BridgeService.Kind.OVER::equals).count(), "staff are told once");
     }
 
     // ---- F2: a late answer re-arms the countdown ----------------------------------------------
