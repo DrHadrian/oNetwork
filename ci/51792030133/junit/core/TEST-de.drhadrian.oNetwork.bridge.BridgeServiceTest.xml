@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.bridge.BridgeServiceTest" tests="37" skipped="0" failures="3" errors="0" timestamp="2026-12-25T13:25:55.153Z" hostname="runnervmee2he" time="0.751">
+  <properties/>
+  <testcase name="f9ACrashAfterTheAnswerStillEndsTheCountdownAndStaffAreTold()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.122"/>
+  <testcase name="aSubscriptionEndsWhenTheServerGoesDown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.007"/>
+  <testcase name="f9APingStartedBeforeTheRequestThatFailsBeforeTheAnswerDoesntEndTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.04">
+    <failure message="org.opentest4j.AssertionFailedError: the answer proves the server was alive ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: the answer proves the server was alive ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:266)
+	at de.drhadrian.oNetwork.bridge.BridgeServiceTest.runsToItsEndWithOnePelicanCall(BridgeServiceTest.java:580)
+	at de.drhadrian.oNetwork.bridge.BridgeServiceTest.f9APingStartedBeforeTheRequestThatFailsBeforeTheAnswerDoesntEndTheCountdown(BridgeServiceTest.java:632)
+</failure>
+  </testcase>
+  <testcase name="aBackendCanNeverSendARequest()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="aRejectedRequestOrNoAnswerIsReportedAndNothingIsCalled()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.009"/>
+  <testcase name="backendMessagesDriveTheStatesOfTheirOwnServerOnly()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006"/>
+  <testcase name="aCountdownReplacedByAnotherIsNotCalled()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006"/>
+  <testcase name="aCancelledCountdownNeverCallsPelican()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.01"/>
+  <testcase name="f5RestartCancelOnlyCancelsARestartAndStopCancelOnlyAStop()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.011"/>
+  <testcase name="f2ALateCountdownScheduledAfterNoAnswerArmsTheCountdownAgain()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.009"/>
+  <testcase name="statesGoOnlyToSubscribersAtMostOncePerSecond()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="f1AnotherPowerActionEndsTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="playerMessagesAreDroppedAndLoggedAtMostOncePerMinute()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="f1AStopInThePanelEndsTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="f8FailedPingsFromBeforeTheCountdownDontCount()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.017"/>
+  <testcase name="f6FailedPingsWithPlayersStillConnectedDontEndIt()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.009"/>
+  <testcase name="manyServersSendingAtOnceStayConsistent()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.023"/>
+  <testcase name="nobodyOnTheServerMeansPelicanNow()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.005"/>
+  <testcase name="f5StaffGetTheCancelledConfirmationForOurOwnCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.01"/>
+  <testcase name="f1TheNormalEndStillCallsPelicanOnceAtTheEndTime()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="badMessagesAreCountedAndAnUnknownVersionLoggedOnce()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.02"/>
+  <testcase name="requestsThatCantEndInPelicanOrCantBeSignedAreRefusedUpFront()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.009"/>
+  <testcase name="f6ThreeFailedPingsInARowOnAnEmptyServerEndItAndStaffAreTold()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.007"/>
+  <testcase name="f2ALateAnswerDoesntArmACancelledOrReplacedCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.007"/>
+  <testcase name="f7FailedPingsWithPlayersConnectedDontCountOnceTheServerIsEmpty()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006"/>
+  <testcase name="f9FailedPingsBeforeALateAnswerDontEndTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.014">
+    <failure message="org.opentest4j.AssertionFailedError: the answer proves the server was alive ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: the answer proves the server was alive ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:266)
+	at de.drhadrian.oNetwork.bridge.BridgeServiceTest.runsToItsEndWithOnePelicanCall(BridgeServiceTest.java:580)
+	at de.drhadrian.oNetwork.bridge.BridgeServiceTest.f9FailedPingsBeforeALateAnswerDontEndTheCountdown(BridgeServiceTest.java:616)
+</failure>
+  </testcase>
+  <testcase name="atMostThirtyMessagesPerTenSecondsPerServer()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.009"/>
+  <testcase name="f9AnUpdateAfterACrashDoesntBringTheCountdownBack()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.012"/>
+  <testcase name="theHelloNameIsOnlyAWarning()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.005"/>
+  <testcase name="f6OneOrTwoSlowPingsDontEndTheCountdownAndPelicanIsCalledOnceAtTheEnd()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.007"/>
+  <testcase name="f1AStartFromStaffEndsTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="f1ACrashInTheMiddleEndsTheCountdownAndStaffAreTold()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.011"/>
+  <testcase name="f1ARestartOnItsOwnEndsTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="aCountdownRequestIsSignedForItsServerAndPelicanIsCalledOnceAtTheEnd()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="aCancelNobodyCouldHearIsRepeatedWhenTheBridgeSpeaksAgain()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.01"/>
+  <testcase name="theEtaEndsTheCountdownWhenNobodyIsLeftToSayCountdownEnded()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006"/>
+  <testcase name="f9AFailedPingBetweenTheRequestAndTheAnswerDoesntEndTheCountdown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006">
+    <failure message="org.opentest4j.AssertionFailedError: the answer proves the server was alive ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: the answer proves the server was alive ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:266)
+	at de.drhadrian.oNetwork.bridge.BridgeServiceTest.runsToItsEndWithOnePelicanCall(BridgeServiceTest.java:580)
+	at de.drhadrian.oNetwork.bridge.BridgeServiceTest.f9AFailedPingBetweenTheRequestAndTheAnswerDoesntEndTheCountdown(BridgeServiceTest.java:601)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

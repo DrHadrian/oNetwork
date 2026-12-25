@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.bridge.BridgeCodecTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:25:53.046Z" hostname="runnervmee2he" time="0.118">
+  <properties/>
+  <testcase name="aMessageThatWouldBeTooBigIsNeverSent()" classname="de.drhadrian.oNetwork.bridge.BridgeCodecTest" time="0.062"/>
+  <testcase name="validVectors()" classname="de.drhadrian.oNetwork.bridge.BridgeCodecTest" time="0.026"/>
+  <testcase name="encodingIsCompactAndRoundTrips()" classname="de.drhadrian.oNetwork.bridge.BridgeCodecTest" time="0.008"/>
+  <testcase name="invalidVectors()" classname="de.drhadrian.oNetwork.bridge.BridgeCodecTest" time="0.007"/>
+  <testcase name="edgeCases()" classname="de.drhadrian.oNetwork.bridge.BridgeCodecTest" time="0.004"/>
+  <testcase name="theReasonIsPlainText()" classname="de.drhadrian.oNetwork.bridge.BridgeCodecTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

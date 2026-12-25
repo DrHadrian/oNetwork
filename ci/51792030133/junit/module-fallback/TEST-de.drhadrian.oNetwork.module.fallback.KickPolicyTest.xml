@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:25:58.471Z" hostname="runnervmee2he" time="0.024">
+  <properties/>
+  <testcase name="aCrashDuringAnAnnouncedRestartIsToldAsARestart()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="aRefusedSwitchIsLeftToVelocity()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="aBanOnTheFallbackEndsTheMoveWithTheBan()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="aRestartOfTheCurrentServerMovesThePlayerToTheLobby()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="aFailedFirstConnectionIsMarkedInitial()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="downFallbacksAreSkippedAndNoneLeftMeansOurDisconnect()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.0"/>
+  <testcase name="aBanIsPassedThroughAndNeverMoved()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="aFallbackThatFailsContinuesTheSameMoveWithoutTryingAServerTwice()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.003"/>
+  <testcase name="aFallbackForAnotherVersionOrRefusedByAGateIsSkipped()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.001"/>
+  <testcase name="aLostConnectionIsACrashMove()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.0"/>
+  <testcase name="serversWithoutAChainUseTheDefaultChain()" classname="de.drhadrian.oNetwork.module.fallback.KickPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

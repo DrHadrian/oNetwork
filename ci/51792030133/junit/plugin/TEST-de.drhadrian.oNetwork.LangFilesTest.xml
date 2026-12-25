@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.LangFilesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T13:26:06.366Z" hostname="runnervmee2he" time="1.163">
+  <properties/>
+  <testcase name="everyKeyBuiltAtRuntimeExists()" classname="de.drhadrian.oNetwork.LangFilesTest" time="0.966"/>
+  <testcase name="everyValueIsValidMiniMessageWithOurTags()" classname="de.drhadrian.oNetwork.LangFilesTest" time="0.124"/>
+  <testcase name="everyKeyTheCodeUsesExists()" classname="de.drhadrian.oNetwork.LangFilesTest" time="0.053"/>
+  <testcase name="everyLanguageHasTheSameKeysAsEnglish()" classname="de.drhadrian.oNetwork.LangFilesTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

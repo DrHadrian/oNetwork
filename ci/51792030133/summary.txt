@@ -1,0 +1,6 @@
+run=51792030133
+sha=27df506679207b39a519e8fee88464ceba93119c
+ref=fix/failed-ping-before-the-answer
+status=failure
+build=failure
+integration=skipped
