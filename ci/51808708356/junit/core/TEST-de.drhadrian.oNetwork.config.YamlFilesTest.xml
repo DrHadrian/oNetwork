@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.config.YamlFilesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-25T21:46:04.017Z" hostname="runnervmee2he" time="0.065">
+  <properties/>
+  <testcase name="setChangesOneValueAndKeepsTheRest()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.017"/>
+  <testcase name="freeFormSectionsAreNeverCompleted()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.008"/>
+  <testcase name="anUnreadableFileIsLeftAloneAndTheDefaultsAreUsed()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.007"/>
+  <testcase name="aMissingFileIsCreatedFromTheBundledOne()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.004"/>
+  <testcase name="missingKeysAreAddedAndTheAdminsValuesAndCommentsStay()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.006"/>
+  <testcase name="anEmptyFileIsWrittenAgain()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.003"/>
+  <testcase name="duplicateKeysMakeAFileUnreadable()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.003"/>
+  <testcase name="writingIsAtomicAndLeavesNoTempFiles()" classname="de.drhadrian.oNetwork.config.YamlFilesTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
