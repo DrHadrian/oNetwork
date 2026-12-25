@@ -164,6 +164,8 @@ final class ServerFacts {
         }
         this.announcement = new Announcement(id, eta, "bridge");
         this.announcement.stop = stop;
+        // Only pings during this countdown count for it (F8).
+        this.failedPings = 0;
         this.stop = null;
         this.restartTimedOut = false;
     }
