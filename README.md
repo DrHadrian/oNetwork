@@ -148,7 +148,8 @@ Each server's state comes from several sources; the core applies these rules in 
    `ONLINE`. **Failed pings before the countdown's end** count as down only after 3 in a row, and only while
    no player is connected to that server through the proxy; a good ping starts the count again. So one slow
    ping on a lagging server doesn't end the countdown (and doesn't stop the early move or the Pelican call at
-   the end). After the end, and with no countdown, one failed ping counts as before. A ping only
+   the end). During a countdown, a failed ping with players connected, and a new countdown, start the count
+   again. After the end, and with no countdown, one failed ping counts as before. A ping only
    counts when it finished more than the ping timeout after the down (10 s after a bare countdown end,
    since the server may still be shutting down). If nothing went down by the ETA + `restart-grace` (2 min),
    the countdown is dropped with the warning "announced restart didn't happen". If the server stays down
