@@ -1,155 +1,151 @@
-[21:47:47 INFO]: Booting up Velocity 4.4.1...
-[21:47:48 INFO]: Connections will use epoll channels, libdeflate (Linux x86_64) compression, OpenSSL 3.x.x (Linux x86_64) ciphers
-[21:47:48 WARN]: The proxy is running in offline mode! This is a security risk and you will NOT receive any support!
-[21:47:48 INFO]: Loading localizations...
-[21:47:48 INFO]: Loading plugins...
+[21:59:50 INFO]: Booting up Velocity 4.4.1...
+[21:59:50 INFO]: Connections will use epoll channels, libdeflate (Linux x86_64) compression, OpenSSL 3.x.x (Linux x86_64) ciphers
+[21:59:50 WARN]: The proxy is running in offline mode! This is a security risk and you will NOT receive any support!
+[21:59:50 INFO]: Loading localizations...
+[21:59:50 INFO]: Loading plugins...
 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.google.inject.internal.aop.HiddenClassDefiner (file:/home/runner/work/_temp/itest/velocity/velocity.jar)
 WARNING: Please consider reporting this to the maintainers of class com.google.inject.internal.aop.HiddenClassDefiner
 WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
-[21:47:48 INFO]: Loaded plugin onetwork 1.1.0+62e3a4e by DrHadrian
-[21:47:48 INFO]: Loaded 2 plugins
-[21:47:49 INFO] [oNetwork/join]: Created modules/join/config.yml with the default settings.
-[21:47:49 INFO] [onetwork]: Module join 1.1.0 enabled.
-[21:47:49 INFO] [oNetwork/fallback]: Created modules/fallback/config.yml with the default settings.
-[21:47:49 INFO] [onetwork]: Server m4u is now online.
-[21:47:49 INFO] [onetwork]: Server lobby is now online.
-[21:47:49 INFO] [onetwork]: Module fallback 1.1.0 enabled.
-[21:47:49 INFO] [onetwork]: Startup checks: 16 OK, 0 warnings, 0 failed (62 ms)
-[21:47:49 INFO] [onetwork]: oNetwork 1.1.0+62e3a4e enabled.
-[21:47:49 INFO]: Listening on /127.0.0.1:25577
-[21:47:49 INFO]: Velocity and some of its plugins collect metrics and send them to bStats (https://bStats.org).
-[21:47:49 INFO]: bStats collects some basic information for plugin authors, like how many people use
-[21:47:49 INFO]: their plugin and their total player count. It's recommended to keep bStats enabled, but
-[21:47:49 INFO]: if you're not comfortable with this, you can opt-out by editing the config.txt file in
-[21:47:49 INFO]: the '/plugins/bStats/' folder and setting enabled to false.
-[21:47:49 INFO]: Done (2.4s)!
-[21:47:49 INFO]: No terminal; using plain console input and output
-[21:47:50 WARN] [onetwork]: Pelican, server m4u: no answer (ConnectException)
-[21:47:50 WARN] [onetwork]: Pelican, server lobby: no answer (ConnectException)
-[21:47:52 WARN] [onetwork]: Pelican, server m4u: no answer (ConnectException)
-[21:47:54 WARN] [onetwork]: Pelican, server lobby: no answer (ConnectException)
-[21:47:56 WARN] [onetwork]: Pelican, server m4u: no answer (ConnectException)
-[21:47:56 WARN] [onetwork]: Pelican, server lobby: no answer (ConnectException)
-[21:47:58 WARN] [onetwork]: Pelican, server m4u: no answer (ConnectException)
-[21:48:00 WARN] [onetwork]: Pelican, server lobby: no answer (ConnectException)
-[21:48:01 INFO]: [connected player] Tester1 (/127.0.0.1:47218) has connected
-[21:48:01 INFO]: [server connection] Tester1 -> m4u has connected
-[21:48:03 INFO]: [connected player] Tester1 (/127.0.0.1:47218) has disconnected
-[21:48:03 INFO]: [server connection] Tester1 -> m4u has disconnected
-[21:48:04 INFO]: [connected player] Banned1 (/127.0.0.1:40002) has connected
-[21:48:04 INFO]: [server connection] Banned1 -> m4u has connected
-[21:48:04 INFO]: [connected player] Banned1 (/127.0.0.1:40002): kicked from server m4u: You are banned from this server.
-[21:48:04 INFO]: [server connection] Banned1 -> m4u has disconnected
-[21:48:04 INFO]: [connected player] Banned1 (/127.0.0.1:40002) has disconnected: You are banned from this server.
-[21:48:04 INFO]: Network » Status
-[21:48:04 INFO]:   • Version: 1.1.0+62e3a4e on Velocity 4.4.1 ✔
-[21:48:04 INFO]:   • Config: OK ✔
-[21:48:04 INFO]:   • Language files: de, en ✔
-[21:48:04 INFO]:   • Modules: 2 of 2 enabled ✔
-[21:48:04 INFO]:   • Groups: 2 (2 from config.yml) ✔
-[21:48:04 INFO]:   • Server states: 2 servers ✔
-[21:48:04 INFO]:   • Bridge: 0 servers with a bridge · 0 messages dropped · 0 from players ✔
-[21:48:04 INFO]:   • Pelican: 2 servers · 60 requests per minute ✔
-[21:48:04 INFO]:   • Environment: none ✔
-[21:48:04 INFO]:   Join 1.1.0 enabled
-[21:48:04 INFO]:     • Config: OK ✔
-[21:48:04 INFO]:     • Servers: m4u, lobby ✔
-[21:48:04 INFO]:     • Reachable: m4u, lobby ✔
-[21:48:04 INFO]:   Fallback 1.1.0 enabled
-[21:48:04 INFO]:     • Config: OK ✔
-[21:48:04 INFO]:     • Servers: m4u, lobby ✔
-[21:48:04 INFO]:     • Fallback servers: lobby ✔
-[21:48:04 INFO]:     • Kicks handled: 0 since the module started, 0 players away now ✔
-[21:48:04 INFO]: OK: 16 · Warnings: 0 · Failed: 0 · 3 ms
-[21:48:04 INFO]: [connected player] Faker1 (/127.0.0.1:40016) has connected
-[21:48:04 INFO]: [server connection] Faker1 -> m4u has connected
-[21:48:06 WARN] [onetwork]: Dropped a bridge message sent by player Faker1 (e13a6c7f-32b9-31ce-a5ee-8c1c74246793): only backends may use onetwork:bridge.
-[21:48:10 INFO]: [connected player] Crowd1 (/127.0.0.1:40028) has connected
-[21:48:10 INFO]: [server connection] Crowd1 -> m4u has connected
-[21:48:10 INFO]: [connected player] Crowd2 (/127.0.0.1:40044) has connected
-[21:48:10 INFO]: [server connection] Crowd2 -> m4u has connected
-[21:48:10 INFO] [onetwork]: Console sends all (3 players) to lobby (transfer #1).
-[21:48:10 INFO]: [server connection] Crowd2 -> lobby has connected
-[21:48:10 INFO]: [server connection] Crowd1 -> lobby has connected
-[21:48:10 INFO]: [server connection] Faker1 -> lobby has connected
-[21:48:10 INFO]: Network » Transfer #1: moving 3 players to Lobby in waves. [cancel]
-[21:48:10 INFO]: [server connection] Crowd1 -> m4u has disconnected
-[21:48:10 INFO]: [server connection] Faker1 -> m4u has disconnected
-[21:48:10 INFO]: [server connection] Crowd2 -> m4u has disconnected
-[21:48:13 INFO]: Network » Transfer #1 to lobby finished: 3 moved, 0 failed, 0 skipped
-[21:48:13 INFO] [onetwork]: Console sends all (3 players) to m4u (transfer #2).
-[21:48:13 INFO]: Network » Transfer #2: moving 3 players to M4U in waves. [cancel]
-[21:48:13 INFO]: [server connection] Crowd1 -> m4u has connected
-[21:48:13 INFO]: [server connection] Faker1 -> m4u has connected
-[21:48:13 INFO]: [server connection] Crowd2 -> m4u has connected
-[21:48:13 INFO]: [server connection] Faker1 -> lobby has disconnected
-[21:48:13 INFO]: [server connection] Crowd1 -> lobby has disconnected
-[21:48:13 INFO]: [server connection] Crowd2 -> lobby has disconnected
-[21:48:14 INFO]: Network » Transfer #2 to m4u finished: 3 moved, 0 failed, 0 skipped
-[21:48:14 INFO] [onetwork]: Console asked m4u to stop in 60 s (itest) (countdown r-81e02c8a59d1).
-[21:48:14 INFO]: Network » m4u: countdown requested (r-81e02c8a59d1); waiting for its bridge.
-[21:48:14 INFO] [onetwork]: Server m4u is now stopping, back in about 59 s.
-[21:48:14 INFO]: Network » m4u's bridge started the countdown (r-81e02c8a59d1).
-[21:48:14 INFO] [onetwork]: Console cancelled the countdown r-81e02c8a59d1 on m4u.
-[21:48:14 INFO] [onetwork]: Server m4u is now online.
-[21:48:14 INFO]: Network » m4u: the countdown is cancelled.
-[21:48:14 INFO]: Network » m4u: cancel sent (r-81e02c8a59d1).
-[21:48:17 INFO] [onetwork]: Console asked m4u to restart in 20 s (itest) (countdown r-e3a2ba3dced8).
-[21:48:17 INFO]: Network » m4u: countdown requested (r-e3a2ba3dced8); waiting for its bridge.
-[21:48:17 INFO] [onetwork]: Server m4u is now restarting, back in about 19 s.
-[21:48:17 INFO]: Network » m4u's bridge started the countdown (r-e3a2ba3dced8).
-[21:48:28 INFO] [oNetwork/fallback]: m4u restarts in 9 s: moving its 3 players to lobby early (transfer #3).
-[21:48:28 INFO]: [server connection] Crowd2 -> lobby has connected
-[21:48:28 INFO]: [server connection] Crowd1 -> lobby has connected
-[21:48:28 INFO]: [server connection] Faker1 -> lobby has connected
-[21:48:28 INFO]: [server connection] Faker1 -> m4u has disconnected
-[21:48:28 INFO]: [server connection] Crowd1 -> m4u has disconnected
-[21:48:28 INFO]: [server connection] Crowd2 -> m4u has disconnected
-[21:48:38 INFO] [onetwork]: Pelican: restart of m4u for Console (countdown r-e3a2ba3dced8) accepted.
-[21:48:38 INFO]: Network » m4u: Pelican is doing the restart.
-[21:49:03 INFO] [onetwork]: Server m4u is now online.
-[21:49:03 INFO]: Network » Servers
-[21:49:03 INFO]:   • M4U (m4u, game, versions 26.1-26.3) up (0/50)
-[21:49:03 INFO]:       m4u up (0/50) · from ping · Paper 26.3
-[21:49:03 INFO]:   • Lobby (lobby, hub, versions 26.1-26.3) up (3/50)
-[21:49:03 INFO]:       lobby up (3/50) · from ping · Paper 26.3
-[21:49:03 INFO]: [connected player] Faker1 (/127.0.0.1:40016) has disconnected
-[21:49:03 INFO]: [server connection] Faker1 -> lobby has disconnected
-[21:49:03 INFO]: [connected player] Crowd1 (/127.0.0.1:40028) has disconnected
-[21:49:03 INFO]: [server connection] Crowd1 -> lobby has disconnected
-[21:49:03 INFO]: [connected player] Crowd2 (/127.0.0.1:40044) has disconnected
-[21:49:03 INFO]: [server connection] Crowd2 -> lobby has disconnected
-[21:49:03 INFO]: [connected player] Tester2 (/127.0.0.1:49576) has connected
-[21:49:03 INFO]: [server connection] Tester2 -> m4u has connected
-[21:49:05 INFO]: [connected player] Tester2 (/127.0.0.1:49576): kicked from server m4u: Server closed
-[21:49:05 INFO] [onetwork]: Server m4u is now restarting.
-[21:49:05 INFO]: [server connection] Tester2 -> m4u has disconnected
-[21:49:05 INFO] [oNetwork/fallback]: Moving Tester2 from m4u to lobby (restart).
-[21:49:05 INFO]: [server connection] Tester2 -> lobby has connected
-[21:49:11 INFO]: [connected player] Tester3 (/127.0.0.1:49592) has connected
-[21:49:11 INFO]: [server connection] Tester3 -> lobby has connected
-[21:49:11 INFO]: [connected player] Tester2 (/127.0.0.1:49576): kicked from server lobby: Server closed
-[21:49:11 INFO] [onetwork]: Server lobby is now restarting.
-[21:49:11 INFO] [oNetwork/fallback]: Disconnecting Tester2: lobby is unavailable and no fallback server is up.
-[21:49:11 INFO]: [server connection] Tester2 -> lobby has disconnected
-[21:49:11 INFO]: [connected player] Tester2 (/127.0.0.1:49576) has disconnected: Network
+[21:59:50 INFO]: Loaded plugin onetwork 1.1.0+62e3a4e by DrHadrian
+[21:59:50 INFO]: Loaded 2 plugins
+[21:59:51 INFO] [oNetwork/join]: Created modules/join/config.yml with the default settings.
+[21:59:51 INFO] [onetwork]: Module join 1.1.0 enabled.
+[21:59:51 INFO] [oNetwork/fallback]: Created modules/fallback/config.yml with the default settings.
+[21:59:51 INFO] [onetwork]: Module fallback 1.1.0 enabled.
+[21:59:51 INFO] [onetwork]: Startup checks: 16 OK, 0 warnings, 0 failed (26 ms)
+[21:59:51 INFO] [onetwork]: oNetwork 1.1.0+62e3a4e enabled.
+[21:59:51 INFO]: Listening on /127.0.0.1:25577
+[21:59:51 INFO] [onetwork]: Server m4u is now online.
+[21:59:51 INFO]: Velocity and some of its plugins collect metrics and send them to bStats (https://bStats.org).
+[21:59:51 INFO]: bStats collects some basic information for plugin authors, like how many people use
+[21:59:51 INFO]: their plugin and their total player count. It's recommended to keep bStats enabled, but
+[21:59:51 INFO]: if you're not comfortable with this, you can opt-out by editing the config.txt file in
+[21:59:51 INFO]: the '/plugins/bStats/' folder and setting enabled to false.
+[21:59:51 INFO] [onetwork]: Server lobby is now online.
+[21:59:51 INFO]: Done (1.15s)!
+[21:59:51 INFO]: No terminal; using plain console input and output
+[21:59:52 WARN] [onetwork]: Pelican, server lobby: no answer (ConnectException)
+[21:59:52 WARN] [onetwork]: Pelican, server m4u: no answer (ConnectException)
+[21:59:54 WARN] [onetwork]: Pelican, server lobby: no answer (ConnectException)
+[21:59:56 WARN] [onetwork]: Pelican, server m4u: no answer (ConnectException)
+[21:59:57 INFO]: [connected player] Tester1 (/127.0.0.1:41520) has connected
+[21:59:57 INFO]: [server connection] Tester1 -> m4u has connected
+[21:59:59 INFO]: [connected player] Tester1 (/127.0.0.1:41520) has disconnected
+[21:59:59 INFO]: [server connection] Tester1 -> m4u has disconnected
+[21:59:59 INFO]: [connected player] Banned1 (/127.0.0.1:41534) has connected
+[21:59:59 INFO]: [server connection] Banned1 -> m4u has connected
+[21:59:59 INFO]: [connected player] Banned1 (/127.0.0.1:41534): kicked from server m4u: You are banned from this server.
+[21:59:59 INFO]: [server connection] Banned1 -> m4u has disconnected
+[21:59:59 INFO]: [connected player] Banned1 (/127.0.0.1:41534) has disconnected: You are banned from this server.
+[21:59:59 INFO]: Network » Status
+[21:59:59 INFO]:   • Version: 1.1.0+62e3a4e on Velocity 4.4.1 ✔
+[21:59:59 INFO]:   • Config: OK ✔
+[21:59:59 INFO]:   • Language files: de, en ✔
+[21:59:59 INFO]:   • Modules: 2 of 2 enabled ✔
+[21:59:59 INFO]:   • Groups: 2 (2 from config.yml) ✔
+[21:59:59 INFO]:   • Server states: 2 servers ✔
+[21:59:59 INFO]:   • Bridge: 0 servers with a bridge · 0 messages dropped · 0 from players ✔
+[21:59:59 INFO]:   • Pelican: 2 servers · 60 requests per minute ✔
+[21:59:59 INFO]:   • Environment: none ✔
+[21:59:59 INFO]:   Join 1.1.0 enabled
+[21:59:59 INFO]:     • Config: OK ✔
+[21:59:59 INFO]:     • Servers: m4u, lobby ✔
+[21:59:59 INFO]:     • Reachable: m4u, lobby ✔
+[21:59:59 INFO]:   Fallback 1.1.0 enabled
+[21:59:59 INFO]:     • Config: OK ✔
+[21:59:59 INFO]:     • Servers: m4u, lobby ✔
+[21:59:59 INFO]:     • Fallback servers: lobby ✔
+[21:59:59 INFO]:     • Kicks handled: 0 since the module started, 0 players away now ✔
+[21:59:59 INFO]: OK: 16 · Warnings: 0 · Failed: 0 · 0 ms
+[22:00:00 INFO]: [connected player] Faker1 (/127.0.0.1:41536) has connected
+[22:00:00 INFO]: [server connection] Faker1 -> m4u has connected
+[22:00:01 WARN] [onetwork]: Dropped a bridge message sent by player Faker1 (e13a6c7f-32b9-31ce-a5ee-8c1c74246793): only backends may use onetwork:bridge.
+[22:00:04 INFO]: [connected player] Crowd1 (/127.0.0.1:41544) has connected
+[22:00:04 INFO]: [server connection] Crowd1 -> m4u has connected
+[22:00:04 INFO]: [connected player] Crowd2 (/127.0.0.1:41550) has connected
+[22:00:04 INFO]: [server connection] Crowd2 -> m4u has connected
+[22:00:04 INFO]: [server connection] Crowd2 -> lobby has connected
+[22:00:04 INFO] [onetwork]: Console sends all (3 players) to lobby (transfer #1).
+[22:00:04 INFO]: [server connection] Crowd1 -> lobby has connected
+[22:00:04 INFO]: [server connection] Faker1 -> lobby has connected
+[22:00:04 INFO]: Network » Transfer #1: moving 3 players to Lobby in waves. [cancel]
+[22:00:04 INFO]: [server connection] Faker1 -> m4u has disconnected
+[22:00:04 INFO]: [server connection] Crowd1 -> m4u has disconnected
+[22:00:04 INFO]: [server connection] Crowd2 -> m4u has disconnected
+[22:00:06 INFO]: Network » Transfer #1 to lobby finished: 3 moved, 0 failed, 0 skipped
+[22:00:06 INFO] [onetwork]: Console sends all (3 players) to m4u (transfer #2).
+[22:00:06 INFO]: [server connection] Crowd2 -> m4u has connected
+[22:00:06 INFO]: Network » Transfer #2: moving 3 players to M4U in waves. [cancel]
+[22:00:06 INFO]: [server connection] Faker1 -> m4u has connected
+[22:00:06 INFO]: [server connection] Crowd1 -> m4u has connected
+[22:00:06 INFO]: [server connection] Crowd2 -> lobby has disconnected
+[22:00:06 INFO]: [server connection] Faker1 -> lobby has disconnected
+[22:00:06 INFO]: [server connection] Crowd1 -> lobby has disconnected
+[22:00:06 INFO]: Network » Transfer #2 to m4u finished: 3 moved, 0 failed, 0 skipped
+[22:00:07 INFO] [onetwork]: Console asked m4u to stop in 60 s (itest) (countdown r-bbf6bc0ace8).
+[22:00:07 INFO]: Network » m4u: countdown requested (r-bbf6bc0ace8); waiting for its bridge.
+[22:00:07 INFO] [onetwork]: Server m4u is now stopping, back in about 59 s.
+[22:00:07 INFO]: Network » m4u's bridge started the countdown (r-bbf6bc0ace8).
+[22:00:07 INFO] [onetwork]: Console cancelled the countdown r-bbf6bc0ace8 on m4u.
+[22:00:07 INFO]: Network » m4u: cancel sent (r-bbf6bc0ace8).
+[22:00:07 INFO] [onetwork]: Server m4u is now online.
+[22:00:07 INFO]: Network » m4u: the countdown is cancelled.
+[22:00:10 INFO] [onetwork]: Console asked m4u to restart in 20 s (itest) (countdown r-16e63f968e71).
+[22:00:10 INFO]: Network » m4u: countdown requested (r-16e63f968e71); waiting for its bridge.
+[22:00:10 INFO] [onetwork]: Server m4u is now restarting, back in about 19 s.
+[22:00:10 INFO]: Network » m4u's bridge started the countdown (r-16e63f968e71).
+[22:00:21 INFO] [oNetwork/fallback]: m4u restarts in 9 s: moving its 3 players to lobby early (transfer #3).
+[22:00:21 INFO]: [server connection] Crowd1 -> lobby has connected
+[22:00:21 INFO]: [server connection] Faker1 -> lobby has connected
+[22:00:21 INFO]: [server connection] Crowd2 -> lobby has connected
+[22:00:21 INFO]: [server connection] Crowd1 -> m4u has disconnected
+[22:00:21 INFO]: [server connection] Crowd2 -> m4u has disconnected
+[22:00:21 INFO]: [server connection] Faker1 -> m4u has disconnected
+[22:00:31 INFO] [onetwork]: Pelican: restart of m4u for Console (countdown r-16e63f968e71) accepted.
+[22:00:31 INFO]: Network » m4u: Pelican is doing the restart.
+[22:00:43 INFO] [onetwork]: Server m4u is now online.
+[22:00:43 INFO]: Network » Servers
+[22:00:43 INFO]:   • M4U (m4u, game, versions 26.1-26.3) up (0/50)
+[22:00:43 INFO]:       m4u up (0/50) · from ping · Paper 26.3
+[22:00:43 INFO]:   • Lobby (lobby, hub, versions 26.1-26.3) up (3/50)
+[22:00:43 INFO]:       lobby up (3/50) · from ping · Paper 26.3
+[22:00:43 INFO]: [connected player] Faker1 (/127.0.0.1:41536) has disconnected
+[22:00:43 INFO]: [server connection] Faker1 -> lobby has disconnected
+[22:00:43 INFO]: [connected player] Crowd1 (/127.0.0.1:41544) has disconnected
+[22:00:43 INFO]: [server connection] Crowd1 -> lobby has disconnected
+[22:00:43 INFO]: [connected player] Tester2 (/127.0.0.1:50980) has connected
+[22:00:43 INFO]: [connected player] Crowd2 (/127.0.0.1:41550) has disconnected
+[22:00:43 INFO]: [server connection] Crowd2 -> lobby has disconnected
+[22:00:43 INFO]: [server connection] Tester2 -> m4u has connected
+[22:00:44 INFO]: [connected player] Tester2 (/127.0.0.1:50980): kicked from server m4u: Server closed
+[22:00:44 INFO] [onetwork]: Server m4u is now restarting.
+[22:00:44 INFO]: [server connection] Tester2 -> m4u has disconnected
+[22:00:44 INFO] [oNetwork/fallback]: Moving Tester2 from m4u to lobby (restart).
+[22:00:44 INFO]: [server connection] Tester2 -> lobby has connected
+[22:00:49 INFO]: [connected player] Tester3 (/127.0.0.1:37588) has connected
+[22:00:49 INFO]: [server connection] Tester3 -> lobby has connected
+[22:00:50 INFO]: [connected player] Tester3 (/127.0.0.1:37588): kicked from server lobby: Server closed
+[22:00:50 INFO]: [connected player] Tester2 (/127.0.0.1:50980): kicked from server lobby: Server closed
+[22:00:50 INFO]: [server connection] Tester3 -> lobby has disconnected
+[22:00:50 INFO] [onetwork]: Server lobby is now restarting.
+[22:00:50 INFO]: [server connection] Tester2 -> lobby has disconnected
+[22:00:50 INFO] [oNetwork/fallback]: Disconnecting Tester2: lobby is unavailable and no fallback server is up.
+[22:00:50 INFO] [oNetwork/fallback]: Disconnecting Tester3: lobby is unavailable and no fallback server is up.
+[22:00:50 INFO]: [connected player] Tester3 (/127.0.0.1:37588) has disconnected: Network
 
 Lobby is not available right now.
 Please try again in a few minutes.
-[21:49:11 INFO]: [connected player] Tester3 (/127.0.0.1:49592): kicked from server lobby: Server closed
-[21:49:11 INFO]: [server connection] Tester3 -> lobby has disconnected
-[21:49:11 INFO] [oNetwork/fallback]: Disconnecting Tester3: lobby is unavailable and no fallback server is up.
-[21:49:11 INFO]: [connected player] Tester3 (/127.0.0.1:49592) has disconnected: Network
+[22:00:50 INFO]: [connected player] Tester2 (/127.0.0.1:50980) has disconnected: Network
 
 Lobby is not available right now.
 Please try again in a few minutes.
-[21:49:11 INFO] [onetwork]: Console starts m4u through Pelican.
-[21:49:11 INFO]: Network » m4u: asking Pelican to start it…
-[21:49:11 INFO]: Network » m4u is starting.
-[21:49:28 INFO] [onetwork]: Server m4u is now online.
-[21:49:28 INFO]: Shutting down the proxy...
-[21:49:28 INFO]: Closing endpoint /127.0.0.1:25577
-[21:49:28 INFO] [onetwork]: Module fallback disabled.
-[21:49:28 INFO] [onetwork]: Module join disabled.
-[21:49:28 INFO] [onetwork]: oNetwork 1.1.0+62e3a4e disabled.
+[22:00:50 INFO] [onetwork]: Console starts m4u through Pelican.
+[22:00:50 INFO]: Network » m4u: asking Pelican to start it…
+[22:00:50 INFO]: Network » m4u is starting.
+[22:01:00 INFO] [onetwork]: Server m4u is now online.
+[22:01:00 INFO]: Shutting down the proxy...
+[22:01:00 INFO]: Closing endpoint /127.0.0.1:25577
+[22:01:00 INFO] [onetwork]: Module fallback disabled.
+[22:01:00 INFO] [onetwork]: Module join disabled.
+[22:01:00 INFO] [onetwork]: oNetwork 1.1.0+62e3a4e disabled.

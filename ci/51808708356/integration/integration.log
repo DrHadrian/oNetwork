@@ -4,6 +4,12 @@ viabackwards 5.13.3-SNAPSHOT+695
 viaversion 5.13.3-SNAPSHOT+1182
 client version 26.1
 PASS a player lands on m4u (join target 1)
+Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20) {
+  errno: -104,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
 PASS a ban-style kick disconnects the player and does not move them
 PASS /network status shows no failures
 PASS B1: a player cannot send on the bridge channel
