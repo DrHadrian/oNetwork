@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:06:58.300Z" hostname="runnervmee2he" time="8.424">
+  <properties/>
+  <testcase name="withTheLobbyDownTooThePlayerGetsAClearScreen()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="1.742"/>
+  <testcase name="goingBackToM4uOrQuittingEndsTheMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.449"/>
+  <testcase name="aCrashDuringTheCountdownIsToldAsARestart()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.397"/>
+  <testcase name="aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.357"/>
+  <testcase name="aCancelledCountdownStopsTheEarlyMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.741"/>
+  <testcase name="manyKicksAtOnceAreAllHandled()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="1.25"/>
+  <testcase name="aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.2"/>
+  <testcase name="disablingRemovesTheServiceAndTheListeners()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.066"/>
+  <testcase name="f6ASlowPingDuringTheCountdownDoesntStopTheEarlyMove()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.174"/>
+  <testcase name="aRefusedSwitchIsLeftAlone()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.092"/>
+  <testcase name="anAnnouncedStopMovesPlayersEarlyWithTheStopMessageAndOffersNoWayBack()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.069"/>
+  <testcase name="aBanIsPassedThroughWithItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.06"/>
+  <testcase name="aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.077"/>
+  <testcase name="anAnnouncedRestartMovesPlayersEarlyInWavesAndOffersTheWayBack()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.136"/>
+  <testcase name="aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.059"/>
+  <testcase name="healthChecksAreGreenOnONetsSetup()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.063"/>
+  <testcase name="disablingDuringAWaveStopsIt()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.094"/>
+  <testcase name="aCrashGetsItsOwnMessage()" classname="de.drhadrian.oNetwork.module.fallback.FallbackModuleTest" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>

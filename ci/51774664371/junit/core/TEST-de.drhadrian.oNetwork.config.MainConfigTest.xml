@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.config.MainConfigTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:07:02.871Z" hostname="runnervmee2he" time="0.082">
+  <properties/>
+  <testcase name="invalidValuesFallBackToDefaults()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.007"/>
+  <testcase name="groupsAreReadWithVersionsRolesAndNames()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.04"/>
+  <testcase name="brokenGroupEntriesAreProblems()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.006"/>
+  <testcase name="aGroupMayOnlyShareItsNameWithItsOnlyServer()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.005"/>
+  <testcase name="localesWithACountryAreRead()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.004"/>
+  <testcase name="theBundledConfigLoadsWithoutProblems()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.005"/>
+  <testcase name="pelicanNeedsHttpsAndValidIds()" classname="de.drhadrian.oNetwork.config.MainConfigTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

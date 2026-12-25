@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.network.NetworkImplTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:07:04.278Z" hostname="runnervmee2he" time="0.098">
+  <properties/>
+  <testcase name="aStateSourceOnAGroupOrServerWinsAndIsUndoneWhenRemoved()" classname="de.drhadrian.oNetwork.network.NetworkImplTest" time="0.066"/>
+  <testcase name="namesResolveToGroupsOrServers()" classname="de.drhadrian.oNetwork.network.NetworkImplTest" time="0.008"/>
+  <testcase name="aServerNotPingedYetTakesEveryVersion()" classname="de.drhadrian.oNetwork.network.NetworkImplTest" time="0.005"/>
+  <testcase name="theBestStateOfItsServersIsTheGroupsState()" classname="de.drhadrian.oNetwork.network.NetworkImplTest" time="0.008"/>
+  <testcase name="versionsAutoTakeOnlyTheServersOwnVersionAndExplicitRangesTheirRange()" classname="de.drhadrian.oNetwork.network.NetworkImplTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
