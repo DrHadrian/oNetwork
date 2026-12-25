@@ -139,6 +139,8 @@ public final class BridgeService {
         final String actor;
         final Reporter reporter;
         final Instant requestedAt;
+        /** The order of the requests; two can have the same time (F10). */
+        final long order;
         @Nullable Instant eta;
         boolean confirmed;
         /** When the bridge first confirmed it: the server was alive then. An update with the same id doesn't move it (F9). */
@@ -152,13 +154,14 @@ public final class BridgeService {
         boolean cancelReported;
 
         ProxyCountdown(final String server, final String id, final BridgeMessage.Action action, final String actor, final Reporter reporter,
-                       final Instant requestedAt) {
+                       final Instant requestedAt, final long order) {
             this.server = server;
             this.id = id;
             this.action = action;
             this.actor = actor;
             this.reporter = reporter;
             this.requestedAt = requestedAt;
+            this.order = order;
         }
     }
 
@@ -191,6 +194,8 @@ public final class BridgeService {
     private final Power power;
     /** Countdowns the proxy asked for, by id (kept a while after they ended, to answer late messages). */
     private final Map<String, ProxyCountdown> countdowns = new ConcurrentHashMap<>();
+    /** Counts the countdown requests, for their order. */
+    private final AtomicLong requests = new AtomicLong();
     /** Cancels the proxy sent, by the cancel request's id. */
     private final Map<String, PendingCancel> cancels = new ConcurrentHashMap<>();
 
@@ -312,14 +317,19 @@ public final class BridgeService {
     // ---- outgoing ----------------------------------------------------------------------------
 
     private void scheduled(final String server, final BridgeMessage.CountdownScheduled scheduled) {
+        final boolean update = scheduled.id().equals(this.states.countdown(server));
         this.states.countdownScheduled(server, scheduled.id(), scheduled.action() == BridgeMessage.Action.STOP, scheduled.seconds());
         final Instant now = this.clock.instant();
         final Instant eta = now.plusSeconds(scheduled.seconds());
         final ProxyCountdown ours = this.countdowns.get(scheduled.id());
-        // Any other countdown of ours on this server is replaced: nothing is called for it.
+        // Any other countdown of ours on this server is replaced: nothing is called for it. Not a request the bridge
+        // hasn't answered yet, if this is only an update or the answer to an older request: its own answer follows (F10).
         for (final ProxyCountdown other : this.countdowns.values()) {
             if (other.server.equals(server) && !other.id.equals(scheduled.id()) && !other.done && !other.cancelled) {
                 synchronized (other) {
+                    if (!other.confirmed && (update || ours != null && other.order > ours.order)) {
+                        continue;
+                    }
                     other.done = true;
                 }
                 other.reporter.report(new Report(server, Kind.REPLACED, scheduled.id()));
@@ -435,7 +445,8 @@ public final class BridgeService {
             return new Report(server, Kind.NO_SECRET, null);
         }
         final String id = newId("r");
-        final ProxyCountdown countdown = new ProxyCountdown(server, id, action, actor, reporter, this.clock.instant());
+        final ProxyCountdown countdown = new ProxyCountdown(server, id, action, actor, reporter, this.clock.instant(),
+            this.requests.incrementAndGet());
         this.countdowns.put(id, countdown);
         final BridgeMessage.CountdownRequest request = sign.countdown(server, id, action, seconds, reason, this.clock.instant().getEpochSecond());
         if (this.send(server, request)) {
