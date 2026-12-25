@@ -25,6 +25,7 @@ README).
   `ONETWORK_BRIDGE_SECRET`), players moved early, then Pelican's power restart or stop at the end; nobody on
   the server: Pelican right away. A countdown is over (staff are told) once its server was really seen
   down before the end or another power action was sent for it; a late answer from the bridge still arms it;
+  a failed ping between the request and the bridge's first answer doesn't end it (F9);
   `restart cancel` only cancels a restart, `stop cancel` only a stop. Permissions `onetwork.admin.start|restart|stop`; every action logged with
   who did it.
 - Server-list line for game groups that aren't online (off while kennytv's Maintenance is installed).
