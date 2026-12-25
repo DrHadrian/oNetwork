@@ -59,6 +59,8 @@ public final class TransferServiceImpl implements TransferService {
     /** server → times players were sent there (room accounting until the next pings catch up). */
     private final Map<String, Deque<Instant>> sent = new ConcurrentHashMap<>();
     private volatile Duration pingInterval = Duration.ofSeconds(5);
+    /** Players handled in the current second, by all transfers together (F3); a new second starts with each tick. */
+    private int budgetUsed;
 
     public TransferServiceImpl(final NetworkImpl network, final PlayerDirectory players, final AdaptiveRate rate, final Clock clock, final Logger logger) {
         this.network = network;
@@ -89,7 +91,8 @@ public final class TransferServiceImpl implements TransferService {
         if (request.players().isEmpty()) {
             transfer.finishIfDone();
         } else {
-            this.runWave(List.of(transfer), Math.min(this.rate.perWave(), request.players().size()));
+            // What is left of this second's budget, shared with every other transfer; the rest waits for the ticks.
+            this.runWave(List.of(transfer), request.players().size());
         }
         return transfer;
     }
@@ -168,14 +171,32 @@ public final class TransferServiceImpl implements TransferService {
     public void tick() {
         final Instant now = this.clock.instant();
         this.transfers.values().removeIf(t -> t.finishedAt != null && Duration.between(t.finishedAt, now).toSeconds() > 60);
+        synchronized (this) {
+            this.budgetUsed = 0;
+        }
         final List<Transfer> running = this.transfers.values().stream().filter(t -> !t.progress().done())
             .sorted(Comparator.comparingInt(t -> t.id)).toList();
         if (!running.isEmpty()) {
-            this.runWave(running, this.rate.perWave());
+            this.runWave(running, Integer.MAX_VALUE);
         }
     }
 
-    private void runWave(final List<Transfer> running, final int budget) {
+    /** Takes up to {@code wanted} from this second's budget. */
+    private synchronized int reserve(final int wanted) {
+        final int granted = Math.max(0, Math.min(wanted, this.rate.perWave() - this.budgetUsed));
+        this.budgetUsed += granted;
+        return granted;
+    }
+
+    private synchronized void refund(final int unused) {
+        this.budgetUsed = Math.max(0, this.budgetUsed - unused);
+    }
+
+    private void runWave(final List<Transfer> running, final int wanted) {
+        final int budget = this.reserve(wanted);
+        if (budget <= 0) {
+            return;
+        }
         final Wave wave = new Wave(this.rate);
         int left = budget;
         for (final Transfer transfer : running) {
@@ -184,6 +205,7 @@ public final class TransferServiceImpl implements TransferService {
             }
             left -= transfer.wave(wave, left);
         }
+        this.refund(left);
         wave.close();
     }
 

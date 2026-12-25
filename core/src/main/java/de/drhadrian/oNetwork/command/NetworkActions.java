@@ -327,6 +327,7 @@ final class NetworkActions {
                 continue;
             }
             this.core.logger().info("{} starts {} through Pelican.", actor(source), server);
+            this.core.bridgeService().powerSent(server, actor(source));
             this.texts().send(source, Msg.of("onetwork.power.starting", Argument.string("server", server)));
             pelican.power(server, PelicanClient.Signal.START).thenAccept(result -> this.texts().send(source, result.ok()
                 ? Msg.of("onetwork.power.start-ok", Argument.string("server", server))
@@ -365,7 +366,7 @@ final class NetworkActions {
             return;
         }
         final BridgeService.Reporter reporter = report -> this.tell(source, action, report);
-        for (final BridgeService.Report report : this.core.bridgeService().requestCancel(servers, actor(source), reporter)) {
+        for (final BridgeService.Report report : this.core.bridgeService().requestCancel(servers, action, actor(source), reporter)) {
             this.tell(source, action, report);
         }
     }

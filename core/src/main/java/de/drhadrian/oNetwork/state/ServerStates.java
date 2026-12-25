@@ -196,6 +196,31 @@ public final class ServerStates {
         }
     }
 
+    /**
+     * The last real sign that the server was down (failed ping, lost connection, crash or restart kick, a stop
+     * from the bridge or Pelican), or null. A countdown's end alone doesn't count.
+     */
+    public @Nullable Instant lastDown(final String server) {
+        final Entry entry = this.entries.get(server);
+        if (entry == null) {
+            return null;
+        }
+        synchronized (entry) {
+            return entry.facts.lastDown();
+        }
+    }
+
+    /** Whether the server's active countdown is a stop (false when none runs or it is a restart). */
+    public boolean countdownIsStop(final String server) {
+        final Entry entry = this.entries.get(server);
+        if (entry == null) {
+            return false;
+        }
+        synchronized (entry) {
+            return entry.facts.countdownIsStop();
+        }
+    }
+
     /** Whether the last announced restart of the server timed out (the return offer is dropped). */
     public boolean restartTimedOut(final String server) {
         final ServerSnapshot snapshot = this.snapshot(server);

@@ -91,6 +91,9 @@ final class ServerFacts {
     private final Map<String, Override> overrides = new TreeMap<>();
     /** Warnings for status, newest last (bounded). */
     private final List<String> warnings = new ArrayList<>();
+    /** The last real sign that the server was down (failed ping, lost connection, crash or restart kick, a stop
+     *  from the bridge or Pelican); never the countdown end alone. */
+    private @Nullable Instant lastDown;
     /** Set when the last announced restart timed out: the return offer is dropped. */
     private boolean restartTimedOut;
 
@@ -111,6 +114,7 @@ final class ServerFacts {
     void ping(final Reachability result) {
         this.ping = result;
         if (result.state() == Reachability.State.DOWN && result.checkedAt() != null) {
+            this.markDown(result.checkedAt());
             this.seenDown(result.checkedAt());
         }
     }
@@ -155,6 +159,7 @@ final class ServerFacts {
 
     /** {@code stopping} from the bridge. */
     void stopping(final Instant at, final String source) {
+        this.markDown(at);
         if (this.announcement != null) {
             this.announcement.countdownEnded = true;
             this.seenDown(at);
@@ -168,6 +173,9 @@ final class ServerFacts {
     void pelican(final Power state, final Instant at) {
         this.power = state;
         this.powerAt = at;
+        if (state == Power.STOPPING || state == Power.OFFLINE) {
+            this.markDown(at);
+        }
         if (this.announcement != null) {
             if (state == Power.STOPPING || state == Power.OFFLINE) {
                 this.seenDown(at);
@@ -184,6 +192,7 @@ final class ServerFacts {
 
     /** The connection to the server broke, or a kick said it crashed. */
     void crash(final Instant at) {
+        this.markDown(at);
         final Announcement active = this.announcement;
         if (active != null) {
             if (!active.countdownEnded && active.downAt == null) {
@@ -198,6 +207,7 @@ final class ServerFacts {
 
     /** A kick said the server restarts (no bridge): a restart without ETA that is already down. */
     void restartKick(final Instant at) {
+        this.markDown(at);
         if (this.announcement == null) {
             this.announcement = new Announcement(null, null, "kick");
             this.restartTimedOut = false;
@@ -358,6 +368,17 @@ final class ServerFacts {
         final List<String> fresh = List.copyOf(this.warnings.subList(from, this.warnings.size()));
         this.reported = this.warnings.size();
         return fresh;
+    }
+
+    private void markDown(final Instant at) {
+        if (this.lastDown == null || at.isAfter(this.lastDown)) {
+            this.lastDown = at;
+        }
+    }
+
+    /** The last real sign that the server was down, or null. */
+    @Nullable Instant lastDown() {
+        return this.lastDown;
     }
 
     /** Whether the active countdown is a stop. */

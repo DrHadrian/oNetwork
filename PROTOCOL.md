@@ -267,8 +267,9 @@ and moves players, but never calls Pelican for them. What happens at their end i
 
 **When a message can't be sent** (nobody is on the server):
 
-- `countdown-request`: the proxy tells staff the server is unreachable ("nobody is on it"); with nobody to
-  warn, staff can use the panel or, for a stop, try again when someone is on.
+- `countdown-request`: with nobody to warn, the proxy calls Pelican right away (restart or stop) and
+  tells staff that the countdown time was not used. Any other countdown the proxy started for that server
+  is over at that moment and is never called for.
 - `cancel-request`: the proxy marks the countdown cancelled anyway and never calls Pelican for it. If the
   bridge later sends `countdown-scheduled` for an id the proxy cancelled, the proxy sends a new
   `cancel-request` for it.
