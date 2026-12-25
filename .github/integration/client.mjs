@@ -2,7 +2,6 @@
 // stopped and kicked from their consoles. Prints PASS/FAIL per flow; exits 1 if any flow failed.
 import fs from 'node:fs';
 import http from 'node:http';
-import { execSync } from 'node:child_process';
 import mineflayer from 'mineflayer';
 
 const work = process.env.WORK;
@@ -55,8 +54,15 @@ function expect(condition, message) {
 // Power actions act like Wings: restart = stop + start again, stop = stop, start = start.
 const UUIDS = { '00000000-0000-4000-8000-000000000001': 'm4u', '00000000-0000-4000-8000-000000000002': 'lobby' };
 const powerCalls = [];
+// Whether the server's java process is alive, by the pid run.sh wrote (never by matching command lines:
+// pgrep -f also matched the shell that ran it, so a stopped server looked running).
 const running = (server) => {
-  try { execSync(`pgrep -f -- '-Ditest.server=${server}'`, { stdio: 'ignore' }); return true; } catch { return false; }
+  try {
+    process.kill(Number(fs.readFileSync(`${work}/${server}/pid`, 'utf8').trim()), 0);
+    return true;
+  } catch {
+    return false;
+  }
 };
 const panel = http.createServer((req, res) => {
   const match = req.url.match(/^\/api\/client\/servers\/([0-9a-f-]{36})\/(resources|power)$/);
@@ -213,6 +219,8 @@ await flow('/network start starts m4u through Pelican', async () => {
   await waitFor(() => powerCalls.includes('m4u start'), 15000, 'Pelican start');
   await waitFor(() => /Console starts m4u through Pelican/.test(log('velocity')), 5000, 'the log line with who did it');
   await waitFor(() => running('m4u'), 30000, 'm4u to start');
+  await waitFor(() => /Server m4u is now online/.test(log('velocity').split('Console starts m4u through Pelican').at(-1)), 240000,
+    'm4u online again');
 });
 
 await flow('no oNetwork errors in the proxy log', async () => {
