@@ -528,6 +528,34 @@ class BridgeServiceTest {
         assertEquals(List.of("m4u restart"), this.powered, "exactly once");
     }
 
+    @Test
+    void f8FailedPingsFromBeforeTheCountdownDontCount() {
+        // The server already hangs with players on it when staff start a short countdown.
+        for (int i = 0; i < 3; i++) {
+            this.clock.advance(Duration.ofSeconds(5));
+            this.states.ping("m4u", Reachability.down(this.clock.instant()), 7);
+        }
+        this.clock.advance(Duration.ofSeconds(1));
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":10}");
+        // The early move empties it before the next ping, which fails too.
+        this.reachable.remove("m4u");
+        this.clock.advance(Duration.ofSeconds(4));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), 0);
+        this.service.tick();
+        assertFalse(this.reported().contains(BridgeService.Kind.OVER));
+        assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+        assertTrue(this.powered.isEmpty(), "6 s before the end");
+        this.clock.advance(Duration.ofSeconds(6));
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered);
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered, "exactly once");
+    }
+
     // ---- F2: a late answer re-arms the countdown ----------------------------------------------
 
     @Test

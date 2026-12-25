@@ -171,6 +171,20 @@ class ServerStatesTest {
         assertEquals(this.clock.instant(), this.states.lastDown("m4u"));
     }
 
+    @Test
+    void f8AnUpdateOfTheSameCountdownDoesntStartTheCountAgain() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 120);
+        this.later(5);
+        this.downWith(0);
+        this.later(5);
+        this.downWith(0);
+        this.states.restartScheduled("m4u", "daily", 100);
+        this.later(5);
+        this.downWith(0);
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"), "three in a row during one countdown");
+    }
+
     // ---- rule 2: announced restarts --------------------------------------------------------------
 
     @Test
