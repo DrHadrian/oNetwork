@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.EnvironmentTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T11:13:13.677Z" hostname="runnervmee2he" time="0.078">
+  <properties/>
+  <testcase name="thePropertyWinsOverTheVariableAndBlankMeansNone()" classname="de.drhadrian.oNetwork.EnvironmentTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

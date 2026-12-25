@@ -1,0 +1,6 @@
+{"v":2,"type":"states","at":1798197291,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"ONLINE","eta":null,"online":1,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}
+{"v":2,"type":"countdown-request","server":"m4u","id":"r-789ebfd12de3","action":"stop","seconds":60,"reason":"itest","ts":1798197299,"sig":"dyQnWCQU4FACcDCFRR6bn8sVh0fyOc2OCyQdDOcNp8c"}
+{"v":2,"type":"cancel-request","server":"m4u","id":"c-91aa467e0036","countdown":"r-789ebfd12de3","ts":1798197299,"sig":"gld2d6R3Hsu6_9SsspE_nugERCj9XTXBDA4NLjrsn1w"}
+{"v":2,"type":"states","at":1798197300,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"ONLINE","eta":null,"online":3,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}
+{"v":2,"type":"countdown-request","server":"m4u","id":"r-2bc03b37a87e","action":"restart","seconds":20,"reason":"itest","ts":1798197302,"sig":"QdhMnuvavPHY1U3HVNawNGjFe-Kg8_YtS1tA43z1C2c"}
+{"v":2,"type":"states","at":1798197303,"groups":[{"name":"m4u","display":"M4U","role":"game","state":"RESTARTING","eta":1798197322,"online":3,"max":50},{"name":"lobby","display":"Lobby","role":"hub","state":"ONLINE","eta":null,"online":0,"max":50}]}

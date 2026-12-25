@@ -1,0 +1,591 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: build
+> Task :api:processResources NO-SOURCE
+> Task :api:processTestResources
+> Task :core:processResources
+> Task :core:processTestFixturesResources NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :module-fallback:processResources
+> Task :module-fallback:processTestResources NO-SOURCE
+> Task :module-join:processResources
+> Task :module-join:processTestResources NO-SOURCE
+> Task :plugin:generateBuildConstants
+> Task :plugin:processResources NO-SOURCE
+> Task :plugin:processTestResources NO-SOURCE
+> Task :api:compileJava FROM-CACHE
+> Task :api:classes UP-TO-DATE
+> Task :api:compileTestJava FROM-CACHE
+> Task :api:testClasses
+> Task :api:jar
+> Task :api:assemble
+> Task :api:test FROM-CACHE
+> Task :api:check UP-TO-DATE
+> Task :api:build
+> Task :module-fallback:compileJava FROM-CACHE
+> Task :module-fallback:classes
+> Task :module-fallback:jar
+> Task :module-fallback:assemble
+> Task :module-join:compileJava FROM-CACHE
+> Task :module-join:classes
+> Task :module-join:jar
+> Task :module-join:assemble
+> Task :core:compileJava
+> Task :core:classes
+> Task :core:jar
+> Task :core:assemble
+> Task :core:compileTestFixturesJava FROM-CACHE
+> Task :core:testFixturesClasses UP-TO-DATE
+> Task :core:testFixturesJar
+> Task :plugin:compileJava
+> Task :module-fallback:compileTestJava FROM-CACHE
+> Task :module-fallback:testClasses UP-TO-DATE
+> Task :core:compileTestJava
+> Task :core:testClasses
+
+> Task :core:test
+
+EnvironmentTest > thePropertyWinsOverTheVariableAndBlankMeansNone() PASSED
+
+BridgeCodecTest > aMessageThatWouldBeTooBigIsNeverSent() PASSED
+
+BridgeCodecTest > validVectors() PASSED
+
+BridgeCodecTest > encodingIsCompactAndRoundTrips() PASSED
+
+BridgeCodecTest > invalidVectors() PASSED
+
+BridgeCodecTest > edgeCases() PASSED
+
+BridgeCodecTest > theReasonIsPlainText() PASSED
+
+BridgeListenerTest > aMessageFromABackendIsReadAndNeverForwardedToThePlayer() PASSED
+
+BridgeListenerTest > theChannelIsRegisteredAndRemovedAgain() PASSED
+
+BridgeListenerTest > otherChannelsAreLeftAlone() PASSED
+
+BridgeListenerTest > aMessageFromAPlayerIsDroppedAndNeverForwarded() PASSED
+
+BridgeListenerTest > ourHandlerRunsLastSoNoOtherPluginCanForwardTheMessageAgain() PASSED
+
+BridgeServiceTest > aSubscriptionEndsWhenTheServerGoesDown() PASSED
+
+BridgeServiceTest > aBackendCanNeverSendARequest() PASSED
+
+BridgeServiceTest > aRejectedRequestOrNoAnswerIsReportedAndNothingIsCalled() PASSED
+
+BridgeServiceTest > backendMessagesDriveTheStatesOfTheirOwnServerOnly() PASSED
+
+BridgeServiceTest > aCountdownReplacedByAnotherIsNotCalled() PASSED
+
+BridgeServiceTest > aCancelledCountdownNeverCallsPelican() PASSED
+
+BridgeServiceTest > f5RestartCancelOnlyCancelsARestartAndStopCancelOnlyAStop() PASSED
+
+BridgeServiceTest > f2ALateCountdownScheduledAfterNoAnswerArmsTheCountdownAgain() PASSED
+
+BridgeServiceTest > statesGoOnlyToSubscribersAtMostOncePerSecond() PASSED
+
+BridgeServiceTest > f1AnotherPowerActionEndsTheCountdown() PASSED
+
+BridgeServiceTest > playerMessagesAreDroppedAndLoggedAtMostOncePerMinute() PASSED
+
+BridgeServiceTest > f1AStopInThePanelEndsTheCountdown() PASSED
+
+BridgeServiceTest > f6FailedPingsWithPlayersStillConnectedDontEndIt() PASSED
+
+BridgeServiceTest > manyServersSendingAtOnceStayConsistent() PASSED
+
+BridgeServiceTest > nobodyOnTheServerMeansPelicanNow() PASSED
+
+BridgeServiceTest > f5StaffGetTheCancelledConfirmationForOurOwnCountdown() PASSED
+
+BridgeServiceTest > f1TheNormalEndStillCallsPelicanOnceAtTheEndTime() PASSED
+
+BridgeServiceTest > badMessagesAreCountedAndAnUnknownVersionLoggedOnce() PASSED
+
+BridgeServiceTest > requestsThatCantEndInPelicanOrCantBeSignedAreRefusedUpFront() PASSED
+
+BridgeServiceTest > f6ThreeFailedPingsInARowOnAnEmptyServerEndItAndStaffAreTold() PASSED
+
+BridgeServiceTest > f2ALateAnswerDoesntArmACancelledOrReplacedCountdown() PASSED
+
+BridgeServiceTest > f7FailedPingsWithPlayersConnectedDontCountOnceTheServerIsEmpty() PASSED
+
+BridgeServiceTest > atMostThirtyMessagesPerTenSecondsPerServer() PASSED
+
+BridgeServiceTest > theHelloNameIsOnlyAWarning() PASSED
+
+BridgeServiceTest > f6OneOrTwoSlowPingsDontEndTheCountdownAndPelicanIsCalledOnceAtTheEnd() PASSED
+
+BridgeServiceTest > f1AStartFromStaffEndsTheCountdown() PASSED
+
+BridgeServiceTest > f1ACrashInTheMiddleEndsTheCountdownAndStaffAreTold() PASSED
+
+BridgeServiceTest > f1ARestartOnItsOwnEndsTheCountdown() PASSED
+
+BridgeServiceTest > aCountdownRequestIsSignedForItsServerAndPelicanIsCalledOnceAtTheEnd() PASSED
+
+BridgeServiceTest > aCancelNobodyCouldHearIsRepeatedWhenTheBridgeSpeaksAgain() PASSED
+
+BridgeServiceTest > theEtaEndsTheCountdownWhenNobodyIsLeftToSayCountdownEnded() PASSED
+
+BridgeSignerTest > aMissingOrShortSecretSignsNothingAndTheSecretIsNeverShown() PASSED
+
+BridgeSignerTest > theCanonicalStringsAreAsWritten() PASSED
+
+BridgeSignerTest > verificationCatchesAWrongSignatureAndAChangedField() PASSED
+
+BridgeSignerTest > theProxySignsExactlyTheVectors() PASSED
+
+HelpEntriesTest > onlyWhatTheSenderMayUseIsListed() PASSED
+
+HelpEntriesTest > everythingIsListedForStaffWithAllPermissions() PASSED
+
+HelpEntriesTest > nothingIsGrantedByDefault() PASSED
+
+ConfigVersionTest > aFileFromOneZeroIsReportedAndKeptAsItIs() PASSED
+
+MainConfigTest > invalidValuesFallBackToDefaults() PASSED
+
+MainConfigTest > groupsAreReadWithVersionsRolesAndNames() PASSED
+
+MainConfigTest > brokenGroupEntriesAreProblems() PASSED
+
+MainConfigTest > aGroupMayOnlyShareItsNameWithItsOnlyServer() PASSED
+
+MainConfigTest > localesWithACountryAreRead() PASSED
+
+MainConfigTest > theBundledConfigLoadsWithoutProblems() PASSED
+
+MainConfigTest > pelicanNeedsHttpsAndValidIds() PASSED
+
+YamlFilesTest > setChangesOneValueAndKeepsTheRest() PASSED
+
+YamlFilesTest > freeFormSectionsAreNeverCompleted() PASSED
+
+YamlFilesTest > anUnreadableFileIsLeftAloneAndTheDefaultsAreUsed() PASSED
+
+YamlFilesTest > aMissingFileIsCreatedFromTheBundledOne() PASSED
+
+YamlFilesTest > missingKeysAreAddedAndTheAdminsValuesAndCommentsStay() PASSED
+
+YamlFilesTest > anEmptyFileIsWrittenAgain() PASSED
+
+YamlFilesTest > duplicateKeysMakeAFileUnreadable() PASSED
+
+YamlFilesTest > writingIsAtomicAndLeavesNoTempFiles() PASSED
+
+YamlValuesTest > keysWithDotsAreFoundWhole() PASSED
+
+YamlValuesTest > durationsAcceptAllUnitsAndPlainSeconds() PASSED
+
+YamlValuesTest > sectionsShareTheFilesProblemsAndNameTheirPath() PASSED
+
+YamlValuesTest > invalidValuesAreProblemsAndTheDefaultIsUsed() PASSED
+
+YamlValuesTest > outOfRangeDurationsAreProblems() PASSED
+
+YamlValuesTest > missingValuesUseTheDefaultWithoutAProblem() PASSED
+
+YamlValuesTest > problemsReachTheListenerAlsoWhenFoundEarlier() PASSED
+
+YamlValuesTest > validValuesAreReadWithoutProblems() PASSED
+
+ConcurrencyTest > manyPingResultsAtOnceKeepTheLastState() PASSED
+
+ConcurrencyTest > concurrentEnableAndDisableLeaveAConsistentState() PASSED
+
+ConcurrencyTest > reloadsDuringTrafficNeverLeakOrDoubleListeners() PASSED
+
+ModuleRegistryTest > aFailedModuleGetsAnotherChanceOnAFullRestart() PASSED
+
+ModuleRegistryTest > aMissingDependencyKeepsTheModuleOffAndSaysWhy() PASSED
+
+ModuleRegistryTest > aModuleOthersNeedCantBeTurnedOff() PASSED
+
+ModuleRegistryTest > aFailingEventHandlerIsContained() PASSED
+
+ModuleRegistryTest > cyclesAreRefusedAndTheOtherModulesRun() PASSED
+
+ModuleRegistryTest > aFailingEnableIsRolledBackCompletelyAndTheOthersKeepRunning() PASSED
+
+ModuleRegistryTest > moduleIdsAreValidated() PASSED
+
+ModuleRegistryTest > aDisabledDependencyKeepsTheModuleWaitingUntilItIsEnabled() PASSED
+
+ModuleRegistryTest > modulesCanBeTurnedOnOffAndReloadedAtRuntime() PASSED
+
+ModuleRegistryTest > twoModulesCantProvideTheSameService() PASSED
+
+ModuleRegistryTest > unknownModulesAreReported() PASSED
+
+ModuleRegistryTest > disableRemovesEverythingEvenWhenTheModuleThrows() PASSED
+
+ModuleRegistryTest > aModuleMustRegisterItsCommandsUnderItsId() PASSED
+
+ModuleRegistryTest > reloadingADependencyRestartsItsDependents() PASSED
+
+ModuleRegistryTest > modulesStartInDependencyOrderAndStopInReverse() PASSED
+
+ModuleRegistryTest > aContextRefusesRegistrationsOnceClosed() PASSED
+
+ModuleRegistryTest > contextsExposeTheirModule() PASSED
+
+ModuleRegistryTest > twoModulesWithTheSameIdAreAProgrammingError() PASSED
+
+ServerStatusTrackerTest > watchedServersArePingedAtOnceAndTheResultIsKept() PASSED
+
+ServerStatusTrackerTest > aFailedPingCountsAsDown() PASSED
+
+ServerStatusTrackerTest > fullMeansAtTheLimit() PASSED
+
+ServerStatusTrackerTest > anUnregisteredServerIsDownWithoutAPing() PASSED
+
+ServerStatusTrackerTest > serversNobodyWatchesAreForgotten() PASSED
+
+ServerStatusTrackerTest > aServerStillBeingPingedIsNotPingedAgain() PASSED
+
+ServerStatusTrackerTest > aResultArrivingAfterUnwatchIsDropped() PASSED
+
+ServiceRegistryTest > servicesAreTypedAndBelongToTheirModule() PASSED
+
+MotdListenerTest > onlyTheFirstLineOfTheDescriptionIsKept() PASSED
+
+MotdListenerTest > theProviderShowsTheFirstGameGroupThatIsNotOnlineAndCanBeTurnedOff() PASSED
+
+MotdListenerTest > theLineNamesTheStateAndTheMinutesLeft() PASSED
+
+NetworkImplTest > aStateSourceOnAGroupOrServerWinsAndIsUndoneWhenRemoved() PASSED
+
+NetworkImplTest > namesResolveToGroupsOrServers() PASSED
+
+NetworkImplTest > aServerNotPingedYetTakesEveryVersion() PASSED
+
+NetworkImplTest > theBestStateOfItsServersIsTheGroupsState() PASSED
+
+NetworkImplTest > versionsAutoTakeOnlyTheServersOwnVersionAndExplicitRangesTheirRange() PASSED
+
+PelicanClientTest > readsThePowerStateFromTheClientApi() PASSED
+
+PelicanClientTest > a429WithoutRetryAfterDoubles() PASSED
+
+PelicanClientTest > aWrongMappingIsAWarningAndPingsWin() PASSED
+
+PelicanClientTest > theAnswerWithoutTheWrapperWorksToo() PASSED
+
+> Task :module-fallback:test
+
+FallbackModuleTest > withTheLobbyDownTooThePlayerGetsAClearScreen() PASSED
+
+FallbackModuleTest > goingBackToM4uOrQuittingEndsTheMove() PASSED
+
+FallbackModuleTest > aCrashDuringTheCountdownIsToldAsARestart() PASSED
+
+FallbackModuleTest > aFailedFirstConnectionLandsInTheLobbyWithItsOwnMessage() PASSED
+
+FallbackModuleTest > aCancelledCountdownStopsTheEarlyMove() PASSED
+
+FallbackModuleTest > manyKicksAtOnceAreAllHandled() PASSED
+
+FallbackModuleTest > aLobbyThatRefusesTheMoveEndsInTheScreenNotALoop() PASSED
+
+FallbackModuleTest > disablingRemovesTheServiceAndTheListeners() PASSED
+
+FallbackModuleTest > f6ASlowPingDuringTheCountdownDoesntStopTheEarlyMove() PASSED
+
+FallbackModuleTest > aRefusedSwitchIsLeftAlone() PASSED
+
+FallbackModuleTest > anAnnouncedStopMovesPlayersEarlyWithTheStopMessageAndOffersNoWayBack() PASSED
+
+FallbackModuleTest > aBanIsPassedThroughWithItsOwnMessage() PASSED
+
+FallbackModuleTest > aRestartingM4uMovesThePlayerToTheLobbyAndTellsThem() PASSED
+
+FallbackModuleTest > anAnnouncedRestartMovesPlayersEarlyInWavesAndOffersTheWayBack() PASSED
+
+FallbackModuleTest > aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath() PASSED
+
+FallbackModuleTest > healthChecksAreGreenOnONetsSetup() PASSED
+
+FallbackModuleTest > disablingDuringAWaveStopsIt() PASSED
+
+FallbackModuleTest > aCrashGetsItsOwnMessage() PASSED
+
+FallbackRouterTest > groupsGiveTheirEmptiestServerAndVersionsAndGatesAreRespected() PASSED
+
+FallbackRouterTest > onlyOnlineOrNotYetKnownServersAreUsed() PASSED
+
+FallbackRouterTest > theFirstUsableUntriedKnownServerWins() PASSED
+
+FallbackRouterTest > theEarlyMoveTargetIsTheFirstEntryWithAnOnlineServer() PASSED
+
+FallbackTrackerTest > leavingForgetsEverything() PASSED
+
+FallbackTrackerTest > manyPlayersMovedAtOnceAreAllTracked() PASSED
+
+FallbackTrackerTest > arrivingSomewhereElseDropsThePendingMove() PASSED
+
+FallbackTrackerTest > goingToAnotherServerEndsTheMove() PASSED
+
+FallbackTrackerTest > anArrivalCompletesTheMove() PASSED
+
+FallbackTrackerTest > anOldPendingMoveExpires() PASSED
+
+KickClassifierTest > entriesIgnoreMiniMessageTagsAndCase() PASSED
+
+KickClassifierTest > aLostConnectionIsACrash() PASSED
+
+KickClassifierTest > paperAndFoliaStoppingIsARestart() PASSED
+
+KickClassifierTest > translationArgumentsAndFallbacksAreSearched() PASSED
+
+KickClassifierTest > realKicksArePassedThrough() PASSED
+
+KickClassifierTest > aHugeOrDeepMessageIsBounded() PASSED
+
+KickPolicyTest > aCrashDuringAnAnnouncedRestartIsToldAsARestart() PASSED
+
+KickPolicyTest > aRefusedSwitchIsLeftToVelocity() PASSED
+
+KickPolicyTest > aBanOnTheFallbackEndsTheMoveWithTheBan() PASSED
+
+KickPolicyTest > aRestartOfTheCurrentServerMovesThePlayerToTheLobby() PASSED
+
+KickPolicyTest > aFailedFirstConnectionIsMarkedInitial() PASSED
+
+KickPolicyTest > downFallbacksAreSkippedAndNoneLeftMeansOurDisconnect() PASSED
+
+KickPolicyTest > aBanIsPassedThroughAndNeverMoved() PASSED
+
+KickPolicyTest > aFallbackThatFailsContinuesTheSameMoveWithoutTryingAServerTwice() PASSED
+
+KickPolicyTest > aFallbackForAnotherVersionOrRefusedByAGateIsSkipped() PASSED
+
+KickPolicyTest > aLostConnectionIsACrashMove() PASSED
+
+KickPolicyTest > serversWithoutAChainUseTheDefaultChain() PASSED
+
+> Task :module-fallback:check
+> Task :module-fallback:build
+> Task :module-join:compileTestJava FROM-CACHE
+> Task :module-join:testClasses UP-TO-DATE
+
+> Task :core:test
+
+PelicanClientTest > aSlowPanelNeverBlocksThePollAndRequestsDontPileUp() PASSED
+
+PelicanClientTest > withoutTheKeyNothingIsRequested() PASSED
+
+PelicanClientTest > offByDefault() PASSED
+
+PelicanClientTest > errorsAreShownButTheKeyNeverIs() PASSED
+
+PelicanClientTest > a429PausesAllRequestsForItsRetryAfter() PASSED
+
+PelicanClientTest > theRequestLimitIsWorkedOut() PASSED
+
+ServerStatesTest > aRestartKickIsARestartWithoutEta() PASSED
+
+ServerStatesTest > aCancelledCountdownGoesBackToThePingState() PASSED
+
+ServerStatesTest > f6AGoodPingInBetweenStartsTheCountAgain() PASSED
+
+ServerStatesTest > anAnnouncedStopIsStoppingWithEtaThenOfflineUntilStartedAgain() PASSED
+
+ServerStatesTest > aCleanStopIsStoppingThenOfflineUntilAPingOrPelicanStarting() PASSED
+
+ServerStatesTest > lostConnectionsAfterTheCountdownEndedAreNoCrash() PASSED
+
+ServerStatesTest > pelicanOfflineWithAnsweringPingsMeansTheMappingIsWrong() PASSED
+
+ServerStatesTest > f6OneOrTwoFailedPingsDuringACountdownDontEndIt() PASSED
+
+ServerStatesTest > aLateCancelForAnOldCountdownChangesNothing() PASSED
+
+ServerStatesTest > f6ACrashOrStoppingStillCountsAtOnceDuringACountdown() PASSED
+
+ServerStatesTest > pingsDontEndACountdownEarly() PASSED
+
+ServerStatesTest > aStopFromPelicanCountsToo() PASSED
+
+ServerStatesTest > f6ThreeFailedPingsInARowOnAnEmptyServerEndIt() PASSED
+
+ServerStatesTest > theFirstPingAfterTheServerWentDownEndsTheRestart() PASSED
+
+ServerStatesTest > pingsAloneGiveOnlineOfflineOrUnknown() PASSED
+
+ServerStatesTest > aCancelAfterTheServerWentDownChangesNothing() PASSED
+
+ServerStatesTest > theSameIdUpdatesTheTimeLeft() PASSED
+
+ServerStatesTest > aStopThatDidntHappenIsDroppedWithAWarning() PASSED
+
+ServerStatesTest > theCountdownEndAloneNeedsTenSecondsBeforeAPingCounts() PASSED
+
+ServerStatesTest > f6AfterTheCountdownsEndOneFailedPingCountsAsBefore() PASSED
+
+ServerStatesTest > f6WithoutACountdownOneFailedPingCountsAsBefore() PASSED
+
+ServerStatesTest > f6TwoFailedPingsDuringAStopCountdownKeepItStopping() PASSED
+
+ServerStatesTest > aStateSourceWinsAndTheHigherPriorityFirst() PASSED
+
+ServerStatesTest > f6FailedPingsWhilePlayersAreConnectedDontEndIt() PASSED
+
+ServerStatesTest > pelicanRunningWithFailingPingsIsStarting() PASSED
+
+ServerStatesTest > listenersHearEachChangeOnce() PASSED
+
+ServerStatesTest > aCrashDuringTheCountdownIsCrashedForStaffAndARestartForPlayers() PASSED
+
+ServerStatesTest > aCountdownWhoseServerNeverWentDownIsDroppedWithAWarning() PASSED
+
+ServerStatesTest > aPingFinishingRightAfterTheDownDoesntCount() PASSED
+
+ServerStatesTest > aCrashIsCrashedThenStartingThenOnline() PASSED
+
+ServerStatesTest > aRestartThatTakesTooLongBecomesOfflineAndDropsTheReturn() PASSED
+
+FormatTest > integersUseTheLocalesGrouping() PASSED
+
+FormatTest > durationsShowTheTwoLargestUnits() PASSED
+
+LangTest > invalidValuesAreReplacedByTheDefault() PASSED
+
+LangTest > anUnreadableFileIsLeftAloneAndTheBundledTextIsUsed() PASSED
+
+LangTest > theBundledFilesAreCopiedAndRenderPerLanguage() PASSED
+
+LangTest > missingKeysAreAddedAndTheAdminsTextStays() PASSED
+
+LangTest > argumentsOfAMessageAreNotUnknownTags() PASSED
+
+LangTest > theKeyItselfShowsOnceTheStoreIsRemoved() PASSED
+
+TransferServiceTest > playersWhoLeftOrAreAlreadyThereAreSkipped() PASSED
+
+TransferServiceTest > theRateHalvesOnFailuresAndGrowsBackButNeverBelowOne() PASSED
+
+TransferServiceTest > f3ABigTransferAndNewOnesShareTheSameBudget() PASSED
+
+TransferServiceTest > failedConnectsSlowTheNextWave() PASSED
+
+TransferServiceTest > aFullTargetIsFilledOnlyToItsLimitAndTheRestWait() PASSED
+
+TransferServiceTest > aTargetGoingDownMidFallbackSendsTheRestToTheNextChainEntry() PASSED
+
+TransferServiceTest > oneHundredFiftyPlayersWithSlowConnectsOnManyThreads() PASSED
+
+TransferServiceTest > gatesCanRefuseRedirectOrKeepAPlayerWaiting() PASSED
+
+TransferServiceTest > aFailingGateNeverLocksPlayersOut() PASSED
+
+TransferServiceTest > anUnknownOrDownTargetFailsEveryone() PASSED
+
+TransferServiceTest > cancelStopsTheRemainingWaves() PASSED
+
+TransferServiceTest > aTargetGoingDownMidTransferStopsASend() PASSED
+
+TransferServiceTest > aWithdrawnPlayerIsSkippedAndNeverMoved() PASSED
+
+TransferServiceTest > aPlayerOnAnotherVersionIsNotSentToAServerThatDoesntTakeIt() PASSED
+
+TransferServiceTest > f3AllTransfersShareOneBudgetPerSecondAlsoSingleReturns() PASSED
+
+TransferServiceTest > playersMoveInWavesOfTheRate() PASSED
+
+> Task :core:check
+> Task :core:build
+> Task :plugin:classes
+
+> Task :module-join:test
+
+JoinModuleTest > playersLandOnM4uWhileItIsUp() PASSED
+
+JoinModuleTest > theStatusCommandShowsTargetsAndTheNextServer() PASSED
+
+JoinModuleTest > aDisabledModuleLeavesTheChoiceAlone() PASSED
+
+JoinModuleTest > healthChecksAreGreenOnONetsSetup() PASSED
+
+> Task :plugin:jar
+
+> Task :module-join:test
+
+JoinModuleTest > manyJoinsAtOnceWhileM4uFlapsAlwaysGetAServer() PASSED
+
+JoinModuleTest > playersLandInTheLobbyWhileM4uIsDown() PASSED
+
+JoinModuleTest > velocitysChoiceStaysWhenNothingCanBeUsed() PASSED
+
+JoinRouterTest > aServerForAnotherVersionIsSkipped() PASSED
+
+JoinRouterTest > gatesCanRefuseOrRedirect() PASSED
+
+JoinRouterTest > theLastResortUnlessItIsKnownToBeDownThenVelocitysChoice() PASSED
+
+JoinRouterTest > aServerNotPingedYetCountsAsUsable() PASSED
+
+JoinRouterTest > whenEveryServerWasSkippedForTheVersionThePlayerGetsTheVersionScreen() PASSED
+
+JoinRouterTest > aTargetAllowedWhenUnavailableIsUsedAnyway() PASSED
+
+JoinRouterTest > theFirstUsableTargetWins() PASSED
+
+JoinRouterTest > offlineRestartingAndFullTargetsAreSkipped() PASSED
+
+JoinRouterTest > forcedHostsComeFirstThenTheNormalTargets() PASSED
+
+JoinRouterTest > unknownTargetsAreSkipped() PASSED
+
+JoinRouterTest > permissionTargetsOnlyForPlayersWithThePermission() PASSED
+
+JoinRouterTest > ofAGroupTheEmptiestUsableServerWins() PASSED
+
+JoinRouterTest > downServersDontHideAVersionRefusalButAreNoRefusalThemselves() PASSED
+
+JoinSettingsTest > forcedHostsAndBrokenEntriesAreRead() PASSED
+
+JoinSettingsTest > theBundledConfigIsONetsSetup() PASSED
+
+JoinSettingsTest > noTargetsAtAllIsAProblem() PASSED
+
+> Task :module-join:check
+> Task :module-join:build
+> Task :plugin:compileTestJava
+> Task :plugin:testClasses
+> Task :plugin:shadowJar
+> Task :plugin:assemble
+
+> Task :plugin:test
+
+ConfigDefaultsTest > theBundledModuleConfigsParse() PASSED
+
+ConfigDefaultsTest > theMainConfigLoadsWithoutWarnings() PASSED
+
+ConfigDefaultsTest > everyModuleConfigLoadsWithoutWarnings() PASSED
+
+ConfigDefaultsTest > loadingTheWrittenFilesAgainAddsNothing() PASSED
+
+DescriptorTest > theDescriptorIsGeneratedFromThePluginAnnotation() PASSED
+
+LangFilesTest > everyKeyBuiltAtRuntimeExists() PASSED
+
+LangFilesTest > everyValueIsValidMiniMessageWithOurTags() PASSED
+
+LangFilesTest > everyKeyTheCodeUsesExists() PASSED
+
+LangFilesTest > everyLanguageHasTheSameKeysAsEnglish() PASSED
+
+PermissionsTest > everyPermissionFollowsTheSchemeAndIsInTheReadme() PASSED
+
+PermissionsTest > nothingIsGrantedByDefault() PASSED
+
+> Task :plugin:check
+> Task :plugin:build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798197181077.json
+
+BUILD SUCCESSFUL in 32s
+28 actionable tasks: 20 executed, 8 from cache
+Configuration cache entry stored.
