@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.motd.MotdListenerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:13:37.824Z" hostname="ip-10-0-141-122" time="0.037">
+  <properties/>
+  <testcase name="onlyTheFirstLineOfTheDescriptionIsKept()" classname="de.drhadrian.oNetwork.motd.MotdListenerTest" time="0.027"/>
+  <testcase name="theProviderShowsTheFirstGameGroupThatIsNotOnlineAndCanBeTurnedOff()" classname="de.drhadrian.oNetwork.motd.MotdListenerTest" time="0.009"/>
+  <testcase name="theLineNamesTheStateAndTheMinutesLeft()" classname="de.drhadrian.oNetwork.motd.MotdListenerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

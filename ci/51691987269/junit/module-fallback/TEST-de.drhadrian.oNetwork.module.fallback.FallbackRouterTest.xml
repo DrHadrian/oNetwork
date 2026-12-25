@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.module.fallback.FallbackRouterTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:13:39.191Z" hostname="ip-10-0-141-122" time="0.003">
+  <properties/>
+  <testcase name="groupsGiveTheirEmptiestServerAndVersionsAndGatesAreRespected()" classname="de.drhadrian.oNetwork.module.fallback.FallbackRouterTest" time="0.001"/>
+  <testcase name="onlyOnlineOrNotYetKnownServersAreUsed()" classname="de.drhadrian.oNetwork.module.fallback.FallbackRouterTest" time="0.001"/>
+  <testcase name="theFirstUsableUntriedKnownServerWins()" classname="de.drhadrian.oNetwork.module.fallback.FallbackRouterTest" time="0.001"/>
+  <testcase name="theEarlyMoveTargetIsTheFirstEntryWithAnOnlineServer()" classname="de.drhadrian.oNetwork.module.fallback.FallbackRouterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

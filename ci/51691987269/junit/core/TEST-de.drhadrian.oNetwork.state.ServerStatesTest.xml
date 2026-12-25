@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.state.ServerStatesTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:13:40.249Z" hostname="ip-10-0-141-122" time="0.062">
+  <properties/>
+  <testcase name="aRestartKickIsARestartWithoutEta()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.003"/>
+  <testcase name="aCancelledCountdownGoesBackToThePingState()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.005"/>
+  <testcase name="anAnnouncedStopIsStoppingWithEtaThenOfflineUntilStartedAgain()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.001"/>
+  <testcase name="aCleanStopIsStoppingThenOfflineUntilAPingOrPelicanStarting()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.001"/>
+  <testcase name="lostConnectionsAfterTheCountdownEndedAreNoCrash()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="pelicanOfflineWithAnsweringPingsMeansTheMappingIsWrong()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="aLateCancelForAnOldCountdownChangesNothing()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.003"/>
+  <testcase name="pingsDontEndACountdownEarly()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.001"/>
+  <testcase name="aStopFromPelicanCountsToo()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="theFirstPingAfterTheServerWentDownEndsTheRestart()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.004"/>
+  <testcase name="pingsAloneGiveOnlineOfflineOrUnknown()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.001"/>
+  <testcase name="aCancelAfterTheServerWentDownChangesNothing()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="theSameIdUpdatesTheTimeLeft()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="aStopThatDidntHappenIsDroppedWithAWarning()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="theCountdownEndAloneNeedsTenSecondsBeforeAPingCounts()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="aStateSourceWinsAndTheHigherPriorityFirst()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.007"/>
+  <testcase name="pelicanRunningWithFailingPingsIsStarting()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="listenersHearEachChangeOnce()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.001"/>
+  <testcase name="aCrashDuringTheCountdownIsCrashedForStaffAndARestartForPlayers()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.006"/>
+  <testcase name="aCountdownWhoseServerNeverWentDownIsDroppedWithAWarning()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.001"/>
+  <testcase name="aPingFinishingRightAfterTheDownDoesntCount()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <testcase name="aCrashIsCrashedThenStartingThenOnline()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.005"/>
+  <testcase name="aRestartThatTakesTooLongBecomesOfflineAndDropsTheReturn()" classname="de.drhadrian.oNetwork.state.ServerStatesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

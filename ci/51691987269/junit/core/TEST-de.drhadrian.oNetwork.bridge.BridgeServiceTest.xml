@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.bridge.BridgeServiceTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:13:36.462Z" hostname="ip-10-0-141-122" time="0.491">
+  <properties/>
+  <testcase name="aSubscriptionEndsWhenTheServerGoesDown()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.059"/>
+  <testcase name="aBackendCanNeverSendARequest()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="aRejectedRequestOrNoAnswerIsReportedAndNothingIsCalled()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.08"/>
+  <testcase name="backendMessagesDriveTheStatesOfTheirOwnServerOnly()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.018"/>
+  <testcase name="aCountdownReplacedByAnotherIsNotCalled()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.012"/>
+  <testcase name="aCancelledCountdownNeverCallsPelican()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.027"/>
+  <testcase name="statesGoOnlyToSubscribersAtMostOncePerSecond()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.014"/>
+  <testcase name="playerMessagesAreDroppedAndLoggedAtMostOncePerMinute()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006"/>
+  <testcase name="manyServersSendingAtOnceStayConsistent()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.014"/>
+  <testcase name="nobodyOnTheServerMeansPelicanNow()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="badMessagesAreCountedAndAnUnknownVersionLoggedOnce()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.012"/>
+  <testcase name="requestsThatCantEndInPelicanOrCantBeSignedAreRefusedUpFront()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="atMostThirtyMessagesPerTenSecondsPerServer()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.005"/>
+  <testcase name="theHelloNameIsOnlyAWarning()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <testcase name="aCountdownRequestIsSignedForItsServerAndPelicanIsCalledOnceAtTheEnd()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.006"/>
+  <testcase name="aCancelNobodyCouldHearIsRepeatedWhenTheBridgeSpeaksAgain()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.008"/>
+  <testcase name="theEtaEndsTheCountdownWhenNobodyIsLeftToSayCountdownEnded()" classname="de.drhadrian.oNetwork.bridge.BridgeServiceTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
