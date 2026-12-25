@@ -119,8 +119,9 @@ final class ServerFacts {
     /**
      * A ping result. {@code connected}: players connected to the server through the proxy. While a countdown
      * runs (before its end), failed pings only count as down after {@value #FAILED_PINGS_IN_COUNTDOWN} in a row
-     * and only with nobody connected: one slow ping on a lagging server is no restart (F6). Until then the
-     * last good ping stays the result, so the state and the early move go on.
+     * and only with nobody connected: one slow ping on a lagging server is no restart (F6). A failed ping with
+     * players connected sets the count back to 0, so it doesn't count once the early move emptied the server (F7).
+     * Until then the last good ping stays the result, so the state and the early move go on.
      */
     void ping(final Reachability result, final int connected) {
         if (result.state() != Reachability.State.DOWN || result.checkedAt() == null) {
@@ -130,8 +131,13 @@ final class ServerFacts {
         }
         this.failedPings++;
         final Instant at = result.checkedAt();
-        if (this.countdownRunning(at) && (this.failedPings < FAILED_PINGS_IN_COUNTDOWN || connected > 0)) {
-            return;
+        if (this.countdownRunning(at)) {
+            if (connected > 0) {
+                this.failedPings = 0;
+            }
+            if (this.failedPings < FAILED_PINGS_IN_COUNTDOWN) {
+                return;
+            }
         }
         this.ping = result;
         this.markDown(at);
