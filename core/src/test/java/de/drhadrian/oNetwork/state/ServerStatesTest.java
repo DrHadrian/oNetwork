@@ -57,6 +57,120 @@ class ServerStatesTest {
         assertEquals(ServerState.OFFLINE, this.state());
     }
 
+    // ---- F6: failed pings during a countdown ----------------------------------------------------
+
+    private void downWith(final int connected) {
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), connected);
+    }
+
+    @Test
+    void f6OneOrTwoFailedPingsDuringACountdownDontEndIt() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 120);
+        this.later(20);
+        this.downWith(0);
+        assertEquals(ServerState.RESTARTING, this.state());
+        this.later(5);
+        this.downWith(0);
+        this.later(5);
+        this.up();
+        assertEquals(ServerState.RESTARTING, this.state(), "a lag spike is no restart");
+        assertEquals(this.clock.instant().plusSeconds(90), this.now().eta());
+        assertNull(this.states.lastDown("m4u"));
+    }
+
+    @Test
+    void f6TwoFailedPingsDuringAStopCountdownKeepItStopping() {
+        this.up();
+        this.states.countdownScheduled("m4u", "s1", true, 120);
+        this.later(20);
+        this.downWith(0);
+        this.later(5);
+        this.downWith(0);
+        this.later(5);
+        this.up();
+        assertEquals(ServerState.STOPPING, this.state());
+        assertNull(this.states.lastDown("m4u"));
+    }
+
+    @Test
+    void f6FailedPingsWhilePlayersAreConnectedDontEndIt() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 120);
+        for (int i = 0; i < 6; i++) {
+            this.later(5);
+            this.downWith(4);
+        }
+        this.later(5);
+        this.up();
+        assertEquals(ServerState.RESTARTING, this.state());
+        assertNull(this.states.lastDown("m4u"), "players are still on it through the proxy");
+    }
+
+    @Test
+    void f6ThreeFailedPingsInARowOnAnEmptyServerEndIt() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 120);
+        this.later(20);
+        this.downWith(0);
+        this.later(5);
+        this.downWith(0);
+        assertNull(this.states.lastDown("m4u"));
+        this.later(5);
+        this.downWith(0);
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"));
+        this.later(30);
+        this.up();
+        assertEquals(ServerState.ONLINE, this.state(), "it really went down and came back");
+    }
+
+    @Test
+    void f6AGoodPingInBetweenStartsTheCountAgain() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 120);
+        this.later(10);
+        this.downWith(0);
+        this.later(5);
+        this.downWith(0);
+        this.later(5);
+        this.up();
+        this.later(5);
+        this.downWith(0);
+        this.later(5);
+        this.downWith(0);
+        assertNull(this.states.lastDown("m4u"), "two in a row since the good ping");
+        this.later(5);
+        this.downWith(0);
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"));
+    }
+
+    @Test
+    void f6AfterTheCountdownsEndOneFailedPingCountsAsBefore() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 60);
+        this.later(60);
+        this.downWith(3);
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"));
+    }
+
+    @Test
+    void f6WithoutACountdownOneFailedPingCountsAsBefore() {
+        this.up();
+        this.later(5);
+        this.downWith(2);
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"));
+        assertEquals(ServerState.OFFLINE, this.state());
+    }
+
+    @Test
+    void f6ACrashOrStoppingStillCountsAtOnceDuringACountdown() {
+        this.up();
+        this.states.restartScheduled("m4u", "daily", 120);
+        this.later(10);
+        this.states.stopping("m4u", "bridge");
+        assertEquals(this.clock.instant(), this.states.lastDown("m4u"));
+    }
+
     // ---- rule 2: announced restarts --------------------------------------------------------------
 
     @Test

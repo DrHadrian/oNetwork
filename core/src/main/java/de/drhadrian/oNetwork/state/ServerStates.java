@@ -87,6 +87,13 @@ public final class ServerStates {
     // ---- inputs ------------------------------------------------------------------------------
 
     public void ping(final String server, final Reachability result) {
+        this.ping(server, result, 0);
+    }
+
+    /**
+     * A ping result; {@code connected} is the number of players connected to that server through this proxy.
+     */
+    public void ping(final String server, final Reachability result, final int connected) {
         this.apply(server, facts -> facts.ping(result));
     }
 

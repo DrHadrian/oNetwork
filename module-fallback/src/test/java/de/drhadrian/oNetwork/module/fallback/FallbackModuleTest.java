@@ -349,6 +349,31 @@ class FallbackModuleTest {
     }
 
     @Test
+    void f6ASlowPingDuringTheCountdownDoesntStopTheEarlyMove() {
+        this.onM4u(30);
+        this.core.serverStates.restartScheduled("m4u", "daily", 60);
+        this.tick();
+        // A lag spike: two pings time out, then it answers again.
+        this.core.clock.advance(Duration.ofSeconds(20));
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()), 0);
+        this.tick();
+        this.core.clock.advance(Duration.ofSeconds(5));
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()), 0);
+        this.tick();
+        this.core.clock.advance(Duration.ofSeconds(5));
+        this.core.serverStates.ping("m4u", Reachability.up(30, 150, this.core.clock.instant()), 30);
+        this.tick();
+        assertEquals(de.drhadrian.oNetwork.api.network.ServerState.RESTARTING, this.core.network.state("m4u").state());
+        assertEquals(30, this.core.players.countOn("m4u"));
+        this.core.clock.advance(Duration.ofSeconds(20));
+        this.tick();
+        assertEquals(20, this.core.players.countOn("lobby"), "the early move still starts 10 s + the waves before the end");
+        this.core.transfers.tick();
+        assertEquals(30, this.core.players.countOn("lobby"));
+        assertEquals(0, this.service().kicksHandled());
+    }
+
+    @Test
     void aCancelledCountdownStopsTheEarlyMove() {
         this.onM4u(30);
         this.core.transfers.rate(new de.drhadrian.oNetwork.transfer.AdaptiveRate(5, false));

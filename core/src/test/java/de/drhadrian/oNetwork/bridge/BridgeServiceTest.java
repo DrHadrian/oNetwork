@@ -401,8 +401,11 @@ class BridgeServiceTest {
     @Test
     void f1ARestartOnItsOwnEndsTheCountdown() {
         this.armedRestart();
-        this.clock.advance(Duration.ofSeconds(30));
-        this.states.ping("m4u", Reachability.down(this.clock.instant()));
+        // F6: during the countdown, failed pings count after three in a row with nobody connected.
+        for (int i = 0; i < 3; i++) {
+            this.clock.advance(Duration.ofSeconds(10));
+            this.states.ping("m4u", Reachability.down(this.clock.instant()), 0);
+        }
         this.clock.advance(Duration.ofSeconds(30));
         this.states.ping("m4u", Reachability.up(0, 150, this.clock.instant()));
         this.pastTheEnd();
@@ -445,6 +448,57 @@ class BridgeServiceTest {
         this.pastTheEnd();
         assertEquals(List.of("m4u restart"), this.powered);
         assertFalse(this.reported().contains(BridgeService.Kind.OVER));
+    }
+
+    // ---- F6: slow pings don't end a countdown --------------------------------------------------
+
+    @Test
+    void f6OneOrTwoSlowPingsDontEndTheCountdownAndPelicanIsCalledOnceAtTheEnd() {
+        this.armedRestart();
+        this.clock.advance(Duration.ofSeconds(30));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), 0);
+        this.service.tick();
+        this.clock.advance(Duration.ofSeconds(5));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()), 0);
+        this.service.tick();
+        this.clock.advance(Duration.ofSeconds(5));
+        this.states.ping("m4u", Reachability.up(10, 150, this.clock.instant()), 10);
+        this.service.tick();
+        assertFalse(this.reported().contains(BridgeService.Kind.OVER));
+        assertEquals(ServerState.RESTARTING, this.network.state("m4u").state());
+        this.reachable.remove("m4u");
+        this.clock.advance(Duration.ofSeconds(80));
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered);
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered, "exactly once");
+    }
+
+    @Test
+    void f6FailedPingsWithPlayersStillConnectedDontEndIt() {
+        this.armedRestart();
+        for (int i = 0; i < 5; i++) {
+            this.clock.advance(Duration.ofSeconds(5));
+            this.states.ping("m4u", Reachability.down(this.clock.instant()), 7);
+            this.service.tick();
+        }
+        assertFalse(this.reported().contains(BridgeService.Kind.OVER));
+        this.reachable.remove("m4u");
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered);
+    }
+
+    @Test
+    void f6ThreeFailedPingsInARowOnAnEmptyServerEndItAndStaffAreTold() {
+        this.armedRestart();
+        for (int i = 0; i < 3; i++) {
+            this.clock.advance(Duration.ofSeconds(5));
+            this.states.ping("m4u", Reachability.down(this.clock.instant()), 0);
+            this.service.tick();
+        }
+        assertEquals(BridgeService.Kind.OVER, this.reports.getLast().kind());
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty());
     }
 
     // ---- F2: a late answer re-arms the countdown ----------------------------------------------
