@@ -110,6 +110,10 @@ public final class BridgeService {
         NO_COUNTDOWN,
         /** Another countdown replaced this one (nothing is called for it). */
         REPLACED,
+        /** The server was really seen down before the countdown ended (crash, stop, restart): it is over, nothing is called. */
+        OVER,
+        /** Another power action for the server was sent: this countdown is over, nothing is called for it. */
+        SUPERSEDED,
         /** Pelican accepted the power action. */
         POWER_OK,
         /** Pelican refused or didn't answer ({@code detail}). */
@@ -467,6 +471,11 @@ public final class BridgeService {
             this.cancels.remove(id);
         }
         return sent;
+    }
+
+    /** Another power action for {@code server} was sent (start, or a restart/stop through Pelican at once). */
+    public void powerSent(final String server, final String actor) {
+        // F1: not yet.
     }
 
     /** Pelican's restart or stop at the end of one of our countdowns: once, never after a cancel. */

@@ -357,6 +357,130 @@ class BridgeServiceTest {
         assertTrue(this.powered.isEmpty(), "a countdown the bridge started itself is never ours to end");
     }
 
+    /** A restart countdown of ours that the bridge confirmed, ending in 120 s; returns its id. */
+    private String armedRestart() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":120}");
+        return id;
+    }
+
+    private void pastTheEnd() {
+        this.clock.advance(Duration.ofSeconds(200));
+        this.service.tick();
+    }
+
+    // ---- F1: a countdown is over once its server was really seen down -------------------------
+
+    @Test
+    void f1ACrashInTheMiddleEndsTheCountdownAndStaffAreTold() {
+        this.armedRestart();
+        this.clock.advance(Duration.ofSeconds(30));
+        this.states.crash("m4u");
+        this.service.tick();
+        assertEquals(BridgeService.Kind.OVER, this.reports.getLast().kind());
+        this.clock.advance(Duration.ofSeconds(20));
+        this.states.ping("m4u", Reachability.up(5, 150, this.clock.instant()));
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty(), "the server is back with players: no second restart at the old end time");
+    }
+
+    @Test
+    void f1AStopInThePanelEndsTheCountdown() {
+        this.armedRestart();
+        this.clock.advance(Duration.ofSeconds(30));
+        this.states.pelican("m4u", ServerStates.Power.STOPPING);
+        this.states.ping("m4u", Reachability.down(this.clock.instant()));
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty(), "a server staff stopped by hand must not be restarted (= started) again");
+        assertTrue(this.reported().contains(BridgeService.Kind.OVER));
+    }
+
+    @Test
+    void f1ARestartOnItsOwnEndsTheCountdown() {
+        this.armedRestart();
+        this.clock.advance(Duration.ofSeconds(30));
+        this.states.ping("m4u", Reachability.down(this.clock.instant()));
+        this.clock.advance(Duration.ofSeconds(30));
+        this.states.ping("m4u", Reachability.up(0, 150, this.clock.instant()));
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty());
+    }
+
+    @Test
+    void f1AnotherPowerActionEndsTheCountdown() {
+        this.armedRestart();
+        // Everybody left, and staff restart again: nobody online, so that one goes to Pelican at once.
+        this.reachable.remove("m4u");
+        assertEquals(List.of(BridgeService.Kind.PELICAN_NOW), this.request(BridgeMessage.Action.RESTART, "m4u"));
+        assertTrue(this.reported().contains(BridgeService.Kind.SUPERSEDED));
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered, "only the second request's call");
+    }
+
+    @Test
+    void f1AStartFromStaffEndsTheCountdown() {
+        this.armedRestart();
+        this.service.powerSent("m4u", "Adrian");
+        assertEquals(BridgeService.Kind.SUPERSEDED, this.reports.getLast().kind());
+        this.pastTheEnd();
+        assertTrue(this.powered.isEmpty());
+    }
+
+    @Test
+    void f1TheNormalEndStillCallsPelicanOnceAtTheEndTime() {
+        this.armedRestart();
+        // The early move leaves nobody on the server; the bridge's countdown-ended can't come.
+        this.reachable.remove("m4u");
+        this.clock.advance(Duration.ofSeconds(119));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty());
+        this.clock.advance(Duration.ofSeconds(1));
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered);
+        // Pelican restarts it: it goes down after the end, which changes nothing.
+        this.states.ping("m4u", Reachability.down(this.clock.instant()));
+        this.pastTheEnd();
+        assertEquals(List.of("m4u restart"), this.powered);
+        assertFalse(this.reported().contains(BridgeService.Kind.OVER));
+    }
+
+    // ---- F2: a late answer re-arms the countdown ----------------------------------------------
+
+    @Test
+    void f2ALateCountdownScheduledAfterNoAnswerArmsTheCountdownAgain() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String id = this.sentRequest("m4u").id();
+        this.clock.advance(Duration.ofSeconds(11));
+        this.service.tick();
+        assertEquals(BridgeService.Kind.NO_ANSWER, this.reports.getLast().kind());
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + id + "\",\"action\":\"restart\",\"seconds\":100}");
+        assertEquals(BridgeService.Kind.SCHEDULED, this.reports.getLast().kind());
+        this.clock.advance(Duration.ofSeconds(100));
+        this.service.tick();
+        assertEquals(List.of("m4u restart"), this.powered);
+    }
+
+    @Test
+    void f2ALateAnswerDoesntArmACancelledOrReplacedCountdown() {
+        this.mapped.add("m4u");
+        this.reachable.add("m4u");
+        this.request(BridgeMessage.Action.RESTART, "m4u");
+        final String first = this.sentRequest("m4u").id();
+        this.clock.advance(Duration.ofSeconds(11));
+        this.service.tick();
+        // Replaced: a countdown the bridge started itself.
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"local-1\",\"action\":\"restart\",\"seconds\":600}");
+        this.from("m4u", "{\"v\":2,\"type\":\"countdown-scheduled\",\"id\":\"" + first + "\",\"action\":\"restart\",\"seconds\":60}");
+        this.clock.advance(Duration.ofSeconds(700));
+        this.service.tick();
+        assertTrue(this.powered.isEmpty());
+    }
+
     @Test
     void aBackendCanNeverSendARequest() {
         this.from("m4u", "{\"v\":2,\"type\":\"countdown-request\",\"server\":\"m4u\",\"id\":\"r-7f3a\",\"action\":\"restart\",\"seconds\":120,"
