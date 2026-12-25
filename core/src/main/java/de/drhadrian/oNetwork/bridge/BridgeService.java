@@ -140,7 +140,10 @@ public final class BridgeService {
         @Nullable Instant eta;
         boolean confirmed;
         boolean cancelled;
+        /** Over: nothing will be called for it any more (cancelled, replaced, refused, over, superseded or called). */
         boolean done;
+        /** "No answer" was reported (a late answer still arms it: F2). */
+        boolean unanswered;
 
         ProxyCountdown(final String server, final String id, final BridgeMessage.Action action, final String actor, final Reporter reporter,
                        final Instant requestedAt) {
@@ -283,6 +286,8 @@ public final class BridgeService {
                 this.states.countdownEnded(server, ended.id());
                 final ProxyCountdown ours = this.countdowns.get(ended.id());
                 if (ours != null && ours.server.equals(server)) {
+                    // A real down before the end makes it over (F1); otherwise this is the end.
+                    this.countdownTick(this.clock.instant());
                     this.callPelican(ours);
                 }
             }
@@ -320,10 +325,13 @@ public final class BridgeService {
         final boolean resend;
         final boolean first;
         synchronized (ours) {
+            resend = ours.cancelled;
+            if (ours.done && !resend) {
+                return;
+            }
             ours.eta = eta;
             first = !ours.confirmed;
             ours.confirmed = true;
-            resend = ours.cancelled;
         }
         if (resend) {
             // We cancelled it while nobody could hear us: say it again (PROTOCOL.md §6).
@@ -420,6 +428,9 @@ public final class BridgeService {
             countdown.confirmed = true;
         }
         this.logger.info("{} asked {} to {}; nobody is on it, so Pelican does it now.", actor, server, action.wire());
+        this.countdowns.remove(id);
+        this.powerSent(server, actor);
+        this.countdowns.put(id, countdown);
         this.callPelican(countdown);
         return new Report(server, Kind.PELICAN_NOW, id);
     }
@@ -475,7 +486,19 @@ public final class BridgeService {
 
     /** Another power action for {@code server} was sent (start, or a restart/stop through Pelican at once). */
     public void powerSent(final String server, final String actor) {
-        // F1: not yet.
+        for (final ProxyCountdown countdown : List.copyOf(this.countdowns.values())) {
+            if (!countdown.server.equals(server)) {
+                continue;
+            }
+            synchronized (countdown) {
+                if (countdown.done) {
+                    continue;
+                }
+                countdown.done = true;
+            }
+            this.logger.info("{}'s countdown {} on {} is over: {} sent another power action for it.", countdown.actor, countdown.id, server, actor);
+            countdown.reporter.report(new Report(server, Kind.SUPERSEDED, actor));
+        }
     }
 
     /** Pelican's restart or stop at the end of one of our countdowns: once, never after a cancel. */
@@ -507,14 +530,27 @@ public final class BridgeService {
         for (final ProxyCountdown countdown : List.copyOf(this.countdowns.values())) {
             final boolean noAnswer;
             final boolean due;
+            final boolean over;
+            final Instant down = this.states.lastDown(countdown.server);
             synchronized (countdown) {
-                noAnswer = !countdown.confirmed && !countdown.done && Duration.between(countdown.requestedAt, now).compareTo(ANSWER_WAIT) > 0;
-                due = countdown.confirmed && !countdown.done && !countdown.cancelled && countdown.eta != null && !now.isBefore(countdown.eta);
+                noAnswer = !countdown.confirmed && !countdown.done && !countdown.unanswered
+                    && Duration.between(countdown.requestedAt, now).compareTo(ANSWER_WAIT) > 0;
                 if (noAnswer) {
+                    countdown.unanswered = true;
+                }
+                // F1: really seen down after the request and before the end: the countdown is over.
+                over = countdown.confirmed && !countdown.done && down != null && down.isAfter(countdown.requestedAt)
+                    && (countdown.eta == null || down.isBefore(countdown.eta));
+                if (over) {
                     countdown.done = true;
                 }
+                due = !over && countdown.confirmed && !countdown.done && !countdown.cancelled && countdown.eta != null && !now.isBefore(countdown.eta);
             }
-            if (noAnswer) {
+            if (over) {
+                this.logger.warn("{} went down before {}'s {} countdown {} ended: it is over, Pelican won't be called for it.", countdown.server,
+                    countdown.actor, countdown.action.wire(), countdown.id);
+                countdown.reporter.report(new Report(countdown.server, Kind.OVER, null));
+            } else if (noAnswer) {
                 this.logger.warn("No answer from the bridge on {} to {}'s {} request {}.", countdown.server, countdown.actor, countdown.action.wire(),
                     countdown.id);
                 countdown.reporter.report(new Report(countdown.server, Kind.NO_ANSWER, null));
