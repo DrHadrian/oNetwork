@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.drhadrian.oNetwork.core.ConcurrencyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T10:30:58.557Z" hostname="runnervmee2he" time="0.462">
+  <properties/>
+  <testcase name="manyPingResultsAtOnceKeepTheLastState()" classname="de.drhadrian.oNetwork.core.ConcurrencyTest" time="0.047"/>
+  <testcase name="concurrentEnableAndDisableLeaveAConsistentState()" classname="de.drhadrian.oNetwork.core.ConcurrencyTest" time="0.131"/>
+  <testcase name="reloadsDuringTrafficNeverLeakOrDoubleListeners()" classname="de.drhadrian.oNetwork.core.ConcurrencyTest" time="0.28"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
