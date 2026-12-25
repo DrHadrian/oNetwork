@@ -20,6 +20,7 @@ dependencies {
     testFixturesImplementation(libs.velocity.api)
     testFixturesImplementation(platform(libs.junit.bom))
     testFixturesImplementation(libs.junit.jupiter)
+    testFixturesImplementation(libs.mockito)
 }
 
 // Sources of the exact APIs we compile against (Velocity, Adventure, Brigadier), for reading them

@@ -31,7 +31,7 @@ class ConfigDefaultsTest {
             Set.of(), LoggerFactory.getLogger("test"));
         final Set<String> ids = new LinkedHashSet<>();
         Modules.all().forEach(module -> ids.add(module.info().id()));
-        MainConfig.read(file.values(), ids, Set.of());
+        MainConfig.read(file.values(), ids, Set.of(), Set.of("m4u", "lobby"));
         assertEquals(List.of(), file.values().problems());
     }
 
@@ -65,7 +65,7 @@ class ConfigDefaultsTest {
     @Test
     void theBundledModuleConfigsParse() {
         for (final Module module : Modules.all()) {
-            assertEquals(1, new YamlValues("x", YamlFiles.values(TestCore.bundledConfig(module))).integer("config-version", 0, 0, 10));
+            assertEquals(2, new YamlValues("x", YamlFiles.values(TestCore.bundledConfig(module))).integer("config-version", 0, 0, 10));
         }
     }
 }

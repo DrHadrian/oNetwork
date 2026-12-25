@@ -1,6 +1,10 @@
 package de.drhadrian.oNetwork.module.fallback;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.network.ProtocolVersion;
+import de.drhadrian.oNetwork.testing.FakeBridge;
 import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
 import com.velocitypowered.api.proxy.Player;
@@ -26,6 +30,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -80,6 +86,7 @@ class FallbackModuleTest {
             when(this.player.getUniqueId()).thenReturn(id);
             when(this.player.getUsername()).thenReturn(name);
             when(this.player.getEffectiveLocale()).thenReturn(Locale.ENGLISH);
+            when(this.player.getProtocolVersion()).thenReturn(ProtocolVersion.MINECRAFT_26_3);
             // Connections are made up front: stubbing inside an answer would break Mockito.
             final java.util.Map<RegisteredServer, ServerConnection> connections = new java.util.concurrent.ConcurrentHashMap<>();
             when(this.player.getCurrentServer()).thenAnswer(invocation -> {
@@ -116,7 +123,19 @@ class FallbackModuleTest {
         this.lang = this.core.loadLang(this.folder);
         this.core.state("m4u", Reachability.up(10, 150, Instant.now()));
         this.core.state("lobby", Reachability.up(2, 100, Instant.now()));
-        this.module = new FallbackModule();
+        this.core.groups("""
+            groups:
+              m4u:
+                role: game
+                display-name: M4U
+                servers: [m4u]
+              lobby:
+                role: hub
+                display-name: Lobby
+                servers: [lobby]
+            """);
+        when(this.proxy.getPlayer(any(UUID.class))).thenAnswer(invocation -> this.core.players.player(invocation.getArgument(0)));
+        this.module = new FallbackModule(this.core.clock);
         this.context = this.core.context(this.module, TestCore.bundledConfig(this.module), this.folder);
         this.module.enable(this.context);
     }
@@ -274,5 +293,161 @@ class FallbackModuleTest {
         }
         pool.shutdown();
         assertEquals(300, this.service().kicksHandled());
+    }
+
+    // ---- 1.1: early moves, return, no double counting --------------------------------------------
+
+    private void tick() {
+        this.core.bridge.tasks().stream().filter(task -> Duration.ofSeconds(1).equals(task.period())).forEach(FakeBridge.FakeTask::run);
+    }
+
+    /** {@code count} players on m4u (FakePlayers), allowed to return. */
+    private List<Player> onM4u(final int count) {
+        final List<Player> players = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            final Player player = this.core.players.add("p" + i, "m4u");
+            when(player.hasPermission(anyString())).thenReturn(true);
+            players.add(player);
+        }
+        when(this.m4u.getPlayersConnected()).thenAnswer(invocation -> players.stream()
+            .filter(player -> "m4u".equals(this.core.players.on(player))).toList());
+        return players;
+    }
+
+    @Test
+    void anAnnouncedRestartMovesPlayersEarlyInWavesAndOffersTheWayBack() throws Exception {
+        final List<Player> players = this.onM4u(30);
+        this.core.serverStates.restartScheduled("m4u", "daily", 60);
+        this.tick();
+        assertEquals(30, this.core.players.countOn("m4u"), "60 s before the end nobody moves yet");
+        this.core.clock.advance(Duration.ofSeconds(49));
+        this.tick();
+        assertEquals(30, this.core.players.countOn("m4u"), "11 s before the end: lead 10 s, waves need 2 s + 5 s");
+        this.core.clock.advance(Duration.ofSeconds(1));
+        this.tick();
+        assertEquals(20, this.core.players.countOn("lobby"), "first wave: 20 per second");
+        this.core.transfers.tick();
+        assertEquals(30, this.core.players.countOn("lobby"));
+        assertEquals(30, this.service().movedAway().size());
+        assertEquals(FallbackService.Cause.RESTART, this.service().movedAway().getFirst().cause());
+        verify(players.getFirst()).sendMessage(any(Component.class));
+        assertEquals(0, this.service().kicksHandled(), "early moves are no kicks");
+
+        // The server goes down at the end and comes back: everyone gets a way back.
+        this.core.clock.advance(Duration.ofSeconds(10));
+        this.core.serverStates.countdownEnded("m4u", "daily");
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()));
+        this.core.clock.advance(Duration.ofSeconds(30));
+        this.core.serverStates.ping("m4u", Reachability.up(0, 150, this.core.clock.instant()));
+        assertEquals(de.drhadrian.oNetwork.api.network.ServerState.ONLINE, this.core.network.state("m4u").state());
+        final CommandDispatcher<CommandSource> dispatcher = new CommandDispatcher<>();
+        dispatcher.getRoot().addChild(this.core.commands.subtrees().getFirst());
+        final Player first = players.getFirst();
+        dispatcher.execute("fallback return", first);
+        assertEquals("m4u", this.core.players.on(first));
+        assertEquals(29, this.core.players.countOn("lobby"));
+    }
+
+    @Test
+    void f6ASlowPingDuringTheCountdownDoesntStopTheEarlyMove() {
+        this.onM4u(30);
+        this.core.serverStates.restartScheduled("m4u", "daily", 60);
+        this.tick();
+        // A lag spike: two pings time out, then it answers again.
+        this.core.clock.advance(Duration.ofSeconds(20));
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()), 0);
+        this.tick();
+        this.core.clock.advance(Duration.ofSeconds(5));
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()), 0);
+        this.tick();
+        this.core.clock.advance(Duration.ofSeconds(5));
+        this.core.serverStates.ping("m4u", Reachability.up(30, 150, this.core.clock.instant()), 30);
+        this.tick();
+        assertEquals(de.drhadrian.oNetwork.api.network.ServerState.RESTARTING, this.core.network.state("m4u").state());
+        assertEquals(30, this.core.players.countOn("m4u"));
+        this.core.clock.advance(Duration.ofSeconds(20));
+        this.tick();
+        assertEquals(20, this.core.players.countOn("lobby"), "the early move still starts 10 s + the waves before the end");
+        this.core.transfers.tick();
+        assertEquals(30, this.core.players.countOn("lobby"));
+        assertEquals(0, this.service().kicksHandled());
+    }
+
+    @Test
+    void aCancelledCountdownStopsTheEarlyMove() {
+        this.onM4u(30);
+        this.core.transfers.rate(new de.drhadrian.oNetwork.transfer.AdaptiveRate(5, false));
+        this.core.serverStates.restartScheduled("m4u", "daily", 10);
+        this.tick();
+        assertEquals(5, this.core.players.countOn("lobby"));
+        this.core.serverStates.restartCancelled("m4u", "daily");
+        this.core.transfers.tick();
+        assertEquals(5, this.core.players.countOn("lobby"), "the rest stay on m4u");
+        assertTrue(this.core.transfers.active().isEmpty());
+    }
+
+    @Test
+    void aKickedPlayerStillWaitingInAWaveIsMovedOnceByTheKickPath() {
+        final List<Player> players = this.onM4u(3);
+        this.core.transfers.rate(new de.drhadrian.oNetwork.transfer.AdaptiveRate(1, false));
+        this.core.serverStates.restartScheduled("m4u", "daily", 10);
+        this.tick();
+        assertEquals(1, this.core.players.countOn("lobby"));
+        // The server stops early and kicks the two still waiting.
+        final Player waiting = players.get(2);
+        // Read the UUID before stubbing: a mock call inside thenReturn(...) is an unfinished stubbing for Mockito.
+        final UUID waitingId = waiting.getUniqueId();
+        final TestPlayer kicked = new TestPlayer("p2", this.m4u).knows(this.m4u, this.lobby);
+        when(kicked.player.getUniqueId()).thenReturn(waitingId);
+        this.arrive(kicked, this.m4u);
+        final KickedFromServerEvent event = this.kick(kicked, this.m4u, Component.text("Server closed"));
+        assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult());
+        this.core.transfers.tick();
+        this.core.transfers.tick();
+        assertEquals(1, this.core.transfers.handle(1).orElseThrow().progress().skipped(), "withdrawn from the wave");
+        assertEquals("m4u", this.core.players.on(waiting), "the transfer never moved the withdrawn player");
+    }
+
+    @Test
+    void disablingDuringAWaveStopsIt() {
+        this.onM4u(30);
+        this.core.serverStates.restartScheduled("m4u", "daily", 10);
+        this.tick();
+        assertEquals(20, this.core.players.countOn("lobby"));
+        this.module.disable(this.context);
+        this.context.close();
+        this.core.transfers.tick();
+        assertEquals(10, this.core.players.countOn("m4u"), "the rest stay where they are");
+        assertTrue(this.core.transfers.handle(1).orElseThrow().progress().cancelled());
+    }
+
+    @Test
+    void aCrashDuringTheCountdownIsToldAsARestart() {
+        this.core.serverStates.restartScheduled("m4u", "daily", 300);
+        final TestPlayer steve = new TestPlayer("Steve", this.m4u).knows(this.m4u, this.lobby);
+        this.arrive(steve, this.m4u);
+        this.kick(steve, this.m4u, Component.translatable("velocity.error.internal-server-connection-error"));
+        this.arrive(steve, this.lobby);
+        assertEquals(List.of("Network » M4U is restarting. You're in the Lobby for now."), steve.messages());
+        assertEquals(de.drhadrian.oNetwork.api.network.ServerState.CRASHED, this.core.network.state("m4u").state());
+        assertEquals("during an announced restart", this.core.network.state("m4u").note());
+    }
+
+    @Test
+    void anAnnouncedStopMovesPlayersEarlyWithTheStopMessageAndOffersNoWayBack() throws Exception {
+        final List<Player> players = this.onM4u(3);
+        this.core.serverStates.countdownScheduled("m4u", "r-stop", true, 10);
+        this.tick();
+        assertEquals(3, this.core.players.countOn("lobby"));
+        assertEquals(FallbackService.Cause.STOP, this.service().movedAway().getFirst().cause());
+        this.core.clock.advance(Duration.ofSeconds(10));
+        this.core.serverStates.ping("m4u", Reachability.down(this.core.clock.instant()));
+        this.core.clock.advance(Duration.ofSeconds(60));
+        this.core.serverStates.ping("m4u", Reachability.up(0, 150, this.core.clock.instant()));
+        assertEquals(de.drhadrian.oNetwork.api.network.ServerState.ONLINE, this.core.network.state("m4u").state());
+        final CommandDispatcher<CommandSource> dispatcher = new CommandDispatcher<>();
+        dispatcher.getRoot().addChild(this.core.commands.subtrees().getFirst());
+        dispatcher.execute("fallback return", players.getFirst());
+        assertEquals("lobby", this.core.players.on(players.getFirst()), "no way back after a stop");
     }
 }

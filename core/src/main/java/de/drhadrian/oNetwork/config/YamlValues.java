@@ -152,7 +152,7 @@ public final class YamlValues implements ModuleConfig {
     }
 
     /** Parses {@code 500ms}, {@code 5s}, {@code 2m}, {@code 1h}, {@code 1d} or a plain number of seconds; null if invalid. */
-    static @Nullable Duration parseDuration(final Object value) {
+    public static @Nullable Duration parseDuration(final Object value) {
         if (value instanceof Integer || value instanceof Long) {
             final long seconds = ((Number) value).longValue();
             return seconds < 0 ? null : Duration.ofSeconds(seconds);

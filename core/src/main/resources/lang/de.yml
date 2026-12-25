@@ -38,6 +38,18 @@ onetwork:
     module-enable: "Schaltet ein Modul ein."
     module-disable: "Schaltet ein Modul aus."
     module-reload: "Lädt ein Modul und seine Konfiguration neu."
+    servers: "Zeigt alle Gruppen und Server mit ihrem Zustand."
+    send-player: "Verschiebt einen Spieler in eine Gruppe oder auf einen Server."
+    send-server: "Verschiebt alle Spieler eines Servers in eine Gruppe oder auf einen Server."
+    send-group: "Verschiebt alle Spieler einer Gruppe in eine Gruppe oder auf einen Server."
+    send-all: "Verschiebt alle Spieler des Netzwerks in eine Gruppe oder auf einen Server."
+    send-status: "Zeigt die laufenden Verschiebungen."
+    send-cancel: "Stoppt eine laufende Verschiebung."
+    start: "Startet einen Server oder alle Server einer Gruppe über Pelican."
+    restart: "Startet einen Server oder eine Gruppe nach einem Countdown neu."
+    restart-cancel: "Bricht einen Neustart-Countdown ab."
+    stop: "Stoppt einen Server oder eine Gruppe nach einem Countdown."
+    stop-cancel: "Bricht einen Stopp-Countdown ab."
 
   module:
     list-header: "<prefix><primary>Module"
@@ -80,6 +92,10 @@ onetwork:
       languages: "Sprachdateien"
       modules: "Module"
       environment: "Umgebung"
+      groups: "Gruppen"
+      server-states: "Serverzustände"
+      bridge: "Bridge"
+      pelican: "Pelican"
       module-config: "Konfiguration"
     value:
       ok: "OK"
@@ -88,6 +104,11 @@ onetwork:
       version: "<version> auf <proxy>"
       modules: "<enabled> von <total> an"
       invalid-values: "<count> ungültige Werte"
+      inactive: "aus"
+      groups: "<groups> (<configured> aus der config.yml)"
+      servers: "<count> Server"
+      bridge: "<servers> Server mit Bridge · <dropped> Nachrichten verworfen · <players> von Spielern"
+      pelican: "<servers> Server · <requests> Anfragen pro Minute"
     reason:
       untested-proxy: "getestet mit Velocity <tested>"
       cycle: "Abhängigkeitszyklus zwischen <modules>"
@@ -101,6 +122,80 @@ onetwork:
       full: "<warn>voll</warn> <muted>(<online>/<max>)"
       down: "<error>nicht erreichbar"
       unknown: "<muted>noch nicht geprüft"
+      starting: "<warn>startet"
+      restarting: "<warn>startet neu"
+      restarting-eta: "<warn>startet neu</warn> <muted>(zurück in etwa <time>)"
+      stopping: "<warn>fährt herunter"
+      maintenance: "<warn>Wartung"
+      crashed: "<error>abgestürzt"
+      crashed-eta: "<error>abgestürzt</error> <muted>(angekündigt zurück in etwa <time>)"
+      offline: "<error>offline"
+      with-note: "<state> <muted>– <note>"
+
+  # Die zweite Zeile der Serverliste
+  motd:
+    restarting: "<warn><server> startet neu"
+    restarting-eta: "<warn><server> startet neu</warn> <muted>(etwa <minutes> Min.)"
+    starting: "<warn><server> startet"
+    stopping: "<warn><server> fährt herunter"
+    maintenance: "<warn><server> ist in Wartung"
+    crashed: "<error><server> ist gerade nicht erreichbar"
+    crashed-eta: "<error><server> ist nicht erreichbar</error> <muted>(etwa <minutes> Min.)"
+    offline: "<error><server> ist offline"
+
+  # /network servers
+  servers:
+    header: "<prefix><primary>Server"
+    group: "<separator>  • </separator><hl><display></hl> <muted>(<group>, <role>, Versionen <versions>)</muted> <state>"
+    server: "<separator>      </separator><hl><server></hl> <state> <muted>· von <source> · <version>"
+    warning: "<separator>        </separator><warn>⚠</warn> <muted><warning>"
+
+  # /network send
+  send:
+    unknown-target: "<prefix><error>Es gibt keine Gruppe und keinen Server <hl><target></hl>."
+    nobody: "<prefix><warn>Dort ist niemand zum Verschieben."
+    started: "<prefix>Verschiebung <hl>#<id></hl>: <hl><count></hl> Spieler gehen in Wellen nach <hl><target></hl>. <cancel>"
+    cancel-button: "<muted>[abbrechen]"
+    finished: "<prefix>Verschiebung <hl>#<id></hl> nach <hl><target></hl> fertig<cancelled>: <success><moved> verschoben</success>, <error><failed> fehlgeschlagen</error>, <muted><skipped> übersprungen</muted><note>"
+    status-header: "<prefix><primary>Verschiebungen"
+    status-line: "<separator>  • </separator><hl>#<id></hl> nach <hl><target></hl><cancelled>: <moved>/<total> verschoben, <failed> fehlgeschlagen, <skipped> übersprungen, <remaining> übrig<note>"
+    note: "<muted> – <note>"
+    cancelled-mark: "<warn> (abgebrochen)</warn>"
+    none-running: "<prefix><muted>Es läuft keine Verschiebung."
+    not-running: "<prefix><error>Verschiebung <hl>#<id></hl> läuft nicht."
+    cancelled: "<prefix><success>Verschiebung <hl>#<id></hl> abgebrochen.</success> <moved> von <total> wurden verschoben, die übrigen bleiben, wo sie sind."
+
+  # /network start | restart | stop
+  power:
+    action:
+      restart: "Neustart"
+      stop: "Stopp"
+    sent: "<prefix><hl><server></hl>: Countdown angefragt <muted>(<detail>)</muted>; warte auf die Bridge."
+    pelican-now: "<prefix><hl><server></hl>: Dort ist niemand, deshalb macht Pelican den <action> sofort (die Zeit wird ignoriert)."
+    no-secret: "<prefix><error><hl><server></hl>: <variable> ist auf dem Proxy nicht gesetzt, deshalb kann die Bridge nicht gefragt werden."
+    bridge-off: "<prefix><error><hl><server></hl>: Die Bridge nimmt keine Anfragen an (<detail>).</error> Korrigiere ihre Konfiguration oder nutze das Panel."
+    not-mapped: "<prefix><error><hl><server></hl> steht nicht in pelican.servers (oder Pelican ist aus), deshalb kann oNetwork den <action> nicht ausführen."
+    scheduled: "<prefix><success>Die Bridge von <hl><server></hl> hat den Countdown gestartet</success> <muted>(<detail>)</muted>."
+    rejected: "<prefix><error>Die Bridge von <hl><server></hl> hat die Anfrage abgelehnt: <detail>."
+    no-answer: "<prefix><warn>Die Bridge von <hl><server></hl> hat nicht geantwortet.</warn> Ist oNetworkBridge dort installiert?"
+    cancel-sent: "<prefix><hl><server></hl>: Abbruch gesendet <muted>(<detail>)</muted>."
+    cancelled: "<prefix><success><hl><server></hl>: Der Countdown ist abgebrochen."
+    cancelled-here: "<prefix><success><hl><server></hl>: abgebrochen.</success> <muted>Dort ist niemand, der es der Bridge sagen kann; Pelican wird nicht aufgerufen."
+    no-countdown: "<prefix><muted>Auf <hl><server></hl> läuft kein Countdown."
+    replaced: "<prefix><warn><hl><server></hl>: Dein Countdown wurde durch einen anderen ersetzt <muted>(<detail>)</muted>."
+    wrong-action: "<prefix><warn>Auf <hl><server></hl> läuft ein <detail>-Countdown, nichts wurde abgebrochen. Nutze den Abbruch dieser Aktion."
+    over: "<prefix><warn><hl><server></hl> war vor dem Ende des Countdowns down (Absturz, Stopp oder Neustart): Der Countdown ist vorbei, Pelican wird dafür nicht aufgerufen."
+    superseded: "<prefix><warn><hl><server></hl>: Dein Countdown ist vorbei, weil <detail> eine andere Aktion für den Server ausgelöst hat."
+    power-ok: "<prefix><success><hl><server></hl>: Pelican führt den <action> aus."
+    power-failed: "<prefix><error><hl><server></hl>: Pelican hat den <action> abgelehnt: <detail>"
+    starting: "<prefix><hl><server></hl>: Pelican wird gebeten, den Server zu starten…"
+    start-ok: "<prefix><success><hl><server></hl> startet."
+    failed: "<prefix><error><hl><server></hl>: Pelican hat abgelehnt: <reason>"
+    bad-time: "<prefix><error><hl><time></hl> ist keine Zeit zwischen 1s und 24h</error> <muted>(z. B. 90, 30s, 5m, 1h)"
+
+  # /network restart
+  restart:
+    bad-reason: "<prefix><error>Der Grund muss 1 bis 64 Zeichen lang sein."
 
   join:
     about: "Entscheidet, wo Spieler beim Verbinden landen."
@@ -122,12 +217,14 @@ onetwork:
     status-forced-host: "<separator>  • </separator>Forced Host <hl><host></hl>: <servers>"
     status-next: "<separator>  • </separator>Der nächste Spieler ohne zusätzliche Berechtigungen landet auf <hl><server></hl>."
     status-next-velocity: "<separator>  • </separator>Gerade kann kein Ziel genutzt werden, deshalb entscheidet Velocity selbst für den nächsten Spieler."
+    wrong-version: "<primary><network></primary><newline><newline>Dieses Netzwerk braucht Minecraft <hl><versions></hl>.<newline><muted>Bitte verbinde dich mit einer dieser Versionen."
 
   fallback:
     about: "Schickt Spieler auf einen Ausweichserver, wenn ihr Server stoppt oder abstürzt."
     description:
       status: "Zeigt die Ausweichketten und wer verschoben wurde."
       test: "Verschiebt einen Spieler, als würde sein Server neu starten."
+      return: "Bringt dich zurück auf den Server, von dem du verschoben wurdest."
     check:
       servers: "Server"
       fallbacks: "Ausweichserver"
@@ -138,9 +235,11 @@ onetwork:
     value:
       kicks: "<kicks> seit dem Start des Moduls, gerade <away> Spieler verschoben"
     moved-restart: "<prefix><hl><server></hl> startet neu. Du bist vorerst in der <hl><target></hl>."
+    moved-stop: "<prefix><hl><server></hl> wird gestoppt. Du bist vorerst in der <hl><target></hl>."
     moved-crash: "<prefix>Verbindung zu <hl><server></hl> verloren. Du bist vorerst in der <hl><target></hl>."
     moved-unavailable: "<prefix><hl><server></hl> ist gerade nicht erreichbar. Du bist vorerst in der <hl><target></hl>."
     title-restart: "<server> startet neu"
+    title-stop: "<server> wird gestoppt"
     title-crash: "Verbindung zu <server> verloren"
     title-unavailable: "<server> ist gerade nicht erreichbar"
     subtitle: "Du bist vorerst in der <target>"
@@ -158,10 +257,26 @@ onetwork:
       restart: "Neustart"
       crash: "Absturz"
       test: "Test"
+      stop: "Stopp"
     test-moving: "<prefix>Verschiebe <hl><player></hl> von <hl><server></hl> nach <hl><target></hl>, als würde <hl><server></hl> neu starten…"
     test-done: "<prefix><success><hl><player></hl> wurde nach <hl><target></hl> verschoben."
     test-failed: "<prefix><error>Das Verschieben von <hl><player></hl> nach <hl><target></hl> ist fehlgeschlagen: <reason>."
     test-no-server: "<prefix><error><hl><player></hl> ist auf keinem Server."
+    status-early: "<separator>  • </separator>Spieler werden früh von <hl><server></hl> verschoben: Verschiebung #<id>, <moved>/<total>"
+    return-offer: "<prefix><hl><server></hl> ist wieder da. <button> <muted>(für <time>)"
+    return-button: "<success>[Zurück]"
+    return-hover: "<muted>Zurück nach <server>"
+    return-none: "<prefix><muted>Es gibt nichts, wohin du zurück kannst (das Angebot ist abgelaufen oder du wurdest nicht verschoben)."
+    return-not-online: "<prefix><warn><hl><server></hl> ist gerade nicht online."
+    return-moving: "<prefix>Du kommst zurück nach <hl><server></hl>…"
+    return-failed: "<prefix><error>Du konntest nicht zurück nach <hl><server></hl> verschoben werden.</error> <muted><reason>"
+    action-bar:
+      restarting: "<hl><server></hl> startet neu"
+      restarting-eta: "<hl><server></hl> startet neu · <time>"
+      starting: "<hl><server></hl> startet"
+      starting-eta: "<hl><server></hl> startet · <time>"
+      away: "<hl><server></hl> ist gerade nicht erreichbar"
+      away-eta: "<hl><server></hl> ist gerade nicht erreichbar · <time>"
     test-no-fallback: "<prefix><warn>Für <hl><server></hl> ist kein Ausweichserver erreichbar, <hl><player></hl> würde also getrennt.</warn> Es wurde nichts gemacht."
 
   format:

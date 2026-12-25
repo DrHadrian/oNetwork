@@ -109,6 +109,7 @@ jobs:
             cp "$RUNNER_TEMP/itest/$name/server.log" "results/integration/$name.log" 2>/dev/null || true
           done
           cp "$RUNNER_TEMP/itest/versions.txt" "$RUNNER_TEMP/itest/client/"*.txt "$RUNNER_TEMP/itest/client/"*.log results/integration/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/itest/m4u/"server-before-start-*.log "$RUNNER_TEMP/itest/m4u/bridge-received.log" results/integration/ 2>/dev/null || true
           cp -r "$RUNNER_TEMP/itest/velocity/plugins/onetwork" results/integration/onetwork-folder 2>/dev/null || true
 
       - name: Upload results

@@ -57,10 +57,22 @@ for server in m4u lobby; do
   modrinth viaversion "$work/$server/plugins/ViaVersion.jar"
   modrinth viabackwards "$work/$server/plugins/ViaBackwards.jar"
 done
+# The test-only bridge (bridge/TestBridge.java) on m4u only; the lobby has none (kick texts alone).
+# It is compiled against the libraries Paperclip unpacks, so the build needs no extra repository.
+(cd "$work/m4u" && java -Dpaperclip.patchonly=true -jar paper.jar > patch.log 2>&1) || { cat "$work/m4u/patch.log"; exit 1; }
+paper_cp=$(find "$work/m4u/libraries" "$work/m4u/versions" -name '*.jar' | tr '\n' ':')
+mkdir -p "$work/bridge-build"
+javac -proc:none -d "$work/bridge-build" -cp "$paper_cp" "$here/bridge/TestBridge.java"
+cp "$here/bridge/plugin.yml" "$work/bridge-build/"
+(cd "$work/bridge-build" && jar cf "$work/m4u/plugins/oNetworkTestBridge.jar" .)
 sort -u "$work/versions.txt" -o "$work/versions.txt"
 cat "$work/versions.txt"
 
 secret=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)
+# The bridge secret (proxy and m4u's test bridge) and a key for the fake Pelican panel in client.mjs.
+export ONETWORK_BRIDGE_SECRET="$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)"
+export ONETWORK_PELICAN_API_KEY="itest-key"
+PELICAN_PORT=38999
 
 # Velocity: the o-net egg's velocity.toml, offline mode for the test clients.
 cp "$jar" "$work/velocity/plugins/"
@@ -99,8 +111,20 @@ accepts-transfers = false
 enabled = false
 TOML
 # oNetwork's own default config, with fast pings so the test doesn't wait.
-unzip -p "$jar" config.yml | sed 's/^  interval: 5s$/  interval: 1s/' > "$work/velocity/plugins/onetwork/config.yml"
+# The groups as on o-net. The backends run ViaVersion for the older test clients, so they need an
+# explicit version list ("auto" would only take the servers' own 26.3).
+unzip -p "$jar" config.yml | sed 's/^  interval: 5s$/  interval: 1s/' \
+  | sed 's/^groups: {}$/groups:\n  m4u:\n    role: game\n    display-name: M4U\n    servers: [m4u]\n    versions: [26.1-26.3]\n  lobby:\n    role: hub\n    display-name: Lobby\n    servers: [lobby]\n    versions: [26.1-26.3]/' \
+  > "$work/velocity/plugins/onetwork/config.yml"
 grep -q '^  interval: 1s$' "$work/velocity/plugins/onetwork/config.yml"
+grep -q '^    display-name: M4U$' "$work/velocity/plugins/onetwork/config.yml"
+# Pelican: the fake panel in client.mjs (http on localhost is allowed for tests).
+sed -i -e '/^pelican:$/,/^  enabled: false$/ s/^  enabled: false$/  enabled: true/' \
+  -e "s|^  panel-url: \"\"$|  panel-url: http://127.0.0.1:$PELICAN_PORT|" \
+  -e 's/^  servers: {}$/  servers:\n    m4u: 00000000-0000-4000-8000-000000000001\n    lobby: 00000000-0000-4000-8000-000000000002/' \
+  -e 's/^  poll-interval: 5s$/  poll-interval: 2s/' \
+  "$work/velocity/plugins/onetwork/config.yml"
+grep -q '^    m4u: 00000000-0000-4000-8000-000000000001$' "$work/velocity/plugins/onetwork/config.yml"
 
 # Paper backends behind modern forwarding; m4u is creative, the lobby adventure, so the client can tell them apart.
 backend() {
@@ -139,7 +163,9 @@ backend lobby 30002 adventure
 start() {
   local name=$1; shift
   : > "$work/$name/cmd.txt"
-  (cd "$work/$name" && tail -n +1 -f cmd.txt | java "$@" > server.log 2>&1) &
+  # exec: the background job becomes java itself, so the pid file holds the server's own pid (the
+  # watcher and client.mjs check it; matching command lines with pgrep also matched the checking shell).
+  (cd "$work/$name" && exec java -Ditest.server="$name" "$@" < <(exec tail -n +1 -f cmd.txt) > server.log 2>&1) &
   echo $! > "$work/$name/pid"
 }
 wait_for() {
@@ -159,10 +185,44 @@ wait_for "$work/lobby/server.log" 'Done \(' 300
 start velocity -Xms256M -Xmx512M -jar velocity.jar
 wait_for "$work/velocity/server.log" 'Done \(' 120
 
+# The fake Pelican (client.mjs) leaves restart.flag (power restart) or start.flag (power start): start m4u
+# again once it is down, as Wings would. Without a flag (a plain "stop"), m4u stays down. Like Wings' stop
+# timeout, a server still running 90 s after a restart was asked for is killed.
+# Every command here must not fail: under set -e a failing one ends this loop silently (the first version
+# died on "ls server-before-start-*.log" with no such file, so m4u never came back after a restart).
+(
+  flagged=0
+  while true; do
+    pid=$(cat "$work/m4u/pid" 2>/dev/null || echo 0)
+    if [ -f "$work/m4u/restart.flag" ] || [ -f "$work/m4u/start.flag" ]; then
+      if kill -0 "$pid" 2>/dev/null; then
+        flagged=$((flagged + 1))
+        if [ "$flagged" -ge 90 ] && [ -f "$work/m4u/restart.flag" ]; then
+          echo "watcher: m4u still running 90 s after the restart request, killing it"
+          kill -9 "$pid" 2>/dev/null || true
+        fi
+      else
+        flagged=0
+        rm -f "$work/m4u/restart.flag" "$work/m4u/start.flag"
+        n=$(find "$work/m4u" -maxdepth 1 -name 'server-before-start-*.log' | wc -l)
+        cp "$work/m4u/server.log" "$work/m4u/server-before-start-$n.log" || true
+        echo "watcher: starting m4u again (start $((n + 1)))"
+        start m4u -Xms512M -Xmx1G -jar paper.jar --nogui
+        sleep 5
+      fi
+    else
+      flagged=0
+    fi
+    sleep 1
+  done
+) &
+watcher=$!
+
 cd "$here"
 npm install --no-audit --no-fund --silent mineflayer@4 > "$work/client/npm.log" 2>&1
 status=0
-WORK="$work" node client.mjs 2>&1 | tee "$work/client/client.log" || status=$?
+WORK="$work" PELICAN_PORT="$PELICAN_PORT" node client.mjs 2>&1 | tee "$work/client/client.log" || status=$?
+kill "$watcher" 2>/dev/null || true
 
 for name in velocity m4u lobby; do echo "end" >> "$work/$name/cmd.txt"; echo "stop" >> "$work/$name/cmd.txt"; done
 sleep 10

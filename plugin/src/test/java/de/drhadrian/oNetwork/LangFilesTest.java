@@ -93,7 +93,8 @@ class LangFilesTest {
         for (final String state : List.of("enabled", "disabled", "failed", "waiting")) {
             expected.add("onetwork.module.state." + state);
         }
-        for (final String check : List.of("version", "config", "languages", "modules", "environment", "module-config")) {
+        for (final String check : List.of("version", "config", "languages", "modules", "environment", "module-config",
+            "groups", "server-states", "bridge", "pelican")) {
             expected.add("onetwork.status.check." + check);
         }
         for (final String suffix : List.of("ok", "warn", "fail")) {
@@ -102,6 +103,22 @@ class LangFilesTest {
         }
         for (final String state : List.of("up", "up-no-limit", "full", "down", "unknown")) {
             expected.add("onetwork.server.state." + state);
+        }
+        for (final de.drhadrian.oNetwork.api.network.ServerState state : de.drhadrian.oNetwork.api.network.ServerState.values()) {
+            if (state != de.drhadrian.oNetwork.api.network.ServerState.ONLINE) {
+                expected.add("onetwork.server.state." + de.drhadrian.oNetwork.api.text.ServerStates.key(state));
+            }
+        }
+        for (final String key : List.of("restarting", "crashed")) {
+            expected.add("onetwork.server.state." + key + "-eta");
+            expected.add("onetwork.motd." + key + "-eta");
+        }
+        for (final String key : List.of("restarting", "starting", "stopping", "maintenance", "crashed", "offline")) {
+            expected.add("onetwork.motd." + key);
+        }
+        for (final String key : List.of("restarting", "starting", "away")) {
+            expected.add("onetwork.fallback.action-bar." + key);
+            expected.add("onetwork.fallback.action-bar." + key + "-eta");
         }
         for (final String kind : List.of("restart", "crash", "unavailable")) {
             expected.add("onetwork.fallback.moved-" + kind);

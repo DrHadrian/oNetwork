@@ -1,0 +1,5 @@
+name: oNetworkTestBridge
+version: itest
+main: de.drhadrian.onetwork.itest.TestBridge
+api-version: '26.3'
+description: Test-only stand-in for oNetworkBridge (integration test, never shipped).

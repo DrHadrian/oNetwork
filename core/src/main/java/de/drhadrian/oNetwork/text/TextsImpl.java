@@ -22,6 +22,10 @@ public final class TextsImpl implements Texts {
     private volatile String prefixName = "Network";
 
     /** The language used for players whose client language isn't known yet. */
+    public Locale defaultLocale() {
+        return this.defaultLocale;
+    }
+
     public void defaultLocale(final Locale locale) {
         this.defaultLocale = locale;
     }

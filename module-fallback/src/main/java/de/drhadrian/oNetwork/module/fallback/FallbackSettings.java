@@ -2,6 +2,8 @@ package de.drhadrian.oNetwork.module.fallback;
 
 import de.drhadrian.oNetwork.api.config.ModuleConfig;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -12,17 +14,19 @@ import java.util.Set;
 /**
  * The fallback module's config, read once per enable.
  *
- * @param chains               server → where its players go, in order
- * @param defaultChain         for servers without their own chain
+ * @param chains               group (or server) → where its players go, in order (groups or servers)
+ * @param defaultChain         for groups without their own chain
  * @param restartReasons       kick texts/keys that mean a planned stop or restart
  * @param crashReasons         kick texts/keys that mean a lost connection
  * @param lostConnectionIsCrash a kick without any message counts as a crash
  * @param title                the title shown on a move
- * @param displayNames         server → the name players see
+ * @param earlyMove            move players before an announced restart ends (null: off)
+ * @param returnOffer          offer moved players a way back (null: off)
+ * @param actionBar            show moved players their server's state in the action bar
  */
 public record FallbackSettings(Map<String, List<String>> chains, List<String> defaultChain, List<String> restartReasons,
                                List<String> crashReasons, boolean lostConnectionIsCrash, TitleSettings title,
-                               Map<String, String> displayNames) {
+                               @Nullable Duration earlyMove, @Nullable Duration returnOffer, boolean actionBar) {
 
     /** The title shown when a player is moved. */
     public record TitleSettings(boolean enabled, Duration fadeIn, Duration stay, Duration fadeOut) {
@@ -36,7 +40,6 @@ public record FallbackSettings(Map<String, List<String>> chains, List<String> de
         defaultChain = List.copyOf(defaultChain);
         restartReasons = List.copyOf(restartReasons);
         crashReasons = List.copyOf(crashReasons);
-        displayNames = Map.copyOf(displayNames);
     }
 
     /** Reads the settings; invalid entries are recorded as config problems and replaced by defaults or left out. */
@@ -55,34 +58,29 @@ public record FallbackSettings(Map<String, List<String>> chains, List<String> de
             config.duration("title.fade-in", Duration.ofMillis(250), Duration.ZERO, Duration.ofSeconds(10)),
             config.duration("title.stay", Duration.ofSeconds(3), Duration.ofMillis(500), Duration.ofSeconds(30)),
             config.duration("title.fade-out", Duration.ofMillis(750), Duration.ZERO, Duration.ofSeconds(10)));
-        final Map<String, String> names = new LinkedHashMap<>();
-        final ModuleConfig nameSection = config.section("display-names");
-        for (final String server : nameSection.keys("")) {
-            final String name = nameSection.string(server, server).strip();
-            if (name.isEmpty() || name.length() > 32) {
-                nameSection.problem(server, name, "must be 1 to 32 characters", server);
-                continue;
-            }
-            names.put(server, name);
-        }
-        return new FallbackSettings(chains, defaultChain, restart, crash, lostConnection, title, names);
+        final Duration lead = config.duration("early-move.lead", Duration.ofSeconds(10), Duration.ofSeconds(1), Duration.ofMinutes(5));
+        final Duration valid = config.duration("return.valid-for", Duration.ofMinutes(10), Duration.ofMinutes(1), Duration.ofHours(6));
+        return new FallbackSettings(chains, defaultChain, restart, crash, lostConnection, title,
+            config.bool("early-move.enabled", true) ? lead : null, config.bool("return.enabled", true) ? valid : null,
+            config.bool("action-bar", true));
     }
 
     private static List<String> cleaned(final List<String> values) {
         return values.stream().map(String::strip).filter(value -> !value.isEmpty()).distinct().toList();
     }
 
-    /** Where players of {@code server} go, in order. */
-    public List<String> chainFor(final String server) {
+    /**
+     * Where players of {@code server} go, in order: the chain of the server's group, or of the server's
+     * own name, or the default chain.
+     */
+    public List<String> chainFor(final String server, final @Nullable String group) {
+        if (group != null && this.chains.containsKey(group)) {
+            return this.chains.get(group);
+        }
         return this.chains.getOrDefault(server, this.defaultChain);
     }
 
-    /** The name players see for {@code server}. */
-    public String displayName(final String server) {
-        return this.displayNames.getOrDefault(server, server);
-    }
-
-    /** Every server the chains name, as keys or as fallbacks. */
+    /** Every name the chains use, as keys or as fallbacks. */
     public Set<String> servers() {
         final Set<String> all = new LinkedHashSet<>(this.chains.keySet());
         this.chains.values().forEach(all::addAll);

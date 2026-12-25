@@ -1,6 +1,6 @@
 package de.drhadrian.oNetwork.module.fallback;
 
-import de.drhadrian.oNetwork.api.server.Reachability;
+import de.drhadrian.oNetwork.api.network.ServerState;
 import de.drhadrian.oNetwork.api.service.FallbackService.Cause;
 import de.drhadrian.oNetwork.config.YamlFiles;
 import de.drhadrian.oNetwork.config.YamlValues;
@@ -8,8 +8,6 @@ import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,12 +27,14 @@ class KickPolicyTest {
         default-chain: [lobby]
         """)));
     private final KickClassifier classifier = KickClassifier.of(this.settings);
-    private final Map<String, Reachability> states = new HashMap<>();
-    private final Set<String> registered = Set.of("m4u", "lobby", "hub");
+    private final TestProbe probe = new TestProbe("m4u", "lobby", "hub");
 
     private KickPolicy.Decision decide(final KickPolicy.Kick kick) {
-        return KickPolicy.decide(this.settings, this.classifier, kick,
-            server -> this.states.getOrDefault(server, Reachability.unknown()), this.registered::contains, NOW);
+        return this.decide(kick, null);
+    }
+
+    private KickPolicy.Decision decide(final KickPolicy.Kick kick, final Cause stateCause) {
+        return KickPolicy.decide(server -> this.settings.chainFor(server, null), this.classifier, kick, this.probe, stateCause, NOW);
     }
 
     @Test
@@ -66,11 +66,11 @@ class KickPolicyTest {
 
     @Test
     void downFallbacksAreSkippedAndNoneLeftMeansOurDisconnect() {
-        this.states.put("lobby", Reachability.down(NOW));
+        this.probe.state("lobby", ServerState.OFFLINE);
         final KickPolicy.Redirect redirect = assertInstanceOf(KickPolicy.Redirect.class,
             this.decide(new KickPolicy.Kick("m4u", "m4u", SHUTDOWN, Optional.empty(), true)));
         assertEquals("hub", redirect.pending().to());
-        this.states.put("hub", Reachability.down(NOW));
+        this.probe.state("hub", ServerState.OFFLINE);
         assertEquals(new KickPolicy.Disconnect("m4u"), this.decide(new KickPolicy.Kick("m4u", "m4u", SHUTDOWN, Optional.empty(), true)));
     }
 
@@ -105,5 +105,24 @@ class KickPolicyTest {
         assertEquals("lobby", redirect.pending().to());
         assertEquals(new KickPolicy.Disconnect("lobby"), this.decide(new KickPolicy.Kick("lobby", "lobby", SHUTDOWN, Optional.empty(), true)),
             "the lobby's own chain is only the lobby itself");
+    }
+
+    @Test
+    void aCrashDuringAnAnnouncedRestartIsToldAsARestart() {
+        // C1 rule 3: the state says players are told "restarting", whatever the kick text says.
+        final KickPolicy.Redirect redirect = assertInstanceOf(KickPolicy.Redirect.class,
+            this.decide(new KickPolicy.Kick("m4u", "m4u", Optional.empty(), Optional.empty(), true), Cause.RESTART));
+        assertEquals(Cause.RESTART, redirect.pending().cause());
+    }
+
+    @Test
+    void aFallbackForAnotherVersionOrRefusedByAGateIsSkipped() {
+        this.probe.wrongVersion.add("lobby");
+        assertEquals("hub", assertInstanceOf(KickPolicy.Redirect.class,
+            this.decide(new KickPolicy.Kick("m4u", "m4u", SHUTDOWN, Optional.empty(), true))).pending().to());
+        this.probe.wrongVersion.clear();
+        this.probe.denied.add("lobby");
+        assertEquals("hub", assertInstanceOf(KickPolicy.Redirect.class,
+            this.decide(new KickPolicy.Kick("m4u", "m4u", SHUTDOWN, Optional.empty(), true))).pending().to());
     }
 }

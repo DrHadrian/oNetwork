@@ -8,7 +8,7 @@
 # Each module has its own file in modules/<module>/config.yml.
 
 # Layout version of this file. Don't change it: the plugin uses it to update older files.
-config-version: 1
+config-version: 2
 
 # Name shown in the chat prefix, e.g. "Network » M4U is restarting." (plain text, 1-32 characters).
 prefix-name: Network
@@ -25,6 +25,75 @@ server-pings:
   interval: 5s
   # How long a ping may take (100ms to 30s).
   timeout: 2500ms
+
+# Groups: servers that belong together under one name. Modules, commands and the bridge use group
+# names ("m4u", "lobby") instead of server names, so a group can later have more than one server.
+# Every server in velocity.toml that is in no group is a group of its own, with the server's name.
+# A group may only have the same name as a server if that server is its only member.
+#
+#   <name>:                 lowercase letters, digits, - and _ (at most 32)
+#     role: game            hub (where players wait), game or event
+#     display-name: M4U     what players see (1-32 characters)
+#     servers: [m4u]        server names from velocity.toml
+#     versions: auto        which Minecraft versions may join:
+#                             auto = only the exact version the server reports in its ping
+#                             (a server with ViaVersion needs an explicit list instead),
+#                             or a list of versions and ranges, e.g. [26.1-26.3] or [26.3, 26.4]
+#
+# Example:
+#   groups:
+#     lobby:
+#       role: hub
+#       display-name: Lobby
+#       servers: [lobby]
+#       versions: [26.1-26.4.1]
+#     m4u:
+#       role: game
+#       display-name: M4U
+#       servers: [m4u]
+#       versions: auto
+groups: {}
+
+# How server states are worked out (see "Server states" in the README).
+server-states:
+  # An announced restart that hasn't started (nothing went down) this long after its countdown ended
+  # is dropped, with a warning (30s to 1h).
+  restart-grace: 2m
+  # A restarting server that stays down longer than this is shown as offline, with a warning, and the
+  # offer to return to it is dropped (1m to 6h).
+  restart-timeout: 10m
+
+# Pelican Panel: read each server's power state (running, starting, stopping, offline) from the panel's
+# client API, and start, restart and stop servers for /network start|restart|stop. Off by default. The API key is read only from the proxy's environment variable
+# ONETWORK_PELICAN_API_KEY; it is never written to a file, logged or shown. See "Pelican" in the README
+# for the key, the permission and the request limit.
+pelican:
+  enabled: false
+  # The panel's address (https://; http:// only for localhost). Only this host is ever contacted.
+  panel-url: ""
+  # How often each server is asked (2s to 5m). Pelican allows 256 requests per minute per key by
+  # default: at 5s that is at most 21 servers.
+  poll-interval: 5s
+  # How long a request may take (1s to 30s).
+  timeout: 5s
+  # Server name from velocity.toml: the Pelican server's full UUID (from the panel).
+  #   servers:
+  #     m4u: 0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0
+  servers: {}
+
+# Moving many players at once (/network send, fallbacks, returns) happens in waves, one per second.
+transfers:
+  # Players per wave (1-500).
+  players-per-second: 20
+  # true: halve the rate when a wave has a failed connect, grow back after waves without failures
+  # (never below 1 per second).
+  adaptive: true
+
+# The server list (MOTD).
+motd:
+  # Show a second line with the state of the game servers, e.g. "M4U is restarting (about 1 min)".
+  # Turned off by itself while kennytv's Maintenance plugin is installed.
+  state-line: true
 
 # Which modules are on. /network module enable|disable <module> changes this file too.
 modules:

@@ -23,11 +23,11 @@ public record JoinSettings(List<Target> targets, String lastResort, Map<String, 
     /**
      * One place a player can land.
      *
-     * @param server          Velocity server name
+     * @param target          a group or a Velocity server name
      * @param permission      only players with it get this target; empty: everyone
-     * @param whenUnavailable also used when the last ping found the server down or full
+     * @param whenUnavailable also used when the server isn't online or is full
      */
-    public record Target(String server, String permission, boolean whenUnavailable) {
+    public record Target(String target, String permission, boolean whenUnavailable) {
     }
 
     public JoinSettings {
@@ -65,9 +65,9 @@ public record JoinSettings(List<Target> targets, String lastResort, Map<String, 
         final List<ModuleConfig> entries = config.sections(path);
         for (int i = 0; i < entries.size(); i++) {
             final ModuleConfig entry = entries.get(i);
-            final String server = entry.string("server", "").strip();
+            final String server = entry.string("target", "").strip();
             if (server.isEmpty()) {
-                entry.problem("server", "", "is missing", "nothing (this target is skipped)");
+                entry.problem("target", "", "is missing", "nothing (this target is skipped)");
                 continue;
             }
             result.add(new Target(server, entry.string("permission", "").strip(), entry.bool("when-unavailable", false)));
@@ -91,14 +91,14 @@ public record JoinSettings(List<Target> targets, String lastResort, Map<String, 
         return value.isEmpty() || !value.matches("[a-z0-9.-]+") ? null : value;
     }
 
-    /** Every server name the settings use (for pings and the servers check). */
-    public Set<String> servers() {
+    /** Every group or server name the settings use (for the names check). */
+    public Set<String> names() {
         final Set<String> all = new LinkedHashSet<>();
-        this.targets.forEach(target -> all.add(target.server()));
+        this.targets.forEach(target -> all.add(target.target()));
         if (!this.lastResort.isEmpty()) {
             all.add(this.lastResort);
         }
-        this.forcedHosts.values().forEach(list -> list.forEach(target -> all.add(target.server())));
+        this.forcedHosts.values().forEach(list -> list.forEach(target -> all.add(target.target())));
         return all;
     }
 }
