@@ -144,7 +144,9 @@ public final class ONetworkCore {
             final NetworkImpl net = new NetworkImpl(serverStates, name -> this.proxy.getServer(name).isPresent(), this.logger);
             net.groups(this.config.groups());
             this.network = net;
-            tracker.onResult(serverStates::ping);
+            // F6: during a countdown failed pings count only with nobody connected through the proxy.
+            tracker.onResult((server, result) -> serverStates.ping(server, result,
+                this.proxy.getServer(server).map(registered -> registered.getPlayersConnected().size()).orElse(0)));
             final TransferServiceImpl moves = new TransferServiceImpl(net, PlayerDirectory.velocity(this.proxy),
                 new AdaptiveRate(this.config.transferRate(), this.config.adaptiveRate()), this.clock, this.logger);
             moves.pingInterval(this.config.pingInterval());

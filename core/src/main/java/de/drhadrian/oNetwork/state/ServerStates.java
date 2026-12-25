@@ -94,7 +94,7 @@ public final class ServerStates {
      * A ping result; {@code connected} is the number of players connected to that server through this proxy.
      */
     public void ping(final String server, final Reachability result, final int connected) {
-        this.apply(server, facts -> facts.ping(result));
+        this.apply(server, facts -> facts.ping(result, connected));
     }
 
     public void restartScheduled(final String server, final String id, final int seconds) {

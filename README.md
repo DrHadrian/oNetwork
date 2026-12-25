@@ -143,8 +143,12 @@ Each server's state comes from several sources; the core applies these rules in 
 1. A registered **state source** (the later maintenance module) wins over everything.
 2. An **announced restart** (bridge `countdown-scheduled` with `action: restart`) is `RESTARTING` with an ETA
    (an announced **stop** is `STOPPING` with an ETA, then `OFFLINE` once down, with no restart timeout). Pings don't end it
-   until the server was *seen down* (a lost connection, a failed ping, bridge `stopping`, Pelican
-   stopping/offline, or the countdown end); the first successful ping after that is `ONLINE`. A ping only
+   until the server was *seen down* (a lost connection, a crash or restart kick, bridge `stopping`, Pelican
+   stopping/offline, a failed ping as below, or the countdown end); the first successful ping after that is
+   `ONLINE`. **Failed pings before the countdown's end** count as down only after 3 in a row, and only while
+   no player is connected to that server through the proxy; a good ping starts the count again. So one slow
+   ping on a lagging server doesn't end the countdown (and doesn't stop the early move or the Pelican call at
+   the end). After the end, and with no countdown, one failed ping counts as before. A ping only
    counts when it finished more than the ping timeout after the down (10 s after a bare countdown end,
    since the server may still be shutting down). If nothing went down by the ETA + `restart-grace` (2 min),
    the countdown is dropped with the warning "announced restart didn't happen". If the server stays down

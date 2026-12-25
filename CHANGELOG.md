@@ -10,7 +10,8 @@ README).
 - Groups (`groups` in `config.yml`): role, display name, servers, Minecraft versions (`auto` or explicit
   ranges); every other server is a group of its own.
 - Server states from pings, the bridge, Pelican, the connection and kick texts, with the rules of the plan
-  review (announced restarts with ETA, crash during a countdown, clean stops, timeouts, state sources);
+  review (announced restarts with ETA, crash during a countdown, clean stops, timeouts, state sources;
+  during a countdown, failed pings count as down only after 3 in a row with nobody connected);
   `/network servers`; state changes logged; warnings in `/network status`.
 - The bridge channel `onetwork:bridge` (protocol v1, `PROTOCOL.md`): player messages dropped, backend
   messages identified by their connection, size, version and rate limits, counted in status; states push to
@@ -22,7 +23,9 @@ README).
 - `/network start <server|group>` (Pelican), `/network restart|stop <server|group> <time> [reason]` and
   `… cancel`: a signed countdown request to the bridge (protocol v2, one shared secret in
   `ONETWORK_BRIDGE_SECRET`), players moved early, then Pelican's power restart or stop at the end; nobody on
-  the server: Pelican right away. Permissions `onetwork.admin.start|restart|stop`; every action logged with
+  the server: Pelican right away. A countdown is over (staff are told) once its server was really seen
+  down before the end or another power action was sent for it; a late answer from the bridge still arms it;
+  `restart cancel` only cancels a restart, `stop cancel` only a stop. Permissions `onetwork.admin.start|restart|stop`; every action logged with
   who did it.
 - Server-list line for game groups that aren't online (off while kennytv's Maintenance is installed).
 - join: targets are groups or servers; version checks with a version screen; gates.

@@ -94,6 +94,8 @@ final class ServerFacts {
     /** The last real sign that the server was down (failed ping, lost connection, crash or restart kick, a stop
      *  from the bridge or Pelican); never the countdown end alone. */
     private @Nullable Instant lastDown;
+    /** Failed pings in a row (a good ping resets it). */
+    private int failedPings;
     /** Set when the last announced restart timed out: the return offer is dropped. */
     private boolean restartTimedOut;
 
@@ -111,12 +113,35 @@ final class ServerFacts {
 
     // ---- inputs ------------------------------------------------------------------------------
 
-    void ping(final Reachability result) {
-        this.ping = result;
-        if (result.state() == Reachability.State.DOWN && result.checkedAt() != null) {
-            this.markDown(result.checkedAt());
-            this.seenDown(result.checkedAt());
+    /** Failed pings in a row that count as down while a countdown runs (F6). */
+    static final int FAILED_PINGS_IN_COUNTDOWN = 3;
+
+    /**
+     * A ping result. {@code connected}: players connected to the server through the proxy. While a countdown
+     * runs (before its end), failed pings only count as down after {@value #FAILED_PINGS_IN_COUNTDOWN} in a row
+     * and only with nobody connected: one slow ping on a lagging server is no restart (F6). Until then the
+     * last good ping stays the result, so the state and the early move go on.
+     */
+    void ping(final Reachability result, final int connected) {
+        if (result.state() != Reachability.State.DOWN || result.checkedAt() == null) {
+            this.failedPings = 0;
+            this.ping = result;
+            return;
         }
+        this.failedPings++;
+        final Instant at = result.checkedAt();
+        if (this.countdownRunning(at) && (this.failedPings < FAILED_PINGS_IN_COUNTDOWN || connected > 0)) {
+            return;
+        }
+        this.ping = result;
+        this.markDown(at);
+        this.seenDown(at);
+    }
+
+    /** A countdown that hasn't reached its end yet (nothing real went down for it either). */
+    private boolean countdownRunning(final Instant at) {
+        final Announcement active = this.announcement;
+        return active != null && active.eta != null && !active.countdownEnded && active.downAt == null && at.isBefore(active.eta);
     }
 
     /** {@code restart-scheduled}: same id updates the time left, a new id replaces the countdown. */
